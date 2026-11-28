@@ -85,3 +85,25 @@ test('getCaseStudy acha por slug e devolve undefined para slug desconhecido', ()
   assert.equal(getCaseStudy('xyz'), undefined);
   assert.equal(getCaseStudy('telaviva').title, 'TelaViva');
 });
+
+test('nomes dos nós do diagrama em inglês não ficam em português', async () => {
+  const { localizeText } = await import('../src/config/caseStudies.js');
+  // Palavras/acentos que denunciam português num rótulo que deveria estar em inglês.
+  const PORTUGUESE = /[ãõçáéíóúâêô]|Bibliotec|Auditori/i;
+  for (const study of FULL) {
+    for (const layer of study.architecture.layers) {
+      for (const node of layer.nodes) {
+        const name = localizeText(node.name, 'en');
+        assert.equal(typeof name, 'string', `${study.slug}: nome de nó inválido`);
+        assert.doesNotMatch(name, PORTUGUESE, `${study.slug}: "${name}" em inglês`);
+      }
+    }
+  }
+});
+
+test('diagrama da CleverBudget explica que as setas são fluxo e as dependências apontam para o Core', () => {
+  const { architecture } = getFullCaseStudy('cleverbudget');
+  assert.ok(architecture.caption, 'falta legenda');
+  assert.match(architecture.caption.pt, /Core/);
+  assert.match(architecture.caption.en, /Core/);
+});

@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { ArrowRight, ArrowDown } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
+import { localizeText } from '../../config/caseStudies';
 
 /**
  * Diagrama de arquitetura orientado a dados: camadas em ordem de fluxo,
@@ -14,6 +15,7 @@ export const ArchitectureDiagram = ({ diagram }) => {
   const breakAtDots = (name) => name.replace(/\./g, '.​');
 
   return (
+    <figure>
     <div
       className="flex flex-col md:flex-row md:items-stretch gap-2 md:gap-0"
       role="list"
@@ -26,8 +28,8 @@ export const ArchitectureDiagram = ({ diagram }) => {
             </p>
             <ul className="space-y-2">
               {layer.nodes.map((node) => (
-                <li key={node.name} className="border border-line rounded-md bg-bg-primary px-3 py-2">
-                  <p className="text-sm font-semibold text-text-primary">{breakAtDots(node.name)}</p>
+                <li key={localizeText(node.name, 'en')} className="border border-line rounded-md bg-bg-primary px-3 py-2">
+                  <p className="text-sm font-semibold text-text-primary">{breakAtDots(localizeText(node.name, language))}</p>
                   {node.note && (
                     <p className="text-xs text-text-secondary mt-0.5 break-words">{node.note[language]}</p>
                   )}
@@ -44,5 +46,9 @@ export const ArchitectureDiagram = ({ diagram }) => {
         </Fragment>
       ))}
     </div>
+    {diagram.caption && (
+      <figcaption className="mt-3 text-xs sm:text-sm text-text-secondary">{diagram.caption[language]}</figcaption>
+    )}
+    </figure>
   );
 };

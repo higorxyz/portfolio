@@ -82,3 +82,13 @@ test('vercel.json reescreve exatamente os slugs dos estudos de caso, antes do ca
   const listed = rewrites[caseRule].source.match(/:slug\(([^)]+)\)/)[1].split('|');
   assert.deepEqual(listed.sort(), CASE_STUDIES.map((study) => study.slug).sort());
 });
+
+test('vercel.json fixa o buildCommand que gera os HTML de prévia', async () => {
+  const fs = await import('node:fs');
+  const config = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));
+  const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+  // Se a Vercel rodar só "vite build", os rewrites de /projetos/* apontam
+  // para arquivos que não existem e viram 404.
+  assert.equal(config.buildCommand, 'npm run build');
+  assert.match(pkg.scripts.build, /generate-case-study-html\.mjs/);
+});

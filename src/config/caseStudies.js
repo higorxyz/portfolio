@@ -58,13 +58,17 @@ export const CASE_STUDIES = [
       pt: 'Consumo de energia por imóvel e do condomínio inteiro, com histórico em gráfico para morador e síndico.',
       en: 'Energy use per unit and for the whole building, with charted history for residents and managers.'
     },
-    context: { pt: 'Projeto web · 2024', en: 'Web project · 2024' },
+    context: { pt: 'Projeto em grupo · FIAP · 2024', en: 'Team project · FIAP · 2024' },
     tech: ['React', 'Firebase', 'Chart.js', 'Tailwind CSS'],
     demo: 'https://ecotrack1.vercel.app',
     github: 'https://github.com/higorxyz/ecoTrack',
     cover: '/projects/ecotrack/desktop-home.jpg'
   }
 ];
+
+/** Texto que pode ser string (igual nos dois idiomas) ou { pt, en }. */
+export const localizeText = (value, language) =>
+  typeof value === 'string' ? value : value?.[language] ?? value?.pt;
 
 export const getCaseStudy = (slug) => CASE_STUDIES.find((study) => study.slug === slug);
 
