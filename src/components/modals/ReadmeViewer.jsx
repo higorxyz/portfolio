@@ -1,13 +1,12 @@
 import { useState, useEffect } from 'react';
 import { FileText, Loader, X } from 'lucide-react';
-import DOMPurify from 'dompurify';
 import Portal from '../common/Portal';
 import { useTheme } from '../../hooks/useTheme';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { useModalA11y } from '../../hooks/useModalA11y';
 
-export const ReadmeViewer = ({ repoName, description, projectTitle }) => {
+export const ReadmeViewer = ({ repoName, description, emptyText, projectTitle }) => {
   const { theme } = useTheme();
   const { t } = useLanguage();
   // Só usado pra alternar a classe .dark-theme no HTML do README (ver
@@ -41,8 +40,12 @@ export const ReadmeViewer = ({ repoName, description, projectTitle }) => {
       }
 
       const html = await response.text();
+      // Sanitiza ANTES de jogar num elemento: até um <div> fora da página
+      // dispara handlers como <img onerror>. DOMPurify vem sob demanda —
+      // só quem abre um README paga pelo download.
+      const { default: DOMPurify } = await import('dompurify');
       const tempDiv = document.createElement('div');
-      tempDiv.innerHTML = html;
+      tempDiv.innerHTML = DOMPurify.sanitize(html);
       
       const links = tempDiv.querySelectorAll('a');
       links.forEach(link => {
@@ -56,7 +59,7 @@ export const ReadmeViewer = ({ repoName, description, projectTitle }) => {
         }
       });
       
-      setReadme(DOMPurify.sanitize(tempDiv.innerHTML));
+      setReadme(tempDiv.innerHTML);
       setError(false);
     } catch (err) {
       console.error('Erro ao buscar README:', err);
@@ -84,9 +87,11 @@ export const ReadmeViewer = ({ repoName, description, projectTitle }) => {
   return (
     <>
       <div className="space-y-2">
-        {description && description !== 'Projeto desenvolvido no GitHub' && (
+        {description ? (
           <p className="text-text-secondary text-sm">{description}</p>
-        )}
+        ) : emptyText ? (
+          <p className="text-text-secondary/70 text-sm italic">{emptyText}</p>
+        ) : null}
 
         <button
           onClick={handleOpenModal}

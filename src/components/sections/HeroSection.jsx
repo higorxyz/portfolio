@@ -46,7 +46,7 @@ export const HeroSection = ({ onNavigate }) => {
             <span>{roles.join(' / ')}</span>
           </div>
 
-          <p className="font-mono text-xs sm:text-sm text-accent-signal-text mb-3 tracking-normal">01 / {t('hero.eyebrow')}</p>
+          <p className="font-mono text-xs sm:text-sm text-accent-signal-text mb-3 tracking-normal">00 / {t('hero.eyebrow')}</p>
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-bold mb-5 sm:mb-6 leading-[1.05] text-text-primary max-w-2xl">
             {t('hero.headline')}
           </h1>
@@ -131,10 +131,14 @@ export const HeroSection = ({ onNavigate }) => {
           </div>
         </div>
 
-        <ChevronDown
-          className="w-8 h-8 sm:w-10 sm:h-10 text-text-secondary lg:col-span-2 mx-auto animate-bounce cursor-pointer"
+        <button
+          type="button"
           onClick={() => onNavigate('sobre')}
-        />
+          aria-label={t('hero.scrollDown')}
+          className="lg:col-span-2 mx-auto p-1 rounded-lg text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-signal"
+        >
+          <ChevronDown className="w-8 h-8 sm:w-10 sm:h-10 animate-bounce" aria-hidden="true" />
+        </button>
       </div>
     </section>
   );

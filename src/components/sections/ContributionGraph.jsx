@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
+import { useContributions } from '../../hooks/useContributions';
 import { useTheme } from '../../hooks/useTheme';
 import { useLanguage } from '../../hooks/useLanguage';
 
@@ -123,97 +124,18 @@ const calculateLongestStreak = (days) => {
 export const ContributionGraph = ({ username = 'higorxyz' }) => {
   const { theme } = useTheme();
   const { t, language } = useLanguage();
-  const [loading, setLoading] = useState(true);
-  const [contributionMap, setContributionMap] = useState(() => new Map());
+  const { map, total, loading } = useContributions(username);
+  const contributionMap = useMemo(() => map || new Map(), [map]);
 
   const isDarkMode = theme === 'dark';
   const locale = language === 'en' ? 'en-US' : 'pt-BR';
-
-  useEffect(() => {
-    let isMounted = true;
-
-    const fetchContributions = async () => {
-      setLoading(true);
-
-      const requestFallback = async () => {
-        try {
-          // Antes batia direto em api.github.com/.../events do navegador.
-          // Agora passa por /api/github-events (servidor + cache).
-          const response = await fetch('/api/github-events');
-
-          if (!response.ok) {
-            return null;
-          }
-
-          const { events } = await response.json();
-          const map = new Map();
-
-          events.forEach((event) => {
-            const date = new Date(event.created_at);
-            date.setHours(0, 0, 0, 0);
-            const dateKey = date.toISOString().split('T')[0];
-            map.set(dateKey, (map.get(dateKey) || 0) + 1);
-          });
-
-          return map;
-        } catch (fallbackError) {
-          console.error('Erro no fallback:', fallbackError);
-          return null;
-        }
-      };
-
-      try {
-        const response = await fetch(
-          `https://github-contributions-api.jogruber.de/v4/${username}?y=last`
-        );
-
-        if (!response.ok) {
-          throw new Error('Erro ao buscar contribuições');
-        }
-
-        const data = await response.json();
-        const map = new Map();
-
-        data.contributions.forEach(({ date, count }) => {
-          map.set(date, count);
-        });
-
-        if (isMounted) {
-          setContributionMap(map);
-        }
-      } catch (error) {
-        console.error('Erro ao buscar contribuições:', error);
-        const fallbackMap = await requestFallback();
-        if (isMounted && fallbackMap) {
-          setContributionMap(fallbackMap);
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchContributions();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [username]);
 
   const timeline = useMemo(
     () => buildTimeline(contributionMap, locale),
     [contributionMap, locale]
   );
 
-  const totalContributions = useMemo(() => {
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-
-    return timeline.days.reduce((sum, day) => (
-      day.date <= now ? sum + day.count : sum
-    ), 0);
-  }, [timeline.days]);
+  const totalContributions = total ?? 0;
 
   const currentStreak = useMemo(
     () => calculateCurrentStreak(timeline.days),

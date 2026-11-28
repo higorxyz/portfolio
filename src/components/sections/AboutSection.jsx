@@ -9,9 +9,7 @@ export const AboutSection = ({ stats }) => {
   const codeCardRef = useParallax(0.14, { clamp: [-100, 100] });
   const bioRef = useParallax(-0.05, { clamp: [-45, 45] });
 
-  const codeBlock = t('about.codeBlock')
-    .replace('{repos}', stats.publicRepos)
-    .replace('{stars}', stats.totalStars);
+  const codeBlock = t('about.codeBlock').replace('{repos}', stats.publicRepos);
 
   return (
     <section id="sobre" className="py-12 sm:py-16 px-4 sm:px-6">

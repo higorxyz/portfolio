@@ -1,11 +1,16 @@
 import { useMemo, useState, useCallback } from 'react';
 
-const PAGE_SIZE = 6;
+// No celular os cards empilham em uma coluna — 6 de uma vez deixam a página
+// longa demais, então começa com 3 e o "Ver mais" carrega o resto.
+const getPageSize = () => (
+  typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches ? 3 : 6
+);
 
 export const useProjectFilters = (projects = []) => {
   const [filterTech, setFilterTech] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [pageSize] = useState(getPageSize);
+  const [visibleCount, setVisibleCount] = useState(pageSize);
 
   const allTechs = useMemo(() => (
     ['all', ...new Set(projects.flatMap((project) => project.tech || []))]
@@ -36,17 +41,17 @@ export const useProjectFilters = (projects = []) => {
   // Reseta contagem visível quando filtros mudam
   const handleSetFilterTech = useCallback((tech) => {
     setFilterTech(tech);
-    setVisibleCount(PAGE_SIZE);
-  }, []);
+    setVisibleCount(pageSize);
+  }, [pageSize]);
 
   const handleSetSearchTerm = useCallback((term) => {
     setSearchTerm(term);
-    setVisibleCount(PAGE_SIZE);
-  }, []);
+    setVisibleCount(pageSize);
+  }, [pageSize]);
 
   const showMore = useCallback(() => {
-    setVisibleCount((prev) => prev + PAGE_SIZE);
-  }, []);
+    setVisibleCount((prev) => prev + pageSize);
+  }, [pageSize]);
 
   const visibleProjects = useMemo(
     () => filteredProjects.slice(0, visibleCount),

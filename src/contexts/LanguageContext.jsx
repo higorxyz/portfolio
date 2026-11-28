@@ -23,9 +23,12 @@ const translations = {
     
     'stats.liveLabel': 'Status ao vivo — dados do GitHub',
     'stats.projects': 'Projetos no GitHub',
-    'stats.stars': 'GitHub Stars',
-    'stats.forks': 'Forks',
     'stats.experience': 'Anos de Exp.',
+    'stats.contributions': 'Contribuições em 12 meses',
+    'stats.live': 'Projetos com deploy',
+    'hero.scrollDown': 'Ir para a seção Sobre',
+    'nav.backToTop': 'Voltar ao topo',
+    'projects.noDescription': 'Sem descrição — veja o README.',
     'github.error': 'Não foi possível carregar os projetos do GitHub.',
     
     'about.title': 'Sobre Mim',
@@ -47,18 +50,23 @@ const translations = {
     'about.codeBlock': `const developer = {
   name: "Higor Batista",
   role: "Software Development / AI & Data",
-  location: "Brasil 🇧🇷",
+  location: "São Paulo, Brasil",
   github: "higorxyz",
   repos: {repos},
-  stars: {stars},
-    code: ["Python", "C#", "JavaScript", 
-      "TypeScript", "SQL"],
-    backend: ["ASP.NET Core", ".NET", "Node.js",
-         "REST APIs", "JWT"],
-    frontend: ["React", "Next.js", "Vite", 
-          "Tailwind CSS"],
-    data: ["PostgreSQL", "MySQL", "MongoDB"],
-    currentFocus: "AI, Machine Learning & Data"
+  code: [
+    "Python", "C#", "JavaScript",
+    "TypeScript", "SQL"
+  ],
+  backend: [
+    "ASP.NET Core", ".NET", "Node.js",
+    "REST APIs", "JWT"
+  ],
+  frontend: [
+    "React", "Next.js", "Vite",
+    "Tailwind CSS"
+  ],
+  data: ["PostgreSQL", "MySQL", "MongoDB"],
+  currentFocus: "AI, ML & Data"
 };`,
     'about.downloadCV': 'Ver Currículo',
     'nav.openMenu': 'Abrir menu',
@@ -93,9 +101,6 @@ const translations = {
     'projects.live': 'Live',
     'projects.repo': 'Repo',
     'projects.beta': 'Beta',
-    'projects.preview': 'Preview',
-    'projects.previewTitle': 'Pulseboard API',
-    'projects.previewDescription': 'Projeto de demonstração para visualizar a composição dos cards enquanto a conexão com o GitHub está indisponível.',
     'projects.code': 'Code',
     'projects.viewDetails': 'Ver Detalhes',
     'projects.viewSite': 'Ver Site',
@@ -103,7 +108,6 @@ const translations = {
     'projects.viewMore': 'Ver Mais no GitHub',
     'projects.viewMoreGitHub': 'Ver Mais no GitHub',
     'projects.readmeFull': 'Ver README completo',
-    'projects.visits': 'visitas',
     'projects.noResults': 'Nenhum projeto encontrado',
     'projects.noData': 'Nenhum projeto disponível no momento.',
     'projects.noDataHint': 'Os projetos são carregados diretamente do GitHub.',
@@ -163,7 +167,7 @@ const translations = {
     'contact.subtitle': 'Vamos trabalhar juntos?',
     'contact.email': 'Email',
     'contact.location': 'Localização',
-    'contact.locationValue': 'São Paulo, Brasil 🇧🇷',
+    'contact.locationValue': 'São Paulo, Brasil',
     'contact.response': 'Resposta',
     'contact.responseTime': 'Geralmente em até 24h',
     'contact.form.name': 'Seu Nome',
@@ -180,13 +184,6 @@ const translations = {
     'footer.rights': 'Todos os direitos reservados.',
     'footer.version': 'Versão',
     
-    'loading.init': 'Inicializando portfólio...',
-    'loading.projects': 'Carregando projetos...',
-    'loading.github': 'Conectando ao GitHub...',
-    'loading.experience': 'Preparando experiência...',
-    'loading.almost': 'Quase lá...',
-    'loading.loading': 'Loading...',
-    'loading.version': 'Powered by React + GitHub API',
     
     'contributions.title': 'contribuições no último ano',
     'contributions.heading': 'Atividade recente',
@@ -218,9 +215,12 @@ const translations = {
     
     'stats.liveLabel': 'Live status — data from GitHub',
     'stats.projects': 'GitHub Projects',
-    'stats.stars': 'GitHub Stars',
-    'stats.forks': 'Forks',
     'stats.experience': 'Years of Exp.',
+    'stats.contributions': 'Contributions (12 mo)',
+    'stats.live': 'Deployed projects',
+    'hero.scrollDown': 'Go to About section',
+    'nav.backToTop': 'Back to top',
+    'projects.noDescription': 'No description — see the README.',
     'github.error': 'Unable to load projects from GitHub.',
     
     'about.title': 'About Me',
@@ -242,18 +242,23 @@ const translations = {
     'about.codeBlock': `const developer = {
   name: "Higor Batista",
   role: "Software Development / AI & Data",
-  location: "Brazil 🇧🇷",
+  location: "São Paulo, Brazil",
   github: "higorxyz",
   repos: {repos},
-  stars: {stars},
-    code: ["Python", "C#", "JavaScript", 
-      "TypeScript", "SQL"],
-    backend: ["ASP.NET Core", ".NET", "Node.js",
-         "REST APIs", "JWT"],
-    frontend: ["React", "Next.js", "Vite", 
-          "Tailwind CSS"],
-    data: ["PostgreSQL", "MySQL", "MongoDB"],
-    currentFocus: "AI, Machine Learning & Data"
+  code: [
+    "Python", "C#", "JavaScript",
+    "TypeScript", "SQL"
+  ],
+  backend: [
+    "ASP.NET Core", ".NET", "Node.js",
+    "REST APIs", "JWT"
+  ],
+  frontend: [
+    "React", "Next.js", "Vite",
+    "Tailwind CSS"
+  ],
+  data: ["PostgreSQL", "MySQL", "MongoDB"],
+  currentFocus: "AI, ML & Data"
 };`,
     'about.downloadCV': 'View CV',
     'nav.openMenu': 'Open menu',
@@ -288,9 +293,6 @@ const translations = {
     'projects.live': 'Live',
     'projects.repo': 'Repo',
     'projects.beta': 'Beta',
-    'projects.preview': 'Preview',
-    'projects.previewTitle': 'Pulseboard API',
-    'projects.previewDescription': 'Demo project to preview the card layout while the GitHub connection is unavailable.',
     'projects.code': 'Code',
     'projects.viewDetails': 'View Details',
     'projects.viewSite': 'View Site',
@@ -298,7 +300,6 @@ const translations = {
     'projects.viewMore': 'View More on GitHub',
     'projects.viewMoreGitHub': 'View More on GitHub',
     'projects.readmeFull': 'View full README',
-    'projects.visits': 'visits',
     'projects.noResults': 'No projects found',
     'projects.noData': 'No projects are available right now.',
     'projects.noDataHint': 'Projects are loaded directly from GitHub.',
@@ -358,7 +359,7 @@ const translations = {
     'contact.subtitle': "Let's work together?",
     'contact.email': 'Email',
     'contact.location': 'Location',
-    'contact.locationValue': 'São Paulo, Brazil 🇧🇷',
+    'contact.locationValue': 'São Paulo, Brazil',
     'contact.response': 'Response',
     'contact.responseTime': 'Usually within 24h',
     'contact.form.name': 'Your Name',
@@ -375,13 +376,6 @@ const translations = {
     'footer.rights': 'All rights reserved.',
     'footer.version': 'Version',
     
-    'loading.init': 'Initializing portfolio...',
-    'loading.projects': 'Loading projects...',
-    'loading.github': 'Connecting to GitHub...',
-    'loading.experience': 'Preparing experience...',
-    'loading.almost': 'Almost there...',
-    'loading.loading': 'Loading...',
-    'loading.version': 'Powered by React + GitHub API',
     
     'contributions.title': 'contributions in the last year',
     'contributions.heading': 'Recent activity',

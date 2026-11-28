@@ -10,7 +10,9 @@ const GITHUB_USERNAME = process.env.GITHUB_USERNAME || 'higorxyz';
 export default async function handler(req, res) {
   const { repo } = req.query;
 
-  if (!repo || typeof repo !== 'string') {
+  // Só nomes de repo válidos no GitHub — impede "../" de redirecionar a
+  // chamada (autenticada com o token) para outros endpoints da API.
+  if (!repo || typeof repo !== 'string' || !/^[A-Za-z0-9._-]{1,100}$/.test(repo) || repo.includes('..')) {
     res.status(400).json({ error: 'Parâmetro "repo" é obrigatório.' });
     return;
   }

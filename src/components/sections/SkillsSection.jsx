@@ -1,11 +1,9 @@
 import { Code } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
 
-// Props skills e loading vêm de App.jsx (dados dinâmicos do GitHub) mas
-// esta seção usa lista curada de habilidades de propósito — mostra stack
-// técnica completa, não só linguagens que aparecem nos repos.
-// eslint-disable-next-line no-unused-vars
-export const SkillsSection = ({ skills, loading } = {}) => {
+// Lista curada de propósito: mostra a stack técnica completa, não só as
+// linguagens que aparecem nos repos do GitHub.
+export const SkillsSection = () => {
   const { t } = useLanguage();
 
   const skillsData = [

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { ArrowUp, X } from 'lucide-react';
 import { useGitHubData } from './hooks/useGitHubData';
 import { useLanguage } from './hooks/useLanguage';
@@ -12,13 +12,13 @@ import {
   ContactSection
 } from './components/sections';
 import { NavigationBar } from './components/navigation';
-import { LoadingScreen, ScrollProgressBar } from './components/common';
+import { ScrollProgressBar } from './components/common';
 // ProjectModal só é usado quando o usuário abre um card de projeto — não precisa
 // ir no bundle inicial. O nome nomeado exige o .then() pra virar default export.
 const ProjectModal = lazy(() =>
   import('./components/modals/ProjectModal').then((m) => ({ default: m.ProjectModal }))
 );
-import { CV_FILES } from './config';
+import { CV_FILES, GITHUB_USERNAME } from './config';
 const CVPreviewModal = lazy(() =>
   import('./components/modals/CVPreviewModal').then((m) => ({ default: m.CVPreviewModal }))
 );
@@ -30,14 +30,12 @@ function App() {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isScrolling, setIsScrolling] = useState(false);
   const [isCVPreviewOpen, setIsCVPreviewOpen] = useState(false);
   const [isErrorDismissed, setIsErrorDismissed] = useState(false);
 
 
-  const username = 'higorxyz';
-  const { repos: githubRepos, stats, languages, loading, error } = useGitHubData();
+  const { repos: projects, stats, loading, error } = useGitHubData();
 
   useEffect(() => {
     document.documentElement.lang = language === 'en' ? 'en' : 'pt-BR';
@@ -46,49 +44,6 @@ function App() {
   useEffect(() => {
     setIsErrorDismissed(false);
   }, [error]);
-
-  const projects = useMemo(() => {
-    if (loading) {
-      return [
-        {
-          title: t('loading.loading'),
-          description: t('loading.projects'),
-          tech: ['GitHub', 'API'],
-          link: 'https://github.com/higorxyz',
-          status: 'loading',
-          visits: '---',
-          github: 'https://github.com/higorxyz',
-          featured: false
-        }
-      ];
-    }
-    if (githubRepos.length === 0 && error) {
-      return [
-        {
-          title: t('projects.previewTitle'),
-          description: t('projects.previewDescription'),
-          tech: ['React', 'TypeScript', 'REST API'],
-          link: 'https://github.com/higorxyz',
-          status: 'preview',
-          visits: '12',
-          stars: 12,
-          forks: 3,
-          github: 'https://github.com/higorxyz',
-          featured: false,
-          preview: true,
-          repoName: ''
-        }
-      ];
-    }
-    return githubRepos;
-  }, [githubRepos, loading, error, t]);
-
-  const skills = useMemo(() => {
-    if (loading || languages.length === 0) {
-      return [{ name: t('loading.loading'), level: 0, category: 'Loading' }];
-    }
-    return languages;
-  }, [languages, loading, t]);
 
   useEffect(() => {
     let ticking = false;
@@ -200,7 +155,7 @@ function App() {
   return (
     <div className="min-h-screen bg-bg-primary text-text-primary relative">
 
-       <div className={`transition-opacity duration-700 ease-out ${isInitialLoading ? 'opacity-0' : 'opacity-100'}`}>
+      <div>
         {error && !isErrorDismissed && (
           <div role="status" className={`fixed top-20 right-4 sm:right-6 max-w-xs bg-bg-surface border px-3 py-2 text-xs shadow-lg z-50 ${
             theme === 'dark' ? 'border-yellow-500/60 text-yellow-300' : 'border-yellow-600/60 text-yellow-800'
@@ -230,15 +185,15 @@ function App() {
 
           <main>
             <HeroSection onNavigate={scrollToSection} />
-            <StatsSection stats={stats} loading={loading} error={error} />
+            <StatsSection stats={stats} loading={loading} error={error} username={GITHUB_USERNAME} />
             <AboutSection stats={stats} />
             <ProjectsSection
               projects={projects}
               loading={loading}
               onSelectProject={handleProjectSelect}
-              username={username}
+              username={GITHUB_USERNAME}
             />
-            <SkillsSection skills={skills} loading={loading} />
+            <SkillsSection />
             <ContactSection />
           </main>
 
@@ -255,8 +210,10 @@ function App() {
 
           {showScrollTop && (
             <button
+              type="button"
               onClick={scrollToTop}
-              className="fixed bottom-6 sm:bottom-8 right-6 sm:right-8 w-12 h-12 sm:w-14 sm:h-14 bg-accent-signal text-on-accent rounded-full flex items-center justify-center shadow-2xl hover:scale-110 hover:-translate-y-2 z-50"
+              aria-label={t('nav.backToTop')}
+              className="fixed bottom-6 sm:bottom-8 right-6 sm:right-8 w-12 h-12 sm:w-14 sm:h-14 bg-accent-signal text-on-accent rounded-full flex items-center justify-center shadow-2xl transition-transform hover:-translate-y-1 z-50"
             >
               <ArrowUp size={20} className="sm:w-6 sm:h-6" />
             </button>
@@ -264,10 +221,6 @@ function App() {
 
         </div>
       </div>
-
-      {isInitialLoading && (
-        <LoadingScreen onLoadingComplete={() => setIsInitialLoading(false)} />
-      )}
 
       {isModalOpen && (
         <Suspense fallback={null}>
