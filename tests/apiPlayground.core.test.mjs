@@ -1,20 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createMockTransport } from '../src/features/api-playground/transport.js';
-
-const NOW = new Date('2026-11-15T12:00:00Z');
-export const DEMO = { email: 'demo@cleverbudget.dev', password: 'Demo@123' };
-
-export const makeApi = () => createMockTransport({ now: () => NOW, latency: [0, 0] });
-
-export const login = async (api) => {
-  const res = await api.send({
-    method: 'POST',
-    path: '/api/v2/auth/login',
-    body: JSON.stringify(DEMO)
-  });
-  return res.body.token;
-};
+import { NOW, DEMO, makeApi, login } from './helpers/playground.mjs';
 
 const base64UrlDecode = (part) => JSON.parse(Buffer.from(part, 'base64url').toString('utf8'));
 
