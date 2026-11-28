@@ -2,6 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { CASE_STUDIES, getCaseStudy } from '../src/config/caseStudies.js';
+import { CASE_STUDY_CONTENT, getFullCaseStudy } from '../src/config/caseStudyContent.js';
+
+const FULL = CASE_STUDIES.map((study) => getFullCaseStudy(study.slug));
 
 const isLocalized = (value) =>
   value && typeof value === 'object' && !Array.isArray(value) &&
@@ -32,7 +35,7 @@ test('slugs são exatamente os 4 do spec, sem repetição', () => {
 });
 
 test('todo campo L tem pt e en não vazios', () => {
-  for (const study of CASE_STUDIES) {
+  for (const study of FULL) {
     assert.deepEqual(findEmptyTranslations(study, study.slug), []);
     for (const key of ['tagline', 'context', 'problem']) {
       assert.ok(isLocalized(study[key]), `${study.slug}.${key} precisa ser { pt, en }`);
@@ -41,7 +44,7 @@ test('todo campo L tem pt e en não vazios', () => {
 });
 
 test('decisions tem 3 a 4 itens e learnings 2 a 3, todos com draft: true', () => {
-  for (const study of CASE_STUDIES) {
+  for (const study of FULL) {
     assert.ok(study.decisions.length >= 3 && study.decisions.length <= 4, `${study.slug}.decisions`);
     assert.ok(study.learnings.length >= 2 && study.learnings.length <= 3, `${study.slug}.learnings`);
     for (const learning of study.learnings) {
@@ -51,7 +54,7 @@ test('decisions tem 3 a 4 itens e learnings 2 a 3, todos com draft: true', () =>
 });
 
 test('todo screenshot.src existe em public/ e cover existe quando não é null', () => {
-  for (const study of CASE_STUDIES) {
+  for (const study of FULL) {
     for (const shot of study.screenshots) {
       assert.ok(fs.existsSync(`public${shot.src}`), `${study.slug}: falta ${shot.src}`);
       assert.ok(shot.width > 0 && shot.height > 0, `${study.slug}: ${shot.src} sem dimensões`);
@@ -64,12 +67,18 @@ test('todo screenshot.src existe em public/ e cover existe quando não é null',
 });
 
 test('diagrama tem ao menos 2 camadas, cada uma com nós', () => {
-  for (const study of CASE_STUDIES) {
+  for (const study of FULL) {
     assert.ok(study.architecture.layers.length >= 2, study.slug);
     for (const layer of study.architecture.layers) {
       assert.ok(layer.nodes.length > 0, `${study.slug}: camada vazia`);
     }
   }
+});
+
+test('todo projeto do resumo tem conteúdo e vice-versa', () => {
+  assert.deepEqual(Object.keys(CASE_STUDY_CONTENT), CASE_STUDIES.map((study) => study.slug));
+  assert.ok(FULL.every(Boolean));
+  assert.equal(getFullCaseStudy('xyz'), undefined);
 });
 
 test('getCaseStudy acha por slug e devolve undefined para slug desconhecido', () => {

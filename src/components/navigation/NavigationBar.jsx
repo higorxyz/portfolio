@@ -40,6 +40,9 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
     };
 
     updateIndicator();
+    // A largura dos itens muda quando a fonte web termina de carregar —
+    // sem isso o indicador fica na posição calculada com a fonte de fallback.
+    document.fonts?.ready.then(updateIndicator);
     window.addEventListener('resize', updateIndicator, { passive: true });
     return () => window.removeEventListener('resize', updateIndicator);
   }, [activeSection]);
