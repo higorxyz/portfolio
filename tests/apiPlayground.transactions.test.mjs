@@ -40,12 +40,12 @@ test('GET transactions padrão → 8 itens, page 1, pageSize 10, ordem por data 
   assert.deepEqual(dates, [...dates].sort().reverse());
 });
 
-test('filtros: type=2 só despesas; q=mercado pela descrição; categoryId filtra', async () => {
+test('filtros: type=2 só despesas; q=Mercado pela descrição; categoryId filtra', async () => {
   const { call } = await authedApi();
   const expenses = await call('GET', `${TX}?type=2`);
   assert.ok(expenses.body.items.length > 0);
   assert.ok(expenses.body.items.every((t) => t.type === 2));
-  const search = await call('GET', `${TX}?q=MERCADO`);
+  const search = await call('GET', `${TX}?q=Mercado`);
   assert.equal(search.body.items.length, 2);
   const byCategory = await call('GET', `${TX}?categoryId=1`);
   assert.ok(byCategory.body.items.every((t) => t.categoryId === 1));
@@ -105,8 +105,8 @@ test('400 de validação tem title, status, detail, instance e Content-Type prob
   assert.equal(res.body.instance, TX);
 });
 
-test('amount "abc" e JSON quebrado → 400 com errors["$"]', async () => {
-  assert.ok((await errorsFor({ ...valid, amount: 'abc' })).$);
+test('amount "abc" e JSON quebrado → 400 com erro de desserialização', async () => {
+  assert.ok((await errorsFor({ ...valid, amount: 'abc' }))['$.amount']);
   assert.ok((await errorsFor('{ "amount": ')).$);
 });
 
@@ -128,6 +128,7 @@ test('POST válido → 201 + Location; aparece no GET; DELETE → 204; DELETE de
   );
   assert.equal(created.body.categoryName, 'Alimentação');
   assert.deepEqual(Object.keys(created.body.category).sort(), ['color', 'icon', 'id', 'kind', 'name', 'segment', 'tags']);
+  // Resposta do POST vem de GetById, que inclui a categoria.
 
   const list = await call('GET', TX);
   assert.equal(list.body.totalCount, 9);

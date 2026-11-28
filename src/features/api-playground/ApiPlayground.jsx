@@ -8,7 +8,9 @@ import { buildCurl } from './curl';
 const METHOD_STYLES = {
   GET: 'text-accent-trace-text border-accent-trace/50',
   POST: 'text-accent-signal-text border-accent-signal/50',
-  DELETE: 'text-red-400 border-red-400/50'
+  // Texto no token do tema (contraste garantido nos dois temas); o vermelho
+  // fica só na borda.
+  DELETE: 'text-text-primary border-red-500/70'
 };
 
 const SHOWN_HEADERS = ['Location', 'WWW-Authenticate', 'Allow', 'Content-Type'];
@@ -43,6 +45,8 @@ export default function ApiPlayground() {
 
   const endpoint = ENDPOINTS.find((item) => item.id === selectedId);
   const steps = useMemo(() => ENDPOINTS.filter((item) => item.step).sort((a, b) => a.step - b.step), []);
+  // Primeiro passo do roteiro ainda não concluído — destacado para guiar o visitante.
+  const nextStep = steps.find((step) => !done[step.step])?.step;
   const groups = useMemo(
     () => Object.keys(GROUP_LABELS).map((group) => [group, ENDPOINTS.filter((item) => item.group === group)]),
     []
@@ -77,13 +81,21 @@ export default function ApiPlayground() {
     setLoading(true);
     setCopied(false);
     const request = buildRequest();
-    const result = await transportRef.current.send(request);
-    setResponse({ ...result, method: request.method, path: request.path });
-    if (endpoint.id === 'login' && result.status === 200) setToken(result.body.token);
-    if (endpoint.step && result.status >= 200 && result.status < 300) {
-      setDone((previous) => ({ ...previous, [endpoint.step]: true }));
+    try {
+      const result = await transportRef.current.send(request);
+      setResponse({ ...result, method: request.method, path: request.path });
+      if (endpoint.id === 'login' && result.status === 200) setToken(result.body.token);
+      if (endpoint.step && result.status >= 200 && result.status < 300) {
+        setDone((previous) => ({ ...previous, [endpoint.step]: true }));
+      }
+    } catch (error) {
+      // Erro da própria simulação (não da API): mostra um aviso em vez de
+      // deixar o botão preso em "Enviando…".
+      console.error('Playground: erro na simulação', error);
+      setResponse({ failed: true, method: request.method, path: request.path });
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const reset = () => {
@@ -144,16 +156,26 @@ export default function ApiPlayground() {
       <div className="px-4 py-3 border-b border-line">
         <p className="font-mono text-[11px] uppercase tracking-wide text-text-secondary mb-2">{t('playground.steps')}</p>
         <ol className="flex flex-wrap gap-2">
-          {steps.map((step) => (
+          {steps.map((step) => {
+            const isNext = step.step === nextStep;
+            return (
             <li key={step.id}>
               <button
                 type="button"
                 onClick={() => select(step.id)}
                 aria-current={selectedId === step.id ? 'step' : undefined}
+                aria-description={isNext ? t('playground.nextStep') : undefined}
                 className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs transition-colors ${
-                  selectedId === step.id ? 'border-accent-signal text-text-primary' : 'border-line text-text-secondary hover:text-text-primary'
+                  selectedId === step.id
+                    ? 'border-accent-signal text-text-primary'
+                    : isNext
+                      ? 'border-accent-signal/60 border-dashed text-text-primary'
+                      : 'border-line text-text-secondary hover:text-text-primary'
                 }`}
               >
+                {isNext && selectedId !== step.id && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent-signal animate-pulse-signal" aria-hidden="true" />
+                )}
                 <span
                   className={`w-5 h-5 rounded-full flex items-center justify-center font-mono text-[10px] ${
                     done[step.step] ? 'bg-accent-trace text-bg-primary' : 'border border-line'
@@ -166,7 +188,8 @@ export default function ApiPlayground() {
                 {done[step.step] && <span className="sr-only">✓</span>}
               </button>
             </li>
-          ))}
+            );
+          })}
         </ol>
       </div>
 
@@ -309,15 +332,21 @@ export default function ApiPlayground() {
           </div>
 
           {/* Resposta */}
-          <div aria-live="polite">
+          <div aria-busy={loading}>
             <p className="font-mono text-[11px] uppercase tracking-wide text-text-secondary mb-2">{t('playground.response')}</p>
             {!response ? (
               <p className="rounded border border-dashed border-line px-3 py-6 text-center text-xs text-text-secondary">
                 {t('playground.responseEmpty')}
               </p>
+            ) : response.failed ? (
+              <p role="alert" className="rounded border border-accent-signal/50 px-3 py-4 text-xs text-accent-signal-text">
+                {t('playground.error')}
+              </p>
             ) : (
               <div className="rounded border border-line bg-bg-primary min-w-0">
-                <div className="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-line font-mono text-xs">
+                {/* Só a linha de status é anunciada; o JSON inteiro seria longo
+                    demais para um leitor de tela ler a cada envio. */}
+                <div aria-live="polite" className="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-line font-mono text-xs">
                   <span className={`px-2 py-0.5 rounded border font-bold ${statusClass}`}>
                     {response.status} {response.statusText}
                   </span>

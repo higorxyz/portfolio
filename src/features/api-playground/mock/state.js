@@ -21,15 +21,19 @@ const CATEGORIES = [
 
 // [dias atrás, tipo (1 receita, 2 despesa), valor, categoria, descrição]
 const TRANSACTIONS = [
-  [13, 1, 5200, 1, 'Salário de novembro'],
+  [13, 1, 5200, 1, 'Salário de {mês}'],
   [12, 2, 1800, 4, 'Aluguel do apartamento'],
   [9, 2, 412.35, 2, 'Mercado do mês'],
   [6, 2, 38.9, 3, 'Uber para a faculdade'],
   [4, 2, 64, 5, 'Cinema com amigos'],
   [3, 2, 500, 6, 'Aporte no Tesouro Selic'],
-  [44, 1, 5200, 1, 'Salário de outubro'],
+  [44, 1, 5200, 1, 'Salário de {mês}'],
   [40, 2, 389.7, 2, 'Mercado do mês']
 ];
+
+// "{mês}" vira o nome do mês da própria data, para a descrição não ficar
+// presa no mês em que o seed foi escrito.
+const monthName = (date) => date.toLocaleString('pt-BR', { month: 'long', timeZone: 'UTC' });
 
 const daysBefore = (now, days) => new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
 
@@ -43,8 +47,10 @@ export const createInitialState = (now) => {
   }));
 
   const transactions = TRANSACTIONS.map(([days, type, amount, categoryId, description], index) => {
-    const date = daysBefore(now, days).toISOString();
-    return { id: index + 1, type, amount, categoryId, description, date, createdAt: date };
+    const when = daysBefore(now, days);
+    const date = when.toISOString();
+    const text = description.replace('{mês}', monthName(when));
+    return { id: index + 1, type, amount, categoryId, description: text, date, createdAt: date };
   });
 
   return {

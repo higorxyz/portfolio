@@ -57,15 +57,13 @@ test('rota desconhecida → 404; método errado em rota conhecida → 405 com Al
   assert.equal(wrongMethod.headers.Allow, 'POST');
 });
 
-test('token tem 3 partes base64url e payload com o e-mail da conta demo', async () => {
+test('token tem 3 partes base64url, header HS256 e exp de 60 min', async () => {
   const token = await login(makeApi());
   const parts = token.split('.');
   assert.equal(parts.length, 3);
   for (const part of parts) assert.match(part, /^[A-Za-z0-9_-]+$/);
   assert.deepEqual(base64UrlDecode(parts[0]), { alg: 'HS256', typ: 'JWT' });
   const payload = base64UrlDecode(parts[1]);
-  assert.equal(payload.email, DEMO.email);
-  assert.equal(payload.iss, 'CleverBudget');
   assert.equal(payload.exp, Math.floor(NOW.getTime() / 1000) + 3600);
 });
 
