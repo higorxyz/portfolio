@@ -1,5 +1,5 @@
 ﻿import { useState, useEffect } from 'react';
-import { CASE_STUDIES, GITHUB_USERNAME, repoNameFromUrl } from '../config';
+import { GITHUB_USERNAME, featuredRepoNames } from '../config';
 
 const formatRepoName = (name) => (
   name
@@ -9,10 +9,9 @@ const formatRepoName = (name) => (
     .join(' ')
 );
 
-// Repos que já aparecem nos destaques curados não se repetem na grade.
-const CURATED_REPOS = new Set(
-  CASE_STUDIES.map((study) => repoNameFromUrl(study.github)).filter(Boolean)
-);
+// Repos que já aparecem nos destaques não se repetem na grade (o EcoTrack,
+// fora dos destaques, volta a aparecer nela).
+const CURATED_REPOS = featuredRepoNames();
 
 const hasHomepage = (repo) => Boolean(repo.homepage && repo.homepage.trim());
 

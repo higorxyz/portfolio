@@ -2,7 +2,7 @@
   "buildCommand": "npm run build",
   "rewrites": [
     {
-      "source": "/projetos/:slug(telaviva|ford-vision|cleverbudget|ecotrack)",
+      "source": "/projetos/:slug(alertasp|telaviva|ford-vision|cleverbudget|ecotrack)",
       "destination": "/projetos/:slug.html"
     },
     {

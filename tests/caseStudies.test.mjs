@@ -27,10 +27,10 @@ const findEmptyTranslations = (value, path = '') => {
   return [];
 };
 
-test('slugs são exatamente os 4 do spec, sem repetição', () => {
+test('slugs são exatamente os 5, na ordem alertasp, telaviva, ford-vision, cleverbudget, ecotrack', () => {
   assert.deepEqual(
     CASE_STUDIES.map((study) => study.slug),
-    ['telaviva', 'ford-vision', 'cleverbudget', 'ecotrack']
+    ['alertasp', 'telaviva', 'ford-vision', 'cleverbudget', 'ecotrack']
   );
 });
 
@@ -106,4 +106,47 @@ test('diagrama da CleverBudget explica que as setas são fluxo e as dependência
   assert.ok(architecture.caption, 'falta legenda');
   assert.match(architecture.caption.pt, /Core/);
   assert.match(architecture.caption.en, /Core/);
+});
+
+test('destaques são os 4 sem o EcoTrack, AlertaSP primeiro', async () => {
+  const { FEATURED_STUDIES } = await import('../src/config/caseStudies.js');
+  assert.deepEqual(FEATURED_STUDIES.map((s) => s.slug), ['alertasp', 'telaviva', 'ford-vision', 'cleverbudget']);
+});
+
+test('featuredRepoNames() inclui alertasp e não inclui ecotrack', async () => {
+  const { featuredRepoNames } = await import('../src/config/caseStudies.js');
+  const names = featuredRepoNames();
+  assert.ok(names.has('alertasp'));
+  assert.ok(!names.has('ecotrack'));
+});
+
+test('AlertaSP, Ford Vision e EcoTrack dizem que o repositório foi feito pelo Higor', () => {
+  for (const slug of ['alertasp', 'ford-vision', 'ecotrack']) {
+    const { context } = getCaseStudy(slug);
+    assert.match(context.pt, /repositório feito por mim/, slug);
+    assert.match(context.en, /repository built by me/, slug);
+  }
+});
+
+test('AlertaSP tem vídeo do YouTube e não tem demo', () => {
+  const study = getCaseStudy('alertasp');
+  assert.equal(study.video, 'https://youtu.be/afiyWpdN1nY');
+  assert.equal(study.demo, null);
+});
+
+test('nenhum texto do AlertaSP chama o Risco Cidadão de IA', () => {
+  const texts = [];
+  const collect = (value) => {
+    if (typeof value === 'string') texts.push(value);
+    else if (Array.isArray(value)) value.forEach(collect);
+    else if (value && typeof value === 'object') Object.values(value).forEach(collect);
+  };
+  collect(getFullCaseStudy('alertasp'));
+  for (const text of texts) {
+    for (const sentence of text.split(/(?<=[.!?])s+/)) {
+      if (/Risco Cidadão|Citizen Risk/i.test(sentence)) {
+        assert.doesNotMatch(sentence, /IA|AI|intelig[êe]ncia artificial|artificial intelligence|machine learning/i, sentence);
+      }
+    }
+  }
 });

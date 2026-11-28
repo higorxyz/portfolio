@@ -12,6 +12,115 @@ const DESKTOP = { device: 'desktop', width: 1440, height: 900 };
 const MOBILE = { device: 'mobile', width: 390, height: 844 };
 
 export const CASE_STUDY_CONTENT = {
+  'alertasp': {
+    screenshots: [
+      {
+        src: '/projects/alertasp/dashboard.jpg',
+        alt: {
+          pt: 'Painel de segurança do AlertaSP com o indicador Risco Cidadão e os incidentes da semana',
+          en: 'AlertaSP security dashboard with the Citizen Risk indicator and the week’s incidents'
+        },
+        device: 'desktop',
+        width: 1898,
+        height: 1028
+      },
+      {
+        src: '/projects/alertasp/incidents.jpg',
+        alt: {
+          pt: 'Tabela de incidentes com a explicação para o cidadão gerada pelo modelo de linguagem',
+          en: 'Incident table with the citizen-facing explanation written by the language model'
+        },
+        device: 'desktop',
+        width: 1898,
+        height: 1028
+      }
+    ],
+    problem: {
+      pt: 'Para avisar sobre alagamentos no trajeto que cada pessoa faz todo dia, o sistema precisa guardar CPF, endereço e a localização dos trajetos. O desafio era usar esses dados sem deixá-los escapar para logs, respostas públicas ou para o serviço de IA usado para explicar os incidentes ao cidadão em linguagem simples.',
+      en: 'To warn about floods on the route each person takes every day, the system has to store tax IDs, addresses and route locations. The challenge was to use that data without letting it leak into logs, public responses or the AI service used to explain incidents to citizens in plain language.'
+    },
+    decisions: [
+      {
+        title: { pt: 'O LLM só redige; quem decide é a política', en: 'The LLM only writes; the policy decides' },
+        body: {
+          pt: 'Bloquear ou mascarar um dado é decidido antes, por uma política determinística. O modelo de linguagem recebe o incidente já resolvido e apenas escreve, em até três frases, o que foi impedido e por que isso protege o cidadão.',
+          en: 'Blocking or masking data is decided first, by a deterministic policy. The language model receives the incident already resolved and only writes, in up to three sentences, what was prevented and why that protects the citizen.'
+        }
+      },
+      {
+        title: { pt: 'O prompt passa pelo mesmo rastreador', en: 'The prompt goes through the same tracker' },
+        body: {
+          pt: 'O prompt leva só descritores do incidente (tipo de dado, destino, ação) e, antes de sair, passa pelo rastreador com destino "IA externa". Se o detector encontrar dado pessoal, a chamada não acontece.',
+          en: 'The prompt carries only incident descriptors (data type, destination, action) and, before leaving, goes through the tracker with an "external AI" destination. If the detector finds personal data, the call never happens.'
+        }
+      },
+      {
+        title: { pt: 'Resposta da IA tratada como não confiável', en: 'AI output treated as untrusted' },
+        body: {
+          pt: 'A resposta do modelo é validada antes de aparecer no painel. Erros temporários (429, 5xx, timeout) têm retentativa e, em qualquer falha ou sem chave configurada, entra um texto de reserva marcado com a origem "Fallback".',
+          en: 'The model’s answer is validated before it reaches the dashboard. Transient errors (429, 5xx, timeouts) are retried and, on any failure or with no key configured, a fallback text marked with the "Fallback" origin is used.'
+        }
+      },
+      {
+        title: { pt: 'Dado sensível rastreado do começo ao fim', en: 'Sensitive data tracked end to end' },
+        body: {
+          pt: 'O dado nasce contaminado, por atributo [Sensitive] no DTO ou por detecção no texto, e viaja dentro de Tainted<T> até a política liberar, mascarar ou bloquear em cada destino. Toda decisão vai para a auditoria sem o valor original, e CPF e endereço ficam cifrados no banco.',
+          en: 'Data is born tainted, through a [Sensitive] attribute on the DTO or text detection, and travels inside Tainted<T> until the policy allows, masks or blocks it at each destination. Every decision is audited without the original value, and tax IDs and addresses are encrypted at rest.'
+        }
+      }
+    ],
+    architecture: {
+      caption: {
+        pt: 'O indicador Risco Cidadão do painel é uma fórmula determinística: 100 × (1 − e^(−exposição/K)), com pesos por severidade, tipo de dado e resultado.',
+        en: 'The dashboard’s Citizen Risk indicator is a deterministic formula: 100 × (1 − e^(−exposure/K)), weighted by severity, data type and outcome.'
+      },
+      layers: [
+        {
+          label: { pt: 'API', en: 'API' },
+          nodes: [
+            { name: 'ASP.NET Core 9', note: { pt: 'chave de API, cabeçalhos de segurança', en: 'API key, security headers' } }
+          ]
+        },
+        {
+          label: { pt: 'Aplicação', en: 'Application' },
+          nodes: [
+            { name: { pt: 'Alertas', en: 'Alerts' }, note: { pt: 'ocorrência a até 500 m do trajeto', en: 'occurrence within 500 m of the route' } }
+          ]
+        },
+        {
+          label: { pt: 'Segurança', en: 'Security' },
+          nodes: [
+            { name: { pt: 'Detecção de PII', en: 'PII detection' }, note: { pt: 'seis regras compostas', en: 'six composed rules' } },
+            { name: 'Taint Analysis', note: { pt: 'política + auditoria', en: 'policy + audit' } },
+            { name: { pt: 'Tradução por LLM', en: 'LLM translation' }, note: { pt: 'com texto de reserva', en: 'with fallback text' } }
+          ]
+        },
+        {
+          label: { pt: 'Dados e serviços', en: 'Data and services' },
+          nodes: [
+            { name: 'EF Core + SQLite', note: { pt: 'campos cifrados', en: 'encrypted fields' } },
+            { name: 'Groq', note: { pt: 'API compatível com Chat Completions', en: 'Chat Completions–compatible API' } }
+          ]
+        }
+      ]
+    },
+    learnings: [
+      {
+        draft: true,
+        text: {
+          pt: 'Usar um LLM num produto que guarda dado pessoal começa por decidir o que o modelo não pode ver, antes de escrever o prompt.',
+          en: 'Using an LLM in a product that stores personal data starts with deciding what the model must not see, before writing the prompt.'
+        }
+      },
+      {
+        draft: true,
+        text: {
+          pt: 'Ter o texto de reserva desde o início manteve a funcionalidade útil sem chave, sem rede e quando o modelo devolvia resposta vazia.',
+          en: 'Having the fallback text from day one kept the feature useful with no key, no network, and when the model returned an empty answer.'
+        }
+      }
+    ]
+  },
   'telaviva': {
     screenshots: [
       {
