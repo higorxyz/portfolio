@@ -1,0 +1,105 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import {
+  safeLinkHref,
+  linkBoxes,
+  linkLabel,
+  fitScale,
+  canvasPixelRatio,
+  MIN_SCALE,
+  MAX_SCALE
+} from '../src/features/cv-viewer/pdfLayout.js';
+import { CV_FILES } from '../src/config/constants.js';
+
+test('safeLinkHref aceita https, http e mailto', () => {
+  assert.equal(safeLinkHref('https://github.com/higorxyz'), 'https://github.com/higorxyz');
+  assert.equal(safeLinkHref('http://example.com/a'), 'http://example.com/a');
+  assert.equal(safeLinkHref('mailto:alguem@example.com'), 'mailto:alguem@example.com');
+});
+
+test('safeLinkHref rejeita javascript:, data:, relativo e não-string', () => {
+  for (const url of [
+    'javascript:alert(1)',
+    ' JavaScript:alert(1)',
+    'data:text/html,<b>x</b>',
+    '/cv/outro.pdf',
+    'github.com/higorxyz',
+    'file:///C:/x',
+    '',
+    null,
+    undefined,
+    42
+  ]) {
+    assert.equal(safeLinkHref(url), null, String(url));
+  }
+});
+
+// Viewport falso: escala 2, y invertido como no PDF (origem embaixo).
+const fakeViewport = {
+  convertToViewportRectangle: ([x1, y1, x2, y2]) => [x1 * 2, (100 - y1) * 2, x2 * 2, (100 - y2) * 2]
+};
+
+test('linkBoxes converte o retângulo do PDF em caixa CSS normalizada', () => {
+  const boxes = linkBoxes(
+    [{ subtype: 'Link', url: 'https://github.com/higorxyz', rect: [10, 80, 40, 90] }],
+    fakeViewport
+  );
+  assert.deepEqual(boxes, [
+    { href: 'https://github.com/higorxyz', label: 'github.com/higorxyz', left: 20, top: 20, width: 60, height: 20 }
+  ]);
+});
+
+test('linkBoxes ignora links inseguros, sem url e anotações que não são Link', () => {
+  const boxes = linkBoxes(
+    [
+      { subtype: 'Link', url: 'javascript:alert(1)', rect: [0, 0, 1, 1] },
+      { subtype: 'Link', dest: 'secao', rect: [0, 0, 1, 1] },
+      { subtype: 'Text', url: 'https://example.com', rect: [0, 0, 1, 1] },
+      { subtype: 'Link', url: 'mailto:a@b.co', rect: [0, 0, 5, 5] }
+    ],
+    fakeViewport
+  );
+  assert.deepEqual(boxes.map((b) => b.href), ['mailto:a@b.co']);
+});
+
+test('linkLabel mostra o endereço do e-mail e host + caminho dos links web', () => {
+  assert.equal(linkLabel('mailto:a@b.co'), 'a@b.co');
+  assert.equal(linkLabel('https://higorxyz.vercel.app/'), 'higorxyz.vercel.app');
+  assert.equal(linkLabel('https://linkedin.com/in/higorbatista'), 'linkedin.com/in/higorbatista');
+});
+
+test('fitScale ajusta à largura dentro dos limites', () => {
+  assert.equal(fitScale(1190, 595), 2);
+  assert.equal(fitScale(595, 595), 1);
+  assert.equal(fitScale(5000, 595), MAX_SCALE);
+  assert.equal(fitScale(100, 595), MIN_SCALE);
+  assert.equal(fitScale(0, 595), MIN_SCALE);
+  assert.equal(fitScale(800, 0), 1);
+});
+
+test('canvasPixelRatio fica entre 1 e 3', () => {
+  assert.equal(canvasPixelRatio(undefined), 1);
+  assert.equal(canvasPixelRatio(0.5), 1);
+  assert.equal(canvasPixelRatio(2), 2);
+  assert.equal(canvasPixelRatio(5), 3);
+});
+
+test('os dois currículos reais têm 7 links seguros, todos dentro da página', async () => {
+  const pdfjs = await import(pathToFileURL(`${process.cwd()}/node_modules/pdfjs-dist/legacy/build/pdf.mjs`).href);
+  for (const { path } of Object.values(CV_FILES)) {
+    const data = new Uint8Array(fs.readFileSync(`public${path}`));
+    const pdf = await pdfjs.getDocument({ data, verbosity: 0 }).promise;
+    const page = await pdf.getPage(1);
+    const viewport = page.getViewport({ scale: 1.5 });
+    const boxes = linkBoxes(await page.getAnnotations(), viewport);
+    assert.equal(boxes.length, 7, path);
+    for (const box of boxes) {
+      assert.ok(safeLinkHref(box.href), box.href);
+      assert.ok(box.left >= 0 && box.top >= 0 && box.width > 0 && box.height > 0, `${path}: ${box.href}`);
+      assert.ok(box.left + box.width <= viewport.width + 1 && box.top + box.height <= viewport.height + 1);
+    }
+    await pdf.destroy();
+  }
+});
