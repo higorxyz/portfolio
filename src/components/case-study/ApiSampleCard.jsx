@@ -19,13 +19,20 @@ const RESPONSE = `200 OK
   "expiresAt": "2025-11-10T23:52:12Z"
 }`;
 
+// Versão curta para a capa do card na home (área 16:10).
+const RESPONSE_COMPACT = `200 OK
+{
+  "token": "eyJhbGciOiJIUzI1NiIs…",
+  "expiresAt": "2025-11-10T23:52:12Z"
+}`;
+
 const Pane = ({ label, children, compact }) => (
   <div className="min-w-0">
-    <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wide text-accent-signal-text px-4 pt-3">
+    <p className={`font-mono text-[10px] sm:text-[11px] uppercase tracking-wide text-accent-signal-text px-4 ${compact ? 'pt-2' : 'pt-3'}`}>
       {label}
     </p>
     <pre
-      className={`font-mono text-text-secondary whitespace-pre overflow-x-auto px-4 pb-4 pt-2 ${
+      className={`font-mono text-text-secondary whitespace-pre overflow-x-auto px-4 ${compact ? 'pb-2.5 pt-1' : 'pb-4 pt-2'} ${
         compact ? 'text-[10px] sm:text-[11px] leading-relaxed' : 'text-xs sm:text-sm leading-relaxed'
       }`}
     >
@@ -49,7 +56,7 @@ export const ApiSampleCard = ({ compact = false }) => (
         {compact ? REQUEST.split('\n')[0] : REQUEST}
       </Pane>
       <Pane label="Response" compact={compact}>
-        {RESPONSE}
+        {compact ? RESPONSE_COMPACT : RESPONSE}
       </Pane>
     </div>
   </figure>
