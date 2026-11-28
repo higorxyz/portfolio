@@ -43,8 +43,8 @@ export const CASE_STUDY_CONTENT = {
       {
         title: { pt: 'O LLM só redige; quem decide é a política', en: 'The LLM only writes; the policy decides' },
         body: {
-          pt: 'Bloquear ou mascarar um dado é decidido antes, por uma política determinística. O modelo de linguagem recebe o incidente já resolvido e apenas escreve, em até três frases, o que foi impedido e por que isso protege o cidadão.',
-          en: 'Blocking or masking data is decided first, by a deterministic policy. The language model receives the incident already resolved and only writes, in up to three sentences, what was prevented and why that protects the citizen.'
+          pt: 'Bloquear ou mascarar um dado é decidido antes, por uma política determinística. O modelo de linguagem recebe o incidente já resolvido e só redige o texto: é instruído a explicar, em até três frases, o que foi impedido e por que isso protege o cidadão.',
+          en: 'Blocking or masking data is decided first, by a deterministic policy. The language model receives the incident already resolved and only writes the text: it is instructed to explain, in up to three sentences, what was prevented and why that protects the citizen.'
         }
       },
       {
@@ -78,7 +78,7 @@ export const CASE_STUDY_CONTENT = {
         {
           label: { pt: 'API', en: 'API' },
           nodes: [
-            { name: 'ASP.NET Core 9', note: { pt: 'chave de API, cabeçalhos de segurança', en: 'API key, security headers' } }
+            { name: 'ASP.NET Core 9', note: { pt: 'cabeçalhos de segurança; chave de API nos endpoints de segurança', en: 'security headers; API key on security endpoints' } }
           ]
         },
         {

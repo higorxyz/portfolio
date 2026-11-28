@@ -143,9 +143,9 @@ test('nenhum texto do AlertaSP chama o Risco Cidadão de IA', () => {
   };
   collect(getFullCaseStudy('alertasp'));
   for (const text of texts) {
-    for (const sentence of text.split(/(?<=[.!?])s+/)) {
+    for (const sentence of text.split(/(?<=[.!?])\s+/)) {
       if (/Risco Cidadão|Citizen Risk/i.test(sentence)) {
-        assert.doesNotMatch(sentence, /IA|AI|intelig[êe]ncia artificial|artificial intelligence|machine learning/i, sentence);
+        assert.doesNotMatch(sentence, /\bIA\b|\bAI\b|intelig[êe]ncia artificial|artificial intelligence|machine learning/i, sentence);
       }
     }
   }
