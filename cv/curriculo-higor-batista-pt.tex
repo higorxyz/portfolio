@@ -1,0 +1,271 @@
+\documentclass[10.5pt,a4paper]{article}
+
+% ============================================================
+% PACOTES
+% ============================================================
+\usepackage[
+    top=1.15cm,
+    bottom=1.05cm,
+    left=1.35cm,
+    right=1.35cm
+]{geometry}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{ragged2e}
+
+% \justifying (ragged2e) liga um recuo de parágrafo que valia para todo o
+% resto do documento --- era o que desalinhava Competências e Experiência.
+\setlength{\JustifyingParindent}{0pt}
+
+% ============================================================
+% CORES
+% ============================================================
+\definecolor{black}{HTML}{111111}
+\definecolor{gray}{HTML}{555555}
+\definecolor{accent}{HTML}{8B0000}
+
+% ============================================================
+% HYPERLINKS
+% ============================================================
+\hypersetup{
+    colorlinks=true,
+    urlcolor=accent,
+    linkcolor=accent,
+    pdfborder={0 0 0},
+    pdftitle={Currículo --- Higor Batista},
+    pdfauthor={Higor Batista}
+}
+
+% ============================================================
+% CONFIGURAÇÕES GERAIS
+% ============================================================
+\pagestyle{empty}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+% ============================================================
+% SEÇÕES
+% ============================================================
+\titleformat{\section}
+    {\large\bfseries}
+    {}
+    {0pt}
+    {\MakeUppercase}
+    [\vspace{-0.35em}\color{accent}\rule{\linewidth}{0.65pt}]
+
+\titlespacing*{\section}
+    {0pt}
+    {0.55em}
+    {0.35em}
+
+% ============================================================
+% COMANDOS PERSONALIZADOS
+% ============================================================
+
+% ------------------------------------------------------------
+% Experiência / Formação
+% ------------------------------------------------------------
+\newcommand{\entry}[4]{%
+    \textbf{\color{black}#1}
+    \hfill
+    {\small\color{gray}#2}\\
+    {\small\textit{#3}}
+    \hfill
+    {\small\color{gray}#4}
+    \vspace{0.10em}
+}
+
+% ------------------------------------------------------------
+% Projeto: título, estudo de caso no portfólio, GitHub, tecnologias, descrição
+% ------------------------------------------------------------
+\newcommand{\project}[5]{%
+    \noindent
+    \textbf{\color{black}#1}
+    \hfill
+    {\small\href{#2}{\color{accent}\textbf{Estudo de caso}}
+    \enspace{\color{gray}\textbar}\enspace
+    \href{#3}{\color{accent}\textbf{GitHub}}}\\[-0.05em]
+    \noindent
+    {\small\textit{\color{gray}#4}}\\[-0.05em]
+    \noindent
+    {\small #5}
+    \vspace{0.18em}
+}
+
+% ============================================================
+% DOCUMENTO
+% ============================================================
+\begin{document}
+
+% ============================================================
+% CABEÇALHO
+% ============================================================
+
+\begin{center}
+
+    {\fontsize{25}{28}\selectfont
+    \textbf{HIGOR BATISTA}}
+
+    \vspace{0.12em}
+
+    {\large
+    \color{gray}
+    Engenharia de Software \textbar\ Software Development \textbar\ AI \& Data}
+
+    \vspace{0.30em}
+
+    {\normalsize
+    Suzano, SP
+    \quad\textbar\quad
+    \href{mailto:dev.higorxyz@gmail.com}{dev.higorxyz@gmail.com}
+    \quad\textbar\quad
+    \href{https://linkedin.com/in/higorbatista}{linkedin.com/in/higorbatista}
+    \quad\textbar\quad
+    \href{https://github.com/higorxyz}{github.com/higorxyz}
+    \quad\textbar\quad
+    \href{https://higorxyz.vercel.app}{higorxyz.vercel.app}
+    }
+
+\end{center}
+
+\vspace{-0.12em}
+
+% ============================================================
+% PERFIL
+% ============================================================
+
+\section{Perfil}
+
+\justifying
+Estudante de Engenharia de Software na FIAP, com experiência prática no desenvolvimento de aplicações web e APIs REST. Possuo conhecimentos em Python, C\#, SQL, React e desenvolvimento backend, além de experiência com bancos de dados, integração de APIs e ferramentas de desenvolvimento. Atualmente, direciono minha formação para Inteligência Artificial e soluções orientadas a dados, já com experiência na integração de LLMs com proteção de dados pessoais, buscando oportunidades de estágio ou nível júnior em tecnologia.
+
+% ============================================================
+% COMPETÊNCIAS TÉCNICAS
+% ============================================================
+
+\section{Competências Técnicas}
+
+\textbf{Programação:}
+Python \textbullet{} C\# \textbullet{} JavaScript \textbullet{} TypeScript \textbullet{} SQL
+
+\textbf{Backend:}
+ASP.NET Core \textbullet{} .NET \textbullet{} Node.js \textbullet{} APIs REST \textbullet{} Entity Framework Core \textbullet{} JWT
+
+\textbf{Frontend:}
+React \textbullet{} Next.js \textbullet{} TypeScript \textbullet{} Vite \textbullet{} Tailwind CSS
+
+\textbf{Bancos de Dados:}
+PostgreSQL \textbullet{} MySQL \textbullet{} MongoDB \textbullet{} SQLite
+
+\textbf{IA \& Dados:}
+Integração de LLMs \textbullet{} Machine Learning (em formação) \textbullet{} Análise de Dados
+
+\textbf{Ferramentas:}
+Git \textbullet{} GitHub Actions \textbullet{} Docker \textbullet{} xUnit \textbullet{} Playwright
+
+% ============================================================
+% PROJETOS
+% ============================================================
+
+\section{Projetos}
+
+\project
+    {AlertaSP --- Alertas de Alagamento com IA}
+    {https://higorxyz.vercel.app/projetos/alertasp}
+    {https://github.com/higorxyz/AlertaSP}
+    {C\# \textbullet{} .NET 9 \textbullet{} ASP.NET Core \textbullet{} EF Core \textbullet{} LLM (Groq) \textbullet{} xUnit \enspace\textbar\enspace Projeto em grupo da FIAP --- repositório feito por mim}
+    {API de alertas de alagamento no trajeto diário, com um LLM que explica incidentes ao cidadão sem receber dados pessoais: o prompt passa por detecção de PII e \textit{taint analysis} antes de sair, e a resposta da IA é validada.}
+
+\project
+    {TelaViva --- Filmes e Séries}
+    {https://higorxyz.vercel.app/projetos/telaviva}
+    {https://github.com/higorxyz/telaviva}
+    {Next.js \textbullet{} TypeScript \textbullet{} TanStack Query \textbullet{} PostgreSQL \textbullet{} Firebase Auth \textbullet{} PWA}
+    {Onde assistir no Brasil, acompanhamento de episódios e lista que funciona offline, com fila de sincronização no IndexedDB. Testes E2E com Playwright (desktop, celular e acessibilidade) a cada push.}
+
+\project
+    {CleverBudget --- API de Gestão Financeira}
+    {https://higorxyz.vercel.app/projetos/cleverbudget}
+    {https://github.com/higorxyz/cleverbudget}
+    {C\# \textbullet{} ASP.NET Core \textbullet{} PostgreSQL \textbullet{} Entity Framework Core \textbullet{} JWT \textbullet{} xUnit}
+    {API REST para gerenciamento financeiro pessoal, com autenticação e autorização via JWT, cadastro e categorização de transações e geração de relatórios, estruturada em camadas com foco na organização do domínio.}
+
+\project
+    {Ford Vision --- Plataforma com Foco em Segurança}
+    {https://higorxyz.vercel.app/projetos/ford-vision}
+    {https://github.com/higorxyz/fordCyber}
+    {Next.js \textbullet{} TypeScript \textbullet{} PostgreSQL \textbullet{} Zod \textbullet{} JWT \textbullet{} Semgrep \enspace\textbar\enspace Projeto em grupo da FIAP --- repositório feito por mim}
+    {Aplicação web e API com JWT de curta duração e refresh rotacionado, autorização centralizada no servidor, rate limit, dados sensíveis cifrados e auditoria. Semgrep e TruffleHog no pipeline antes do build.}
+
+% ============================================================
+% EXPERIÊNCIA PROFISSIONAL
+% ============================================================
+
+\section{Experiência Profissional}
+
+\entry
+    {Audac TMKT}
+    {Mai/2024 -- Presente}
+    {Operador de Atendimento | Efetivado após Jovem Aprendiz}
+    {Poá, SP}
+
+{\small
+Suporte ao produto Vero Banrisul para clientes e estabelecimentos comerciais em ocorrências relacionadas a meios de pagamento, terminais POS e transações financeiras. Atuação na análise e resolução de problemas operacionais, com encaminhamento de ocorrências para as áreas responsáveis.
+}
+
+\vspace{0.14em}
+
+\entry
+    {Prime Printers}
+    {Fev/2024 -- Abr/2024}
+    {Estagiário de Manutenção}
+    {Suzano, SP}
+
+{\small
+Manutenção preventiva e corretiva de equipamentos de impressão de alta produção, com diagnóstico de falhas e suporte operacional.
+}
+
+% ============================================================
+% FORMAÇÃO ACADÊMICA
+% ============================================================
+
+\section{Formação Acadêmica}
+
+\entry
+    {FIAP}
+    {2024 -- 2027}
+    {Bacharelado em Engenharia de Software}
+    {São Paulo, SP}
+
+{\small
+Bolsista ProUni Integral \textbullet{} 6\textordmasculine{} semestre \textbullet{} Conclusão prevista: Dez/2027
+}
+
+\vspace{0.06em}
+
+{\small
+\textbf{Principais áreas:}
+Estruturas de Dados \textbullet{} Algoritmos \textbullet{} Desenvolvimento Web \textbullet{} Programação Orientada a Objetos \textbullet{} Banco de Dados
+}
+
+% ============================================================
+% IDIOMAS
+% ============================================================
+
+\section{Idiomas}
+
+\textbf{Português:} Nativo
+\quad\textbar\quad
+\textbf{Inglês:} Intermediário --- boa leitura técnica
+\quad\textbar\quad
+\textbf{Espanhol:} Intermediário
+
+\end{document}
