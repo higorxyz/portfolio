@@ -39,7 +39,7 @@ const roundScale = (value) => Math.round(value * 100) / 100;
 // Uma página do PDF: canvas (desenho), camada de texto invisível (seleção e
 // leitor de tela) e os links do PDF como <a> posicionados por cima.
 // As páginas empilham — serve para currículo de 1 página ou de várias.
-const PdfPage = ({ page, scale, TextLayer, onRendered, onError }) => {
+const PdfPage = ({ page, scale, TextLayer, docId, onRendered, onError }) => {
   const canvasRef = useRef(null);
   const textLayerRef = useRef(null);
   const [annotations, setAnnotations] = useState([]);
@@ -66,7 +66,7 @@ const PdfPage = ({ page, scale, TextLayer, onRendered, onError }) => {
     if (!canvas || !textContainer) return undefined;
 
     let isMounted = true;
-    const ratio = canvasPixelRatio(window.devicePixelRatio);
+    const ratio = canvasPixelRatio(window.devicePixelRatio, viewport.width, viewport.height);
     canvas.width = Math.floor(viewport.width * ratio);
     canvas.height = Math.floor(viewport.height * ratio);
 
@@ -88,12 +88,12 @@ const PdfPage = ({ page, scale, TextLayer, onRendered, onError }) => {
       .then(() => {
         if (!isMounted) return;
         unbindSelection = bindTextSelection(textContainer);
-        onRendered();
+        onRendered(docId);
       })
       .catch((error) => {
         if (!isMounted || isCancellation(error)) return;
         console.error('Erro ao desenhar página do currículo:', error);
-        onError();
+        onError(docId);
       });
 
     return () => {
@@ -102,7 +102,7 @@ const PdfPage = ({ page, scale, TextLayer, onRendered, onError }) => {
       textLayer.cancel();
       unbindSelection?.();
     };
-  }, [page, viewport, TextLayer, onRendered, onError]);
+  }, [page, viewport, TextLayer, docId, onRendered, onError]);
 
   return (
     <div
@@ -141,7 +141,10 @@ export const CVPreviewModal = ({ isOpen, onClose }) => {
   useBodyScrollLock(isOpen);
   const containerRef = useModalA11y(isOpen, onClose);
   const scrollRef = useRef(null);
-  const [documentState, setDocumentState] = useState({ pages: [], TextLayer: null });
+  // Cada carga do PDF ganha um id; avisos de páginas de uma carga anterior
+  // (troca de idioma) são ignorados.
+  const docIdRef = useRef(0);
+  const [documentState, setDocumentState] = useState({ pages: [], TextLayer: null, docId: 0 });
   const [renderedCount, setRenderedCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
@@ -150,19 +153,21 @@ export const CVPreviewModal = ({ isOpen, onClose }) => {
   const [fit, setFit] = useState(1);
 
   const cv = CV_FILES[language] || CV_FILES.pt;
-  const { pages, TextLayer } = documentState;
+  const { pages, TextLayer, docId } = documentState;
   const scale = zoom ?? fit;
 
   useEffect(() => {
     if (!isOpen) {
-      setDocumentState({ pages: [], TextLayer: null });
+      setDocumentState({ pages: [], TextLayer: null, docId: 0 });
       return undefined;
     }
 
     let isMounted = true;
+    let loadingTask = null;
+    const currentDocId = ++docIdRef.current;
     setIsLoading(true);
     setHasError(false);
-    setDocumentState({ pages: [], TextLayer: null });
+    setDocumentState({ pages: [], TextLayer: null, docId: 0 });
     setRenderedCount(0);
 
     const loadDocument = async () => {
@@ -171,14 +176,20 @@ export const CVPreviewModal = ({ isOpen, onClose }) => {
         const response = await fetch(cv.path);
         if (!response.ok) throw new Error('Falha ao carregar o PDF');
         const documentData = await response.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: documentData }).promise;
+        if (!isMounted) return;
+        // Cada getDocument cria um Web Worker; destroy() no cleanup o encerra.
+        loadingTask = pdfjsLib.getDocument({ data: documentData });
+        const pdf = await loadingTask.promise;
 
         const allPages = await Promise.all(
           Array.from({ length: pdf.numPages }, (_, index) => pdf.getPage(index + 1))
         );
 
-        if (isMounted) setDocumentState({ pages: allPages, TextLayer: pdfjsLib.TextLayer });
+        if (isMounted) {
+          setDocumentState({ pages: allPages, TextLayer: pdfjsLib.TextLayer, docId: currentDocId });
+        }
       } catch (error) {
+        if (!isMounted) return;
         console.error('Erro ao renderizar currículo:', error);
         if (isMounted) {
           setIsLoading(false);
@@ -190,6 +201,7 @@ export const CVPreviewModal = ({ isOpen, onClose }) => {
     loadDocument();
     return () => {
       isMounted = false;
+      loadingTask?.destroy();
     };
   }, [cv.path, isOpen]);
 
@@ -200,7 +212,9 @@ export const CVPreviewModal = ({ isOpen, onClose }) => {
   );
 
   // Ajuste à largura: recalcula quando o painel muda de tamanho (janela
-  // redimensionada, barra de rolagem aparecendo, celular girado).
+  // redimensionada, celular girado). O painel reserva o espaço da barra de
+  // rolagem (scrollbar-gutter: stable): sem isso, a barra aparecendo e
+  // sumindo mudaria a largura medida e o ajuste entraria em loop.
   useEffect(() => {
     const panel = scrollRef.current;
     if (!panel || !pageWidth) return undefined;
@@ -218,17 +232,22 @@ export const CVPreviewModal = ({ isOpen, onClose }) => {
     return () => observer.disconnect();
   }, [pageWidth]);
 
+  const canZoomOut = scale > MIN_SCALE;
+  const canZoomIn = scale < MAX_SCALE;
+
+  // Botões no limite usam aria-disabled em vez de disabled: um botão
+  // desativado perde o foco e ele cairia fora do modal (focus trap).
   const changeZoom = (delta) =>
     setZoom((current) =>
       roundScale(Math.min(MAX_SCALE, Math.max(MIN_SCALE, (current ?? fit) + delta)))
     );
 
-  const handlePageRendered = useCallback(() => {
-    setRenderedCount((count) => count + 1);
+  const handlePageRendered = useCallback((id) => {
+    if (id === docIdRef.current) setRenderedCount((count) => count + 1);
   }, []);
 
-  const handlePageError = useCallback(() => {
-    setHasError(true);
+  const handlePageError = useCallback((id) => {
+    if (id === docIdRef.current) setHasError(true);
   }, []);
 
   useEffect(() => {
@@ -261,11 +280,11 @@ export const CVPreviewModal = ({ isOpen, onClose }) => {
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               <button
                 type="button"
-                onClick={() => changeZoom(-ZOOM_STEP)}
-                disabled={scale <= MIN_SCALE}
+                onClick={() => canZoomOut && changeZoom(-ZOOM_STEP)}
+                aria-disabled={!canZoomOut}
                 aria-label={t('cv.zoomOut')}
                 title={t('cv.zoomOut')}
-                className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-bg-surface-hover text-text-secondary transition-colors disabled:opacity-40 disabled:hover:bg-transparent"
+                className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-bg-surface-hover text-text-secondary transition-colors aria-disabled:opacity-40 aria-disabled:cursor-default aria-disabled:hover:bg-transparent"
               >
                 <ZoomOut size={17} />
               </button>
@@ -274,11 +293,11 @@ export const CVPreviewModal = ({ isOpen, onClose }) => {
               </span>
               <button
                 type="button"
-                onClick={() => changeZoom(ZOOM_STEP)}
-                disabled={scale >= MAX_SCALE}
+                onClick={() => canZoomIn && changeZoom(ZOOM_STEP)}
+                aria-disabled={!canZoomIn}
                 aria-label={t('cv.zoomIn')}
                 title={t('cv.zoomIn')}
-                className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-bg-surface-hover text-text-secondary transition-colors disabled:opacity-40 disabled:hover:bg-transparent"
+                className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-bg-surface-hover text-text-secondary transition-colors aria-disabled:opacity-40 aria-disabled:cursor-default aria-disabled:hover:bg-transparent"
               >
                 <ZoomIn size={17} />
               </button>
@@ -302,7 +321,7 @@ export const CVPreviewModal = ({ isOpen, onClose }) => {
             </div>
           </header>
 
-          <div ref={scrollRef} className="relative flex-1 overflow-auto bg-bg-primary p-3 sm:p-8">
+          <div ref={scrollRef} className="relative flex-1 overflow-auto [scrollbar-gutter:stable] bg-bg-primary p-3 sm:p-8">
             {/* w-max + min-w-full: centraliza quando cabe e deixa rolar para os
                 dois lados quando o zoom passa da largura. */}
             <div className="min-h-full min-w-full w-max flex flex-col items-center gap-4">
@@ -312,6 +331,7 @@ export const CVPreviewModal = ({ isOpen, onClose }) => {
                   page={page}
                   scale={scale}
                   TextLayer={TextLayer}
+                  docId={docId}
                   onRendered={handlePageRendered}
                   onError={handlePageError}
                 />

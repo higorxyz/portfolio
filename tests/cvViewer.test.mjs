@@ -9,7 +9,8 @@ import {
   fitScale,
   canvasPixelRatio,
   MIN_SCALE,
-  MAX_SCALE
+  MAX_SCALE,
+  MAX_CANVAS_PIXELS
 } from '../src/features/cv-viewer/pdfLayout.js';
 import { CV_FILES } from '../src/config/constants.js';
 
@@ -86,6 +87,18 @@ test('canvasPixelRatio fica entre 1 e 3', () => {
   assert.equal(canvasPixelRatio(0.5), 1);
   assert.equal(canvasPixelRatio(2), 2);
   assert.equal(canvasPixelRatio(5), 3);
+});
+
+test('canvasPixelRatio não passa do limite de área do canvas do Safari (2^24 px)', () => {
+  // A4 em zoom 2 = 1190.55 × 1683.78 CSS px; no iPhone (DPR 3) daria ~18 MP.
+  const [w, h] = [1190.55, 1683.78];
+  const ratio = canvasPixelRatio(3, w, h);
+  assert.ok(ratio < 3, `ratio ${ratio}`);
+  assert.ok(Math.floor(w * ratio) * Math.floor(h * ratio) <= MAX_CANVAS_PIXELS);
+  // Abaixo do limite, a densidade da tela é respeitada.
+  assert.equal(canvasPixelRatio(3, 363, 513), 3);
+  // Nunca abaixo de 1, mesmo numa página enorme.
+  assert.equal(canvasPixelRatio(2, 10000, 10000), 1);
 });
 
 test('os dois currículos reais têm 7 links seguros, todos dentro da página', async () => {

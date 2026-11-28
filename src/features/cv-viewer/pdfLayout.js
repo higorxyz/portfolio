@@ -56,5 +56,16 @@ export const fitScale = (availableWidth, pageWidth) => {
   return clamp(Math.floor((availableWidth / pageWidth) * 100) / 100, MIN_SCALE, MAX_SCALE);
 };
 
-/** Densidade do canvas: acompanha a tela (nítido em 2x/3x) sem passar de 3. */
-export const canvasPixelRatio = (dpr) => clamp(Number(dpr) || 1, 1, 3);
+/** Limite de área do canvas no Safari do iOS; acima disso ele desenha em branco. */
+export const MAX_CANVAS_PIXELS = 2 ** 24;
+
+/**
+ * Densidade do canvas: acompanha a tela (nítido em 2x/3x) sem passar de 3
+ * nem do limite de área do canvas para uma página de cssWidth × cssHeight.
+ */
+export const canvasPixelRatio = (dpr, cssWidth = 0, cssHeight = 0) => {
+  const ratio = clamp(Number(dpr) || 1, 1, 3);
+  const area = cssWidth * cssHeight;
+  if (!(area > 0)) return ratio;
+  return clamp(Math.min(ratio, Math.sqrt(MAX_CANVAS_PIXELS / area)), 1, 3);
+};

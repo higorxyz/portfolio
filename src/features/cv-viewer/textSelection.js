@@ -53,7 +53,9 @@ const enableGlobalListener = () => {
     }
 
     // O Firefox já seleciona direito com o CSS; o truque é para os demais.
-    isFirefox ??= getComputedStyle(textLayers.keys().next().value)
+    // Lê o endOfContent (user-select: none), como o pdf.js: só o Firefox
+    // devolve "none" na propriedade com prefixo -moz-.
+    isFirefox ??= getComputedStyle(textLayers.values().next().value)
       .getPropertyValue('-moz-user-select') === 'none';
     if (isFirefox) return;
 
