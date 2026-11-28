@@ -4,6 +4,7 @@ import { STATUS_TEXT } from './mock/http.js';
 import { registerAuthRoutes } from './mock/handlers/auth.js';
 import { registerCategoryRoutes } from './mock/handlers/categories.js';
 import { registerTransactionRoutes } from './mock/handlers/transactions.js';
+import { registerReportRoutes } from './mock/handlers/reports.js';
 
 // Ponto de troca entre simulação e API real.
 //
@@ -22,6 +23,7 @@ export const createMockTransport = ({ now = () => new Date(), latency = [120, 30
   registerAuthRoutes(router);
   registerCategoryRoutes(router);
   registerTransactionRoutes(router);
+  registerReportRoutes(router);
 
   let state = createInitialState(now());
 
