@@ -101,7 +101,29 @@ test('canvasPixelRatio não passa do limite de área do canvas do Safari (2^24 p
   assert.equal(canvasPixelRatio(2, 10000, 10000), 1);
 });
 
-test('os dois currículos reais têm 7 links seguros, todos dentro da página', async () => {
+test('os links de projeto dos currículos apontam para estudos de caso e repositórios que existem', async () => {
+  const { CASE_STUDIES } = await import('../src/config/caseStudies.js');
+  const slugs = new Set(CASE_STUDIES.map((study) => study.slug));
+  const repos = new Set(CASE_STUDIES.map((study) => study.github.toLowerCase()));
+  const pdfjs = await import(pathToFileURL(`${process.cwd()}/node_modules/pdfjs-dist/legacy/build/pdf.mjs`).href);
+  for (const { path } of Object.values(CV_FILES)) {
+    const pdf = await pdfjs.getDocument({ data: new Uint8Array(fs.readFileSync(`public${path}`)), verbosity: 0 }).promise;
+    const urls = (await (await pdf.getPage(1)).getAnnotations()).map((a) => a.url).filter(Boolean);
+    const caseLinks = urls.filter((url) => url.includes('/projetos/'));
+    const repoLinks = urls.filter((url) => /^https:\/\/github\.com\/higorxyz\/.+/.test(url));
+    assert.equal(caseLinks.length, 4, `${path}: estudos de caso`);
+    for (const url of caseLinks) {
+      assert.ok(slugs.has(url.split('/projetos/')[1]), `${path}: ${url}`);
+    }
+    assert.equal(repoLinks.length, 4, `${path}: repositórios`);
+    for (const url of repoLinks) {
+      assert.ok(repos.has(url.toLowerCase()), `${path}: ${url}`);
+    }
+    await pdf.destroy();
+  }
+});
+
+test('os dois currículos reais têm 12 links seguros, todos dentro da página', async () => {
   const pdfjs = await import(pathToFileURL(`${process.cwd()}/node_modules/pdfjs-dist/legacy/build/pdf.mjs`).href);
   for (const { path } of Object.values(CV_FILES)) {
     const data = new Uint8Array(fs.readFileSync(`public${path}`));
@@ -109,7 +131,7 @@ test('os dois currículos reais têm 7 links seguros, todos dentro da página', 
     const page = await pdf.getPage(1);
     const viewport = page.getViewport({ scale: 1.5 });
     const boxes = linkBoxes(await page.getAnnotations(), viewport);
-    assert.equal(boxes.length, 7, path);
+    assert.equal(boxes.length, 12, path);
     for (const box of boxes) {
       assert.ok(safeLinkHref(box.href), box.href);
       assert.ok(box.left >= 0 && box.top >= 0 && box.width > 0 && box.height > 0, `${path}: ${box.href}`);
