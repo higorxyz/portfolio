@@ -77,6 +77,8 @@ test('fitScale ajusta à largura dentro dos limites', () => {
   assert.equal(fitScale(100, 595), MIN_SCALE);
   assert.equal(fitScale(0, 595), MIN_SCALE);
   assert.equal(fitScale(800, 0), 1);
+  // Arredonda para baixo: 900 / 595 = 1.5126… → 1.51 (nunca passa da largura).
+  assert.equal(fitScale(900, 595), 1.51);
 });
 
 test('canvasPixelRatio fica entre 1 e 3', () => {

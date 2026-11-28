@@ -47,10 +47,13 @@ export const linkBoxes = (annotations, viewport) =>
     }];
   });
 
-/** Escala que faz a página caber na largura disponível. */
+/**
+ * Escala que faz a página caber na largura disponível. Arredonda para baixo
+ * em centésimos: nunca passa da largura e não redesenha por meio pixel.
+ */
 export const fitScale = (availableWidth, pageWidth) => {
   if (!(pageWidth > 0)) return 1;
-  return clamp(availableWidth / pageWidth, MIN_SCALE, MAX_SCALE);
+  return clamp(Math.floor((availableWidth / pageWidth) * 100) / 100, MIN_SCALE, MAX_SCALE);
 };
 
 /** Densidade do canvas: acompanha a tela (nítido em 2x/3x) sem passar de 3. */
