@@ -230,8 +230,35 @@ export const CASE_STUDY_CONTENT = {
   'ford-vision': {
     screenshots: [
       {
-        src: '/projects/ford-vision/desktop-home.jpg',
-        alt: { pt: 'Tela de entrada do Ford Vision no desktop', en: 'Ford Vision sign-in screen on desktop' },
+        src: '/projects/ford-vision/command.jpg',
+        alt: {
+          pt: 'Command Center: globo 3D com a rede de concessionárias e os indicadores de retenção',
+          en: 'Command Center: 3D globe with the dealer network and retention indicators'
+        },
+        ...DESKTOP
+      },
+      {
+        src: '/projects/ford-vision/app.jpg',
+        alt: {
+          pt: 'App do cliente com o modelo 3D do veículo e a saúde de cada componente',
+          en: 'Customer app with the 3D vehicle model and the health of each component'
+        },
+        ...DESKTOP
+      },
+      {
+        src: '/projects/ford-vision/admin-users.jpg',
+        alt: {
+          pt: 'Gestão de usuários com papéis (usuário, analista, admin) e e-mails mascarados',
+          en: 'User management with roles (user, analyst, admin) and masked emails'
+        },
+        ...DESKTOP
+      },
+      {
+        src: '/projects/ford-vision/admin-audit.jpg',
+        alt: {
+          pt: 'Trilha de auditoria com eventos de autenticação, IPs mascarados e alerta de consulta em massa',
+          en: 'Audit trail with authentication events, masked IPs and a mass-query alert'
+        },
         ...DESKTOP
       },
       {
