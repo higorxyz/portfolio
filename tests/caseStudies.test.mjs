@@ -150,3 +150,18 @@ test('nenhum texto do AlertaSP chama o Risco Cidadão de IA', () => {
     }
   }
 });
+
+test('Ford Vision mostra as telas internas, com o globo como capa e sem Leads/Motor de IA', () => {
+  const ford = getFullCaseStudy('ford-vision');
+  assert.equal(ford.cover, '/projects/ford-vision/command.jpg');
+  const srcs = ford.screenshots.map((s) => s.src);
+  assert.deepEqual(srcs, [
+    '/projects/ford-vision/command.jpg',
+    '/projects/ford-vision/app.jpg',
+    '/projects/ford-vision/admin-users.jpg',
+    '/projects/ford-vision/admin-audit.jpg',
+    '/projects/ford-vision/mobile-home.jpg'
+  ]);
+  // Leads e Motor de IA exibem "ML" com dados fictícios: ficam de fora.
+  assert.ok(srcs.every((src) => !/leads|motor/.test(src)));
+});

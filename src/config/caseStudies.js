@@ -53,7 +53,7 @@ export const CASE_STUDIES = [
     tech: ['Next.js', 'TypeScript', 'PostgreSQL', 'Zod', 'JWT', 'Semgrep'],
     demo: 'https://fordvision-cyber.vercel.app',
     github: 'https://github.com/higorxyz/fordCyber',
-    cover: '/projects/ford-vision/desktop-home.jpg'
+    cover: '/projects/ford-vision/command.jpg'
   },
   {
     slug: 'cleverbudget',
