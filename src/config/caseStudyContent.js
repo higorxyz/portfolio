@@ -88,8 +88,8 @@ export const CASE_STUDY_CONTENT = {
         {
           label: { pt: 'Servidor', en: 'Server' },
           nodes: [
-            { name: 'Sessão', note: { pt: 'cookie httpOnly (firebase-admin)', en: 'httpOnly cookie (firebase-admin)' } },
-            { name: 'Biblioteca', note: { pt: 'redutor de comandos', en: 'command reducer' } }
+            { name: { pt: 'Sessão', en: 'Session' }, note: { pt: 'cookie httpOnly (firebase-admin)', en: 'httpOnly cookie (firebase-admin)' } },
+            { name: { pt: 'Biblioteca', en: 'Library' }, note: { pt: 'redutor de comandos', en: 'command reducer' } }
           ]
         },
         {
@@ -184,9 +184,9 @@ export const CASE_STUDY_CONTENT = {
         {
           label: { pt: 'lib/server', en: 'lib/server' },
           nodes: [
-            { name: 'Auth + sessões', note: { pt: 'JWT, refresh rotacionado', en: 'JWT, rotated refresh' } },
+            { name: { pt: 'Auth + sessões', en: 'Auth + sessions' }, note: { pt: 'JWT, refresh rotacionado', en: 'JWT, rotated refresh' } },
             { name: 'RBAC', note: { pt: 'requireRole', en: 'requireRole' } },
-            { name: 'Auditoria', note: { pt: 'logs estruturados com redaction', en: 'structured, redacted logs' } }
+            { name: { pt: 'Auditoria', en: 'Audit' }, note: { pt: 'logs estruturados com redaction', en: 'structured, redacted logs' } }
           ]
         },
         {
@@ -249,6 +249,10 @@ export const CASE_STUDY_CONTENT = {
       }
     ],
     architecture: {
+      caption: {
+        pt: 'As setas mostram o caminho de uma requisição. No código, as dependências apontam para o Core: a Infrastructure implementa as interfaces definidas nele.',
+        en: 'Arrows show the path of a request. In code, dependencies point to Core: Infrastructure implements the interfaces defined there.'
+      },
       layers: [
         {
           label: { pt: 'Apresentação', en: 'Presentation' },
@@ -313,8 +317,8 @@ export const CASE_STUDY_CONTENT = {
       {
         title: { pt: 'Dois painéis, dois papéis', en: 'Two dashboards, two roles' },
         body: {
-          pt: 'O morador vê o consumo atual do imóvel, o total do condomínio e o histórico em gráfico de linha. A área administrativa mostra o consumo de cada imóvel e permite gerenciar moradores e cargos, como promover um morador a síndico.',
-          en: 'Residents see their unit’s current usage, the building total and a line-chart history. The admin area shows each unit’s consumption and manages residents and roles, such as promoting a resident to building manager.'
+          pt: 'O morador vê o consumo atual do imóvel, o total do condomínio e o histórico em gráfico de linha. Uma área administrativa, com acesso separado do login dos moradores, mostra o consumo de cada imóvel e permite gerenciar moradores e cargos, como promover um morador a síndico.',
+          en: 'Residents see their unit’s current usage, the building total and a line-chart history. A separate admin area, with its own login apart from residents, shows each unit’s consumption and manages residents and roles, such as promoting a resident to building manager.'
         }
       },
       {
@@ -361,8 +365,8 @@ export const CASE_STUDY_CONTENT = {
       {
         draft: true,
         text: {
-          pt: 'Um serviço gerenciado acelera muito, mas a segurança passa a depender das regras do Firestore e de não deixar credenciais padrão.',
-          en: 'A managed service speeds things up a lot, but security then depends on Firestore rules and on not leaving default credentials around.'
+          pt: 'Um serviço gerenciado acelera muito, mas a segurança passa a depender de configurar bem as regras do Firestore.',
+          en: 'A managed service speeds things up a lot, but security then depends on getting the Firestore rules right.'
         }
       }
     ]

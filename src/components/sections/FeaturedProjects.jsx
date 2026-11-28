@@ -27,7 +27,7 @@ export const FeaturedProjects = () => {
         {CASE_STUDIES.map((study) => (
           <article
             key={study.slug}
-            className="group relative border border-line bg-bg-surface rounded-lg overflow-hidden flex flex-col transition-colors hover:border-accent-trace/60"
+            className="group relative border border-line bg-bg-surface rounded-lg overflow-hidden flex flex-col transition-colors hover:border-accent-trace/60 has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-accent-signal"
           >
             <div className="aspect-[16/10] overflow-hidden border-b border-line bg-bg-primary">
               {study.cover ? (
@@ -53,11 +53,13 @@ export const FeaturedProjects = () => {
               <p className="font-mono text-[11px] sm:text-xs text-accent-trace-text mb-2">{study.context[language]}</p>
               <h3 className="text-lg sm:text-xl font-bold text-text-primary mb-2">
                 {/* Link "esticado": o ::after cobre o card inteiro, então o card
-                    todo é clicável sem aninhar os links secundários dentro dele. */}
+                    todo é clicável sem aninhar os links secundários dentro dele. O anel de
+                    foco fica no <article> (has-[...]), porque o overflow-hidden
+                    dele cortaria um anel desenhado no ::after. */}
                 <Link
                   to={`/projetos/${study.slug}`}
                   onClick={rememberProjectsSection}
-                  className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-accent-signal focus-visible:after:rounded-lg"
+                  className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
                 >
                   {study.title}
                 </Link>

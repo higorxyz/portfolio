@@ -16,8 +16,12 @@ const CURATED_REPOS = new Set(
 
 const hasHomepage = (repo) => Boolean(repo.homepage && repo.homepage.trim());
 
+// Resultado guardado no módulo: voltar de uma página de projeto para a home
+// não refaz a requisição nem mostra os skeletons de novo.
+let cachedData = null;
+
 export const useGitHubData = () => {
-  const [data, setData] = useState({
+  const [data, setData] = useState(() => cachedData ?? {
     repos: [],
     stats: { publicRepos: 0, liveProjects: 0 },
     loading: true,
@@ -25,6 +29,7 @@ export const useGitHubData = () => {
   });
 
   useEffect(() => {
+    if (cachedData) return undefined;
     let isMounted = true;
 
     const fetchGitHubData = async () => {
@@ -66,8 +71,7 @@ export const useGitHubData = () => {
             return new Date(b.updatedAt) - new Date(a.updatedAt);
           });
 
-        if (!isMounted) return;
-        setData({
+        cachedData = {
           repos: gridRepos,
           stats: {
             publicRepos: userData.public_repos || ownRepos.length,
@@ -75,7 +79,9 @@ export const useGitHubData = () => {
           },
           loading: false,
           error: null
-        });
+        };
+        if (!isMounted) return;
+        setData(cachedData);
       } catch (error) {
         console.error('Erro ao buscar dados do GitHub:', error);
         if (!isMounted) return;

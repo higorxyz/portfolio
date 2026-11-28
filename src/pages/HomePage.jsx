@@ -21,6 +21,7 @@ const ProjectModal = lazy(() =>
 import { GITHUB_USERNAME } from '../config';
 import { useCVPreview } from '../hooks/useCVPreview';
 import { useHashScroll } from '../hooks/useHashScroll';
+import { useContributions } from '../hooks/useContributions';
 
 function HomePage() {
   const { t, language } = useLanguage();
@@ -35,7 +36,9 @@ function HomePage() {
 
   const { repos: projects, stats, loading, error } = useGitHubData();
   const { openCV, cvPreview } = useCVPreview();
-  useHashScroll();
+  // O gráfico de contribuições também muda a altura acima de #contato.
+  const { loading: contributionsLoading } = useContributions(GITHUB_USERNAME);
+  useHashScroll(70, !loading && !contributionsLoading);
 
   useEffect(() => {
     document.documentElement.lang = language === 'en' ? 'en' : 'pt-BR';
