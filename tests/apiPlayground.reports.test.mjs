@@ -96,3 +96,10 @@ test('ENDPOINTS: os 6 endpoints, textos em pt e en, passos 1–3 únicos', () =>
   assert.equal(ENDPOINTS.find((e) => e.step === 1).path, '/api/v2/auth/login');
   assert.equal(ENDPOINTS.find((e) => e.step === 3).path, SUMMARY);
 });
+
+test('corpo de exemplo do POST usa o momento atual, então a transação entra no resumo na hora', async () => {
+  const { exampleBodyText } = await import('../src/features/api-playground/endpoints.js');
+  const early = new Date('2026-11-15T08:30:45.123Z'); // antes do meio-dia UTC
+  const body = JSON.parse(exampleBodyText(ENDPOINTS.find((e) => e.id === 'transactions-create'), early));
+  assert.equal(body.date, '2026-11-15T08:30:45Z');
+});
