@@ -1,5 +1,4 @@
 import { bearerToken } from './jwt.js';
-import { parseJsonBody } from './http.js';
 
 // Casa método + caminho com as rotas registradas, como o roteamento do
 // ASP.NET: caminho desconhecido → 404, método não suportado → 405 + Allow,
@@ -14,8 +13,8 @@ export const createRouter = () => {
   /**
    * @param {string} method
    * @param {string} pattern   ex.: '/api/v2/transactions/{id}'
-   * @param {(ctx: { state, params, query, body, path, now }) => { status, body?, headers? }} handler
-   *        `body` é o resultado de parseJsonBody: { ok, value }.
+   * @param {(ctx: { state, params, query, rawBody, path, now }) => { status, body?, headers? }} handler
+   *        `rawBody` é o texto cru do corpo (lido com binding.readBody).
    * @param {{ auth?: boolean }} options
    */
   const defineRoute = (method, pattern, handler, { auth = true } = {}) => {
@@ -51,7 +50,7 @@ export const createRouter = () => {
       state,
       params,
       query,
-      body: parseJsonBody(request.body),
+      rawBody: request.body,
       path: rawPath,
       now
     });

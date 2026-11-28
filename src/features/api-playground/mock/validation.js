@@ -1,45 +1,17 @@
-import { field } from './http.js';
-
-// Desserialização + CreateTransactionDtoValidator
+// CreateTransactionDtoValidator
 // (CleverBudget.Application/Validators/CreateTransactionDtoValidator.cs).
+// A conversão do JSON para o DTO fica em binding.js (bindDto).
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/**
- * Converte o JSON no CreateTransactionDto como o System.Text.Json faria:
- * campo ausente vira o valor padrão do C# (0, string vazia, DateTime.MinValue),
- * tipo incompatível (ex.: "abc" num decimal) é erro de desserialização.
- * @returns {{ ok: true, dto } | { ok: false }}
- */
-export const readCreateTransaction = (value) => {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) return { ok: false };
-
-  const amount = field(value, 'amount');
-  const type = field(value, 'type');
-  const description = field(value, 'description');
-  const categoryId = field(value, 'categoryId');
-  const date = field(value, 'date');
-
-  const isNumber = (v) => typeof v === 'number' && Number.isFinite(v);
-  const isInteger = (v) => Number.isInteger(v);
-
-  if (amount !== undefined && !isNumber(amount)) return { ok: false };
-  if (type !== undefined && !isInteger(type)) return { ok: false };
-  if (categoryId !== undefined && !isInteger(categoryId)) return { ok: false };
-  if (description !== undefined && description !== null && typeof description !== 'string') return { ok: false };
-  if (date !== undefined && (typeof date !== 'string' || Number.isNaN(Date.parse(date)))) return { ok: false };
-
-  return {
-    ok: true,
-    dto: {
-      amount: amount ?? 0,
-      type: type ?? 0,
-      description: description === undefined ? '' : description,
-      categoryId: categoryId ?? 0,
-      date: date === undefined ? null : new Date(date)
-    }
-  };
-};
+/** Propriedades do CreateTransactionDto: [nome, tipo .NET, valor padrão do C#]. */
+export const CREATE_TRANSACTION_FIELDS = [
+  ['amount', 'System.Decimal', 0],
+  ['type', 'CleverBudget.Core.Enums.TransactionType', 0],
+  ['description', 'System.String', ''],
+  ['categoryId', 'System.Int32', 0],
+  ['date', 'System.DateTime', null] // null = DateTime.MinValue (não informado)
+];
 
 /**
  * Regras e mensagens do validador, acumulando todas as que falharem

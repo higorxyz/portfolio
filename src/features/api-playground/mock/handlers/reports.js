@@ -1,4 +1,5 @@
 import { json } from '../http.js';
+import { bindQuery } from '../binding.js';
 
 // GET /api/v2/reports/summary — ReportService.GetSummaryAsync → SummaryReportDto.
 // Valores monetários arredondados em centavos para imitar o decimal do C#.
@@ -22,21 +23,17 @@ const minusOneMonth = (date) => {
   return result;
 };
 
-const parseDate = (value) => {
-  if (!value) return null;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date;
-};
-
 const totals = (transactions) => ({
   income: round2(transactions.filter((t) => t.type === 1).reduce((sum, t) => sum + t.amount, 0)),
   expenses: round2(transactions.filter((t) => t.type === 2).reduce((sum, t) => sum + t.amount, 0))
 });
 
 export const registerReportRoutes = (router) => {
-  router.defineRoute('GET', '/api/v2/reports/summary', ({ state, query, now }) => {
-    let end = parseDate(query.endDate) ?? now;
-    let start = parseDate(query.startDate) ?? minusOneMonth(end);
+  router.defineRoute('GET', '/api/v2/reports/summary', ({ state, query, path, now }) => {
+    const bound = bindQuery(query, { startDate: 'DateTime', endDate: 'DateTime' }, path);
+    if (!bound.ok) return bound.response;
+    let end = bound.values.endDate ?? now;
+    let start = bound.values.startDate ?? minusOneMonth(end);
     if (start > end) [start, end] = [end, start];
     if (end - start <= 0) end = new Date(start.getTime() + DAY_MS);
 

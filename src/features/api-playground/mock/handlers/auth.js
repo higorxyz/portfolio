@@ -1,5 +1,11 @@
 import { issueToken } from '../jwt.js';
-import { INVALID_JSON, field, json } from '../http.js';
+import { json } from '../http.js';
+import { bindDto, readBody } from '../binding.js';
+
+const LOGIN_FIELDS = [
+  ['email', 'System.String', ''],
+  ['password', 'System.String', '']
+];
 
 // POST /api/v2/auth/login — AuthController.Login + AuthService.LoginAsync.
 // Sucesso → AuthResponseDto; falha → 401 { message, errorCode }.
@@ -7,11 +13,18 @@ export const registerAuthRoutes = (router) => {
   router.defineRoute(
     'POST',
     '/api/v2/auth/login',
-    ({ state, body, path, now }) => {
-      if (!body.ok) return INVALID_JSON(path);
+    ({ state, rawBody, path, now }) => {
+      const body = readBody(rawBody, 'loginDto', path);
+      if (!body.ok) return body.response;
+      const bound = bindDto(body.value, rawBody, LOGIN_FIELDS, {
+        param: 'loginDto',
+        typeName: 'CleverBudget.Core.DTOs.LoginDto',
+        path
+      });
+      if (!bound.ok) return bound.response;
 
-      const email = String(field(body.value, 'email') ?? '');
-      const password = String(field(body.value, 'password') ?? '');
+      const email = bound.dto.email ?? '';
+      const password = bound.dto.password ?? '';
       const { user } = state;
 
       if (email.toLowerCase() !== user.email || password !== user.password) {

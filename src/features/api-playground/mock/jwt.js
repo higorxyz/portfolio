@@ -2,7 +2,14 @@
 // A assinatura são bytes aleatórios: o token só vale dentro desta simulação,
 // que guarda os tokens emitidos e aceita apenas eles.
 
+// JwtSettings em CleverBudget.Api/appsettings.json.
 const TOKEN_MINUTES = 60;
+const ISSUER = 'CleverBudget';
+const AUDIENCE = 'CleverBudgetUsers';
+
+// AuthService.GenerateAuthResponse passa as claims ao construtor do
+// JwtSecurityToken, que não mapeia os tipos: o payload leva as URIs completas.
+const CLAIM = 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims';
 
 const toBase64Url = (bytes) => {
   let binary = '';
@@ -19,12 +26,13 @@ export const issueToken = (user, now) => {
   const expires = new Date(now.getTime() + TOKEN_MINUTES * 60 * 1000);
   const header = encodeJson({ alg: 'HS256', typ: 'JWT' });
   const payload = encodeJson({
-    sub: user.id,
-    email: user.email,
-    given_name: user.firstName,
-    iss: 'CleverBudget',
-    aud: 'CleverBudgetUsers',
-    exp: Math.floor(expires.getTime() / 1000)
+    [`${CLAIM}/nameidentifier`]: user.id,
+    [`${CLAIM}/emailaddress`]: user.email,
+    [`${CLAIM}/name`]: `${user.firstName} ${user.lastName}`,
+    jti: crypto.randomUUID(),
+    exp: Math.floor(expires.getTime() / 1000),
+    iss: ISSUER,
+    aud: AUDIENCE
   });
   const signature = toBase64Url(crypto.getRandomValues(new Uint8Array(32)));
   return { token: `${header}.${payload}.${signature}`, expiresAt: expires.toISOString() };
