@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, ExternalLink, Github, Sparkles } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
-import { CASE_STUDIES } from '../../config/caseStudies';
+import { FEATURED_STUDIES } from '../../config/caseStudies';
 import { ApiSampleCard } from '../case-study/ApiSampleCard';
 
 // Antes de ir para o estudo de caso, a entrada atual do histórico passa a
@@ -24,7 +24,7 @@ export const FeaturedProjects = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-        {CASE_STUDIES.map((study) => (
+        {FEATURED_STUDIES.map((study) => (
           <article
             key={study.slug}
             className="group relative border border-line bg-bg-surface rounded-lg overflow-hidden flex flex-col transition-colors hover:border-accent-trace/60 has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-accent-signal"

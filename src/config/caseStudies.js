@@ -10,6 +10,23 @@
 
 export const CASE_STUDIES = [
   {
+    slug: 'alertasp',
+    title: 'AlertaSP',
+    tagline: {
+      pt: 'Alertas de alagamento no trajeto diário, com um LLM que explica incidentes ao cidadão sem deixar dados pessoais chegarem à IA.',
+      en: 'Flood alerts on your daily route, with an LLM that explains incidents to citizens without letting personal data reach the AI.'
+    },
+    context: {
+      pt: 'Projeto em grupo · FIAP Global Solution · 2026 — repositório feito por mim',
+      en: 'Team project · FIAP Global Solution · 2026 — repository built by me'
+    },
+    tech: ['.NET 9', 'ASP.NET Core', 'EF Core', 'LLM (Groq)', 'xUnit'],
+    demo: null,
+    video: 'https://youtu.be/afiyWpdN1nY',
+    github: 'https://github.com/higorxyz/AlertaSP',
+    cover: '/projects/alertasp/dashboard.jpg'
+  },
+  {
     slug: 'telaviva',
     title: 'TelaViva',
     tagline: {
@@ -30,8 +47,8 @@ export const CASE_STUDIES = [
       en: 'Web platform and API for a Ford scenario, focused on what nobody sees: authentication, authorization, auditing and a DevSecOps pipeline.'
     },
     context: {
-      pt: 'Projeto em grupo · Sprint de Cybersecurity, FIAP · 2026',
-      en: 'Team project · Cybersecurity sprint, FIAP · 2026'
+      pt: 'Projeto em grupo · Sprint de Cybersecurity, FIAP · 2026 — repositório feito por mim',
+      en: 'Team project · Cybersecurity sprint, FIAP · 2026 — repository built by me'
     },
     tech: ['Next.js', 'TypeScript', 'PostgreSQL', 'Zod', 'JWT', 'Semgrep'],
     demo: 'https://fordvision-cyber.vercel.app',
@@ -58,7 +75,12 @@ export const CASE_STUDIES = [
       pt: 'Consumo de energia por imóvel e do condomínio inteiro, com histórico em gráfico para morador e síndico.',
       en: 'Energy use per unit and for the whole building, with charted history for residents and managers.'
     },
-    context: { pt: 'Projeto em grupo · FIAP · 2024', en: 'Team project · FIAP · 2024' },
+    context: {
+      pt: 'Projeto em grupo · FIAP · 2024 — repositório feito por mim',
+      en: 'Team project · FIAP · 2024 — repository built by me'
+    },
+    // Fora dos destaques da home (o AlertaSP ocupa o lugar); a página continua.
+    featured: false,
     tech: ['React', 'Firebase', 'Chart.js', 'Tailwind CSS'],
     demo: 'https://ecotrack1.vercel.app',
     github: 'https://github.com/higorxyz/ecoTrack',
@@ -70,6 +92,13 @@ export const CASE_STUDIES = [
 export const localizeText = (value, language) =>
   typeof value === 'string' ? value : value?.[language] ?? value?.pt;
 
+/** Estudos de caso exibidos nos destaques da home (featured ausente = destaque). */
+export const FEATURED_STUDIES = CASE_STUDIES.filter((study) => study.featured !== false);
+
 export const getCaseStudy = (slug) => CASE_STUDIES.find((study) => study.slug === slug);
 
 export const repoNameFromUrl = (url) => url?.split('/').filter(Boolean).pop()?.toLowerCase();
+
+/** Repositórios dos destaques — não se repetem na grade de repositórios da home. */
+export const featuredRepoNames = () =>
+  new Set(FEATURED_STUDIES.map((study) => repoNameFromUrl(study.github)).filter(Boolean));
