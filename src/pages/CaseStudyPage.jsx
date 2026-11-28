@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ExternalLink, Github } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ExternalLink, Github, PlayCircle } from 'lucide-react';
 // Imports diretos (não pelos index.js) — o NavigationBar importa do próprio
 // index, e reexportá-lo para um chunk lazy cria dependência circular.
 import { NavigationBar } from '../components/navigation/NavigationBar';
@@ -109,6 +109,16 @@ export default function CaseStudyPage() {
             >
               <Github size={16} /> {t('featured.viewCode')}
             </a>
+            {study.video && (
+              <a
+                href={study.video}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-line bg-bg-surface font-semibold text-sm hover:border-accent-signal transition-colors"
+              >
+                <PlayCircle size={16} /> {t('case.watchVideo')}
+              </a>
+            )}
           </div>
         </header>
 
