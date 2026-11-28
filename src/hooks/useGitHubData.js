@@ -1,5 +1,5 @@
 ﻿import { useState, useEffect } from 'react';
-import { FEATURED_PROJECTS, GITHUB_USERNAME } from '../config';
+import { CASE_STUDIES, GITHUB_USERNAME, repoNameFromUrl } from '../config';
 
 const formatRepoName = (name) => (
   name
@@ -9,11 +9,9 @@ const formatRepoName = (name) => (
     .join(' ')
 );
 
-const repoNameFromUrl = (url) => url?.split('/').filter(Boolean).pop()?.toLowerCase();
-
 // Repos que já aparecem nos destaques curados não se repetem na grade.
 const CURATED_REPOS = new Set(
-  FEATURED_PROJECTS.map((project) => repoNameFromUrl(project.github)).filter(Boolean)
+  CASE_STUDIES.map((study) => repoNameFromUrl(study.github)).filter(Boolean)
 );
 
 const hasHomepage = (repo) => Boolean(repo.homepage && repo.homepage.trim());

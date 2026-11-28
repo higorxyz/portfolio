@@ -3,7 +3,7 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { FEATURED_PROJECTS } from '../../config';
 
 export const FeaturedProjects = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   return (
     <div className="mb-10 sm:mb-14">
@@ -17,14 +17,14 @@ export const FeaturedProjects = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
         {FEATURED_PROJECTS.map((project) => (
           <div
-            key={project.key}
+            key={project.slug}
             className="border border-line bg-bg-surface rounded-lg p-5 sm:p-6 flex flex-col"
           >
             <h3 className="text-lg sm:text-xl font-bold text-text-primary mb-2">
-              {t(project.titleKey)}
+              {project.title}
             </h3>
             <p className="text-sm text-text-secondary leading-relaxed mb-4 flex-1">
-              {t(project.whyKey)}
+              {project.tagline[language]}
             </p>
 
             <div className="flex flex-wrap gap-1.5 mb-4">

@@ -1,0 +1,78 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { CASE_STUDIES, getCaseStudy } from '../src/config/caseStudies.js';
+
+const isLocalized = (value) =>
+  value && typeof value === 'object' && !Array.isArray(value) &&
+  Object.keys(value).sort().join(',') === 'en,pt';
+
+// Percorre o objeto e devolve o caminho de cada campo { pt, en } com algum
+// idioma vazio — é isso que apareceria como texto faltando ao trocar idioma.
+const findEmptyTranslations = (value, path = '') => {
+  if (isLocalized(value)) {
+    return ['pt', 'en']
+      .filter((lang) => typeof value[lang] !== 'string' || !value[lang].trim())
+      .map((lang) => `${path}.${lang}`);
+  }
+  if (Array.isArray(value)) {
+    return value.flatMap((item, index) => findEmptyTranslations(item, `${path}[${index}]`));
+  }
+  if (value && typeof value === 'object') {
+    return Object.entries(value).flatMap(([key, item]) => findEmptyTranslations(item, `${path}.${key}`));
+  }
+  return [];
+};
+
+test('slugs são exatamente os 4 do spec, sem repetição', () => {
+  assert.deepEqual(
+    CASE_STUDIES.map((study) => study.slug),
+    ['telaviva', 'ford-vision', 'cleverbudget', 'ecotrack']
+  );
+});
+
+test('todo campo L tem pt e en não vazios', () => {
+  for (const study of CASE_STUDIES) {
+    assert.deepEqual(findEmptyTranslations(study, study.slug), []);
+    for (const key of ['tagline', 'context', 'problem']) {
+      assert.ok(isLocalized(study[key]), `${study.slug}.${key} precisa ser { pt, en }`);
+    }
+  }
+});
+
+test('decisions tem 3 a 4 itens e learnings 2 a 3, todos com draft: true', () => {
+  for (const study of CASE_STUDIES) {
+    assert.ok(study.decisions.length >= 3 && study.decisions.length <= 4, `${study.slug}.decisions`);
+    assert.ok(study.learnings.length >= 2 && study.learnings.length <= 3, `${study.slug}.learnings`);
+    for (const learning of study.learnings) {
+      assert.equal(learning.draft, true, `${study.slug}: aprendizado sem draft: true`);
+    }
+  }
+});
+
+test('todo screenshot.src existe em public/ e cover existe quando não é null', () => {
+  for (const study of CASE_STUDIES) {
+    for (const shot of study.screenshots) {
+      assert.ok(fs.existsSync(`public${shot.src}`), `${study.slug}: falta ${shot.src}`);
+      assert.ok(shot.width > 0 && shot.height > 0, `${study.slug}: ${shot.src} sem dimensões`);
+      assert.ok(['desktop', 'mobile'].includes(shot.device));
+    }
+    if (study.cover !== null) {
+      assert.ok(fs.existsSync(`public${study.cover}`), `${study.slug}: falta capa ${study.cover}`);
+    }
+  }
+});
+
+test('diagrama tem ao menos 2 camadas, cada uma com nós', () => {
+  for (const study of CASE_STUDIES) {
+    assert.ok(study.architecture.layers.length >= 2, study.slug);
+    for (const layer of study.architecture.layers) {
+      assert.ok(layer.nodes.length > 0, `${study.slug}: camada vazia`);
+    }
+  }
+});
+
+test('getCaseStudy acha por slug e devolve undefined para slug desconhecido', () => {
+  assert.equal(getCaseStudy('xyz'), undefined);
+  assert.equal(getCaseStudy('telaviva').title, 'TelaViva');
+});
