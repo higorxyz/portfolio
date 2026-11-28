@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/projetos/:slug(telaviva|ford-vision|cleverbudget|ecotrack)",
+      "destination": "/projetos/:slug.html"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
