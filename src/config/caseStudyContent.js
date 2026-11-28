@@ -213,6 +213,8 @@ export const CASE_STUDY_CONTENT = {
     ]
   },
   'cleverbudget': {
+    // Sem interface própria: a página mostra o playground simulado da API.
+    playground: true,
     screenshots: [],
     problem: {
       pt: 'Queria praticar backend além do CRUD: uma API de controle financeiro em que transações, categorias, metas e orçamentos convivem com autenticação, relatórios em PDF e CSV, transações recorrentes e backup com restauração, sem que as regras de negócio dependam do banco ou do framework.',

@@ -105,10 +105,12 @@ export const GROUP_LABELS = {
   reports: { pt: 'Relatórios', en: 'Reports' }
 };
 
-/** Corpo de exemplo pronto para o editor (data de hoje onde for null). */
+/** Corpo de exemplo pronto para o editor (data = agora onde for null). */
 export const exampleBodyText = (endpoint, now = new Date()) => {
   if (!endpoint.exampleBody) return '';
   const body = { ...endpoint.exampleBody };
-  if ('date' in body && body.date === null) body.date = now.toISOString().slice(0, 10) + 'T12:00:00Z';
+  // Momento atual (sem milissegundos): uma hora fixa como 12:00 UTC ficaria
+  // "depois de agora" pela manhã e a transação não entraria no resumo.
+  if ('date' in body && body.date === null) body.date = now.toISOString().replace(/\.\d{3}Z$/, 'Z');
   return JSON.stringify(body, null, 2);
 };

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ExternalLink, Github } from 'lucide-react';
 // Imports diretos (não pelos index.js) — o NavigationBar importa do próprio
@@ -13,6 +13,9 @@ import { useCVPreview } from '../hooks/useCVPreview';
 import { CASE_STUDIES } from '../config/caseStudies';
 import { getFullCaseStudy } from '../config/caseStudyContent';
 import NotFoundPage from './NotFoundPage';
+
+// Só a página da CleverBudget baixa o playground (simulação + interface).
+const ApiPlayground = lazy(() => import('../features/api-playground/ApiPlayground'));
 
 const Section = ({ index, title, children }) => (
   <section className="py-10 sm:py-14 border-t border-line">
@@ -115,7 +118,13 @@ export default function CaseStudyPage() {
           ) : (
             <div>
               <p className="text-sm text-text-secondary mb-3">{t('case.noScreens')}</p>
-              <ApiSampleCard />
+              {study.playground ? (
+                <Suspense fallback={<ApiSampleCard />}>
+                  <ApiPlayground />
+                </Suspense>
+              ) : (
+                <ApiSampleCard />
+              )}
             </div>
           )}
         </div>
