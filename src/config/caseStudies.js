@@ -17,8 +17,8 @@ export const CASE_STUDIES = [
       en: 'Flood alerts on your daily route, with an LLM that explains incidents to citizens without letting personal data reach the AI.'
     },
     context: {
-      pt: 'Projeto em grupo · FIAP Global Solution · 2026 — repositório feito por mim',
-      en: 'Team project · FIAP Global Solution · 2026 — repository built by me'
+      pt: 'FIAP Global Solution · 2026',
+      en: 'FIAP Global Solution · 2026'
     },
     tech: ['.NET 9', 'ASP.NET Core', 'EF Core', 'LLM (Groq)', 'xUnit'],
     demo: null,
@@ -47,8 +47,8 @@ export const CASE_STUDIES = [
       en: 'Web platform and API for a Ford scenario, focused on what nobody sees: authentication, authorization, auditing and a DevSecOps pipeline.'
     },
     context: {
-      pt: 'Projeto em grupo · Sprint de Cybersecurity, FIAP · 2026 — repositório feito por mim',
-      en: 'Team project · Cybersecurity sprint, FIAP · 2026 — repository built by me'
+      pt: 'Sprint de Cybersecurity, FIAP · 2026',
+      en: 'Cybersecurity sprint, FIAP · 2026'
     },
     tech: ['Next.js', 'TypeScript', 'PostgreSQL', 'Zod', 'JWT', 'Semgrep'],
     demo: 'https://fordvision-cyber.vercel.app',
@@ -76,8 +76,8 @@ export const CASE_STUDIES = [
       en: 'Energy use per unit and for the whole building, with charted history for residents and managers.'
     },
     context: {
-      pt: 'Projeto em grupo · FIAP · 2024 — repositório feito por mim',
-      en: 'Team project · FIAP · 2024 — repository built by me'
+      pt: 'FIAP · 2024',
+      en: 'FIAP · 2024'
     },
     // Fora dos destaques da home (o AlertaSP ocupa o lugar); a página continua.
     featured: false,
