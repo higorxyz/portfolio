@@ -9,8 +9,8 @@ const formatRepoName = (name) => (
     .join(' ')
 );
 
-// Repos que já aparecem nos destaques não se repetem na grade (o EcoTrack,
-// fora dos destaques, volta a aparecer nela).
+// Repos que já aparecem nos destaques não se repetem na grade; um estudo de
+// caso com featured: false volta a aparecer nela.
 const CURATED_REPOS = featuredRepoNames();
 
 const hasHomepage = (repo) => Boolean(repo.homepage && repo.homepage.trim());
