@@ -122,7 +122,7 @@ export default function CaseStudyPage() {
           </div>
         </header>
 
-        <div className={`mb-6 sm:mb-10 ${study.screensSecondary ? 'max-w-3xl' : ''}`}>
+        <div className="mb-6 sm:mb-10">
           {hasScreens ? (
             <ScreenshotGallery screenshots={study.screenshots} />
           ) : (

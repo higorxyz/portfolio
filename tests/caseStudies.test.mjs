@@ -108,16 +108,44 @@ test('diagrama da CleverBudget explica que as setas são fluxo e as dependência
   assert.match(architecture.caption.en, /Core/);
 });
 
-test('destaques são os 4 sem o EcoTrack, AlertaSP primeiro', async () => {
+test('destaques são os 5 estudos de caso, AlertaSP primeiro e EcoTrack por último', async () => {
   const { FEATURED_STUDIES } = await import('../src/config/caseStudies.js');
-  assert.deepEqual(FEATURED_STUDIES.map((s) => s.slug), ['alertasp', 'telaviva', 'ford-vision', 'cleverbudget']);
+  assert.deepEqual(
+    FEATURED_STUDIES.map((s) => s.slug),
+    ['alertasp', 'telaviva', 'ford-vision', 'cleverbudget', 'ecotrack']
+  );
 });
 
-test('featuredRepoNames() inclui alertasp e não inclui ecotrack', async () => {
+test('featuredRepoNames() inclui alertasp e ecotrack (não se repetem na grade)', async () => {
   const { featuredRepoNames } = await import('../src/config/caseStudies.js');
   const names = featuredRepoNames();
   assert.ok(names.has('alertasp'));
-  assert.ok(!names.has('ecotrack'));
+  assert.ok(names.has('ecotrack'));
+});
+
+test('isWideFeatured: só o último card é largo, e só quando o total é ímpar', async () => {
+  const { isWideFeatured } = await import('../src/config/caseStudies.js');
+  assert.deepEqual([0, 1, 2, 3, 4].map((i) => isWideFeatured(i, 5)), [false, false, false, false, true]);
+  assert.deepEqual([0, 1, 2, 3].map((i) => isWideFeatured(i, 4)), [false, false, false, false]);
+  assert.equal(isWideFeatured(0, 1), true);
+});
+
+test('EcoTrack mostra a v2: capturas da demonstração, painel do síndico como capa', () => {
+  const eco = getFullCaseStudy('ecotrack');
+  assert.equal(eco.cover, '/projects/ecotrack/sindico.jpg');
+  assert.deepEqual(eco.tech, ['React 18', 'Vite', 'Firebase', 'Chart.js', 'Tailwind CSS', 'Vitest']);
+  assert.deepEqual(eco.screenshots.map((s) => s.src), [
+    '/projects/ecotrack/sindico.jpg',
+    '/projects/ecotrack/morador.jpg',
+    '/projects/ecotrack/apartamento.jpg',
+    '/projects/ecotrack/celular.jpg'
+  ]);
+  assert.equal(eco.screensSecondary, undefined);
+  assert.equal(eco.featured, undefined);
+  // Capturas da v1 (só a tela de login) saíram do projeto.
+  for (const old of ['desktop-home.jpg', 'mobile-home.jpg']) {
+    assert.ok(!fs.existsSync(`public/projects/ecotrack/${old}`), old);
+  }
 });
 
 test('contexto dos projetos da FIAP mostra só onde e quando, sem aviso de autoria', () => {

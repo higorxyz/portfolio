@@ -432,62 +432,104 @@ export const CASE_STUDY_CONTENT = {
     ]
   },
   'ecotrack': {
-    // A única tela pública é o login: a captura aparece menor e o
-    // diagrama/decisões carregam a página.
-    screensSecondary: true,
+    // Capturas da demonstração pública (condomínio fictício, dados simulados).
     screenshots: [
       {
-        src: '/projects/ecotrack/desktop-home.jpg',
-        alt: { pt: 'Tela de entrada do EcoTrack no desktop', en: 'EcoTrack sign-in screen on desktop' },
+        src: '/projects/ecotrack/sindico.jpg',
+        alt: {
+          pt: 'Painel do síndico: indicadores do condomínio, a fachada do prédio colorida pelo consumo de cada apartamento e o consumo diário dos últimos 30 dias',
+          en: 'Manager dashboard: building indicators, the façade colored by each apartment’s consumption and daily consumption over the last 30 days'
+        },
         ...DESKTOP
       },
       {
-        src: '/projects/ecotrack/mobile-home.jpg',
-        alt: { pt: 'Tela de entrada no celular', en: 'Sign-in screen on mobile' },
+        src: '/projects/ecotrack/morador.jpg',
+        alt: {
+          pt: 'Painel do morador: potência agora, consumo de hoje e do mês em kWh e reais, comparação com o prédio e a curva do dia contra a de ontem',
+          en: 'Resident dashboard: power right now, today’s and the month’s consumption in kWh and reais, comparison with the building and today’s curve against yesterday’s'
+        },
+        ...DESKTOP
+      },
+      {
+        src: '/projects/ecotrack/apartamento.jpg',
+        alt: {
+          pt: 'Detalhe de um apartamento aberto pela fachada, com a curva do dia, as últimas leituras do sensor e a tabela de apartamentos ordenável',
+          en: 'Apartment detail opened from the façade, with the day’s curve, the latest sensor readings and the sortable apartment table'
+        },
+        ...DESKTOP
+      },
+      {
+        src: '/projects/ecotrack/celular.jpg',
+        alt: { pt: 'Painel do morador no celular', en: 'Resident dashboard on mobile' },
         ...MOBILE
       }
     ],
     problem: {
-      pt: 'Em condomínio, o morador só descobre quanto gastou de energia quando a conta chega, e o síndico não enxerga o consumo do prédio por imóvel. A ideia era trocar a planilha por um painel: cada morador vê o próprio consumo e o histórico, e a administração vê o condomínio inteiro.',
-      en: 'In a condo, residents only find out how much energy they used when the bill arrives, and the manager cannot see the building’s consumption per unit. The idea was to replace the spreadsheet with a dashboard: each resident sees their own usage and history, and management sees the whole building.'
+      pt: 'Em condomínio, o morador só descobre quanto gastou de energia quando a conta chega, e o síndico não enxerga o consumo de cada apartamento. A primeira versão, de 2024, mostrava a potência dos sensores em gráfico. A reconstrução de 2026 precisava transformar leituras em algo que se entende (energia e custo), deixar qualquer pessoa conhecer o sistema sem criar conta e trocar o acesso de administrador com senha fixa por permissões de verdade.',
+      en: 'In a condo, residents only find out how much energy they used when the bill arrives, and the manager cannot see each apartment’s consumption. The first version, from 2024, charted the sensors’ power readings. The 2026 rebuild had to turn readings into something people understand (energy and cost), let anyone try the system without creating an account, and replace a fixed-password admin login with real permissions.'
     },
     decisions: [
       {
-        title: { pt: 'Dois painéis, dois papéis', en: 'Two dashboards, two roles' },
+        title: { pt: 'Energia de verdade, sem inventar consumo', en: 'Real energy, no invented consumption' },
         body: {
-          pt: 'O morador vê o consumo atual do imóvel, o total do condomínio e o histórico em gráfico de linha. Uma área administrativa, com acesso separado do login dos moradores, mostra o consumo de cada imóvel e permite gerenciar moradores e cargos, como promover um morador a síndico.',
-          en: 'Residents see their unit’s current usage, the building total and a line-chart history. A separate admin area, with its own login apart from residents, shows each unit’s consumption and manages residents and roles, such as promoting a resident to building manager.'
+          pt: 'O sensor mede potência (W); a conta cobra energia (kWh). O painel integra as leituras pela regra do trapézio e ignora lacunas de mais de 3 horas, para não inventar consumo quando o sensor fica sem sinal. O valor em reais é uma estimativa com tarifa média, e esses cálculos têm testes com Vitest.',
+          en: 'The sensor measures power (W); the bill charges energy (kWh). The dashboard integrates readings with the trapezoidal rule and skips gaps longer than 3 hours, so it does not invent consumption when a sensor loses signal. The cost in reais is an estimate with an average tariff, and these calculations are tested with Vitest.'
         }
       },
       {
-        title: { pt: 'Firebase no lugar de um backend próprio', en: 'Firebase instead of a custom backend' },
+        title: { pt: 'Um simulador para a demonstração e para o banco', en: 'One simulator for the demo and the database' },
         body: {
-          pt: 'Authentication cuida de cadastro, login e recuperação de senha por e-mail, e o Firestore guarda os dados. Para o tamanho do projeto, isso tirou do caminho servidor, sessão e banco para manter.',
-          en: 'Authentication handles sign-up, login and email password recovery, and Firestore stores the data. At this project’s size, that removed a server, sessions and a database to maintain.'
+          pt: 'Cada apartamento tem um perfil próprio (consumo de base, pico, banho no chuveiro elétrico) e o mesmo horário sempre gera o mesmo valor. O mesmo código cria os 30 dias de leituras da demonstração no navegador e popula o Firestore pelo script de seed, então os dois contam a mesma história.',
+          en: 'Each apartment has its own profile (base load, peak, electric-shower use) and the same moment always produces the same value. The same code creates the demo’s 30 days of readings in the browser and seeds Firestore through a script, so both tell the same story.'
         }
       },
       {
-        title: { pt: 'Dados modelados como o prédio', en: 'Data modeled like the building' },
+        title: { pt: 'Duas fontes de dados, a mesma interface', en: 'Two data sources, one interface' },
         body: {
-          pt: 'No Firestore a hierarquia é condomínio → imóveis → leituras de consumo com data e corrente, o que deixa a consulta de um imóvel e a soma do condomínio diretas.',
-          en: 'In Firestore the hierarchy is condo → units → consumption readings with timestamp and current, which keeps per-unit queries and building totals straightforward.'
+          pt: 'As telas não sabem se estão na demonstração ou no Firebase: as duas fontes expõem as mesmas funções e a sessão escolhe uma delas. Sem configuração, o app abre direto na demonstração, e as rotas carregadas sob demanda deixam o Firebase e o Chart.js fora do pacote inicial.',
+          en: 'Screens do not know whether they run on the demo or on Firebase: both sources expose the same functions and the session picks one. With no configuration the app opens straight into the demo, and lazy-loaded routes keep Firebase and Chart.js out of the initial bundle.'
+        }
+      },
+      {
+        title: { pt: 'Cargo de síndico no lugar da senha fixa', en: 'A manager role instead of a fixed password' },
+        body: {
+          pt: 'O acesso de administrador com usuário e senha fixos, criado para a apresentação, deu lugar a um cargo no perfil. As regras do Firestore garantem que só um síndico do mesmo condomínio muda cargos, que cada morador edita só o próprio nome e que leituras de consumo só são gravadas pelo Admin SDK.',
+          en: 'The fixed username-and-password admin login, built for the class presentation, became a role on the user profile. Firestore rules ensure only a manager of the same condo changes roles, each resident edits only their own name, and consumption readings are written only through the Admin SDK.'
         }
       }
     ],
     architecture: {
+      caption: {
+        pt: 'A sessão escolhe a fonte de dados (demonstração ou Firebase); as telas usam a mesma interface nas duas.',
+        en: 'The session picks the data source (demo or Firebase); screens use the same interface for both.'
+      },
       layers: [
         {
           label: { pt: 'Interface', en: 'Interface' },
           nodes: [
-            { name: 'React + Tailwind', note: { pt: 'painel do morador e do admin', en: 'resident and admin dashboards' } },
-            { name: 'Chart.js', note: { pt: 'histórico de consumo', en: 'consumption history' } }
+            { name: 'React 18 + Vite', note: { pt: 'painéis do morador e do síndico', en: 'resident and manager dashboards' } },
+            { name: 'Chart.js', note: { pt: 'curva do dia e consumo diário', en: 'daily curve and daily consumption' } }
+          ]
+        },
+        {
+          label: { pt: 'Cálculos', en: 'Calculations' },
+          nodes: [
+            { name: 'lib/metricas', note: { pt: 'kWh por trapézio, custo (Vitest)', en: 'trapezoidal kWh, cost (Vitest)' } },
+            { name: 'lib/simulacao', note: { pt: 'leituras determinísticas', en: 'deterministic readings' } }
+          ]
+        },
+        {
+          label: { pt: 'Fontes de dados', en: 'Data sources' },
+          nodes: [
+            { name: 'fonteDemo', note: { pt: 'no navegador, sem cadastro', en: 'in the browser, no sign-up' } },
+            { name: 'fonteFirebase', note: { pt: 'mesma interface', en: 'same interface' } }
           ]
         },
         {
           label: { pt: 'Firebase', en: 'Firebase' },
           nodes: [
             { name: 'Authentication', note: { pt: 'login e recuperação de senha', en: 'login and password recovery' } },
-            { name: 'Firestore', note: { pt: 'condomínio → imóveis → leituras', en: 'condo → units → readings' } }
+            { name: 'Firestore', note: { pt: 'regras por cargo', en: 'role-based rules' } }
           ]
         }
       ]
@@ -496,15 +538,22 @@ export const CASE_STUDY_CONTENT = {
       {
         draft: true,
         text: {
-          pt: 'Modelar os dados pensando nas telas (o que o morador e o síndico precisam ver) definiu a estrutura do Firestore antes de qualquer código.',
-          en: 'Modeling data around the screens (what residents and managers need to see) defined the Firestore structure before any code.'
+          pt: 'Reconstruir o projeto mostrou o que a primeira versão escondia: um gráfico de potência não responde quanto a pessoa gastou; energia e custo, sim.',
+          en: 'Rebuilding the project showed what the first version hid: a power chart does not answer how much someone spent; energy and cost do.'
         }
       },
       {
         draft: true,
         text: {
-          pt: 'Um serviço gerenciado acelera muito, mas a segurança passa a depender de configurar bem as regras do Firestore.',
-          en: 'A managed service speeds things up a lot, but security then depends on getting the Firestore rules right.'
+          pt: 'Uma demonstração sem cadastro é o que faz alguém de fora realmente testar o sistema, e um simulador determinístico mantém os números coerentes entre uma visita e outra.',
+          en: 'A no-sign-up demo is what makes outsiders actually try the system, and a deterministic simulator keeps the numbers consistent from one visit to the next.'
+        }
+      },
+      {
+        draft: true,
+        text: {
+          pt: 'Senha fixa para a apresentação vira dívida: as regras do banco são a única barreira que o navegador não contorna.',
+          en: 'A fixed password for the presentation becomes debt: database rules are the only barrier the browser cannot bypass.'
         }
       }
     ]
