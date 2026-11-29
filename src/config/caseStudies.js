@@ -72,19 +72,17 @@ export const CASE_STUDIES = [
     slug: 'ecotrack',
     title: 'EcoTrack',
     tagline: {
-      pt: 'Consumo de energia por imóvel e do condomínio inteiro, com histórico em gráfico para morador e síndico.',
-      en: 'Energy use per unit and for the whole building, with charted history for residents and managers.'
+      pt: 'Consumo de energia do condomínio em kWh e em reais, com o prédio desenhado janela por janela e uma demonstração que dispensa cadastro.',
+      en: 'Building energy use in kWh and in reais, with the building drawn window by window and a demo that needs no sign-up.'
     },
     context: {
       pt: 'FIAP · 2024',
       en: 'FIAP · 2024'
     },
-    // Fora dos destaques da home (o AlertaSP ocupa o lugar); a página continua.
-    featured: false,
-    tech: ['React', 'Firebase', 'Chart.js', 'Tailwind CSS'],
+    tech: ['React 18', 'Vite', 'Firebase', 'Chart.js', 'Tailwind CSS', 'Vitest'],
     demo: 'https://ecotrack1.vercel.app',
     github: 'https://github.com/higorxyz/ecoTrack',
-    cover: '/projects/ecotrack/desktop-home.jpg'
+    cover: '/projects/ecotrack/sindico.jpg'
   }
 ];
 
@@ -94,6 +92,12 @@ export const localizeText = (value, language) =>
 
 /** Estudos de caso exibidos nos destaques da home (featured ausente = destaque). */
 export const FEATURED_STUDIES = CASE_STUDIES.filter((study) => study.featured !== false);
+
+/**
+ * Na grade de 2 colunas dos destaques, um total ímpar deixaria o último card
+ * sozinho: ele passa a ocupar a linha inteira (layout horizontal no desktop).
+ */
+export const isWideFeatured = (index, total) => total % 2 === 1 && index === total - 1;
 
 export const getCaseStudy = (slug) => CASE_STUDIES.find((study) => study.slug === slug);
 
