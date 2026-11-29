@@ -76,8 +76,8 @@ export const CASE_STUDIES = [
       en: 'Building energy use in kWh and in reais, with the building drawn window by window and a demo that needs no sign-up.'
     },
     context: {
-      pt: 'FIAP · 2024',
-      en: 'FIAP · 2024'
+      pt: 'FIAP · 2024, reconstruído em 2026',
+      en: 'FIAP · 2024, rebuilt in 2026'
     },
     tech: ['React 18', 'Vite', 'Firebase', 'Chart.js', 'Tailwind CSS', 'Vitest'],
     demo: 'https://ecotrack1.vercel.app',
