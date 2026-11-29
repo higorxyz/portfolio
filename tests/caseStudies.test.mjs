@@ -144,6 +144,7 @@ test('EcoTrack não repete afirmações que o código não sustenta', () => {
 test('EcoTrack mostra a v2: capturas da demonstração, painel do síndico como capa', () => {
   const eco = getFullCaseStudy('ecotrack');
   assert.equal(eco.cover, '/projects/ecotrack/sindico.jpg');
+  assert.deepEqual(eco.context, { pt: 'FIAP · 2024, reconstruído em 2026', en: 'FIAP · 2024, rebuilt in 2026' });
   assert.deepEqual(eco.tech, ['React 18', 'Vite', 'Firebase', 'Chart.js', 'Tailwind CSS', 'Vitest']);
   assert.deepEqual(eco.screenshots.map((s) => s.src), [
     '/projects/ecotrack/sindico.jpg',
