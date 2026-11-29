@@ -25,15 +25,16 @@ export const FeaturedProjects = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
         {FEATURED_STUDIES.map((study, index) => {
-          // Total ímpar: o último card ocupa a linha inteira, com a imagem
-          // à esquerda e o texto à direita (no celular, igual aos outros).
+          // Total ímpar: o último card ocupa a linha inteira. A partir de lg a
+          // imagem fica à esquerda e o texto à direita; abaixo disso, empilha
+          // como os outros (no tablet a coluna de texto ficaria estreita).
           const wide = isWideFeatured(index, FEATURED_STUDIES.length);
           return (
             <article
               key={study.slug}
-              className={`group relative border border-line bg-bg-surface rounded-lg overflow-hidden flex flex-col transition-colors hover:border-accent-trace/60 has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-accent-signal ${wide ? 'md:col-span-2 md:flex-row' : ''}`}
+              className={`group relative border border-line bg-bg-surface rounded-lg overflow-hidden flex flex-col transition-colors hover:border-accent-trace/60 has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-accent-signal ${wide ? 'md:col-span-2 lg:flex-row' : ''}`}
             >
-              <div className={`aspect-[16/10] overflow-hidden border-b border-line bg-bg-primary ${wide ? 'md:w-3/5 md:shrink-0 md:border-b-0 md:border-r' : ''}`}>
+              <div className={`aspect-[16/10] overflow-hidden border-b border-line bg-bg-primary ${wide ? 'lg:w-3/5 lg:shrink-0 lg:border-b-0 lg:border-r' : ''}`}>
                 {study.cover ? (
                   <img
                     src={study.cover}
@@ -53,7 +54,7 @@ export const FeaturedProjects = () => {
                 )}
               </div>
 
-              <div className={`p-5 sm:p-6 flex flex-col flex-1 ${wide ? 'md:justify-center md:p-8' : ''}`}>
+              <div className={`p-5 sm:p-6 flex flex-col flex-1 ${wide ? 'lg:justify-center lg:p-8' : ''}`}>
                 <p className="font-mono text-[11px] sm:text-xs text-accent-trace-text mb-2">{study.context[language]}</p>
                 <h3 className="text-lg sm:text-xl font-bold text-text-primary mb-2">
                   {/* Link "esticado": o ::after cobre o card inteiro, então o card
@@ -68,7 +69,7 @@ export const FeaturedProjects = () => {
                     {study.title}
                   </Link>
                 </h3>
-                <p className={`text-sm text-text-secondary leading-relaxed mb-4 ${wide ? 'md:flex-none' : 'flex-1'}`}>{study.tagline[language]}</p>
+                <p className={`text-sm text-text-secondary leading-relaxed mb-4 ${wide ? 'lg:flex-none' : 'flex-1'}`}>{study.tagline[language]}</p>
 
                 <ul className="flex flex-wrap gap-1.5 mb-5">
                   {study.tech.slice(0, wide ? 6 : 4).map((tech) => (

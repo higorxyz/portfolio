@@ -445,8 +445,8 @@ export const CASE_STUDY_CONTENT = {
       {
         src: '/projects/ecotrack/morador.jpg',
         alt: {
-          pt: 'Painel do morador: potência agora, consumo de hoje e do mês em kWh e reais, comparação com o prédio e a curva do dia contra a de ontem',
-          en: 'Resident dashboard: power right now, today’s and the month’s consumption in kWh and reais, comparison with the building and today’s curve against yesterday’s'
+          pt: 'Painel do morador: potência agora, consumo de hoje e dos últimos 30 dias com o custo estimado, comparação com o prédio e a curva do dia contra a de ontem',
+          en: 'Resident dashboard: power right now, today’s and the last 30 days’ consumption with the estimated cost, comparison with the building and today’s curve against yesterday’s'
         },
         ...DESKTOP
       },
@@ -479,15 +479,15 @@ export const CASE_STUDY_CONTENT = {
       {
         title: { pt: 'Um simulador para a demonstração e para o banco', en: 'One simulator for the demo and the database' },
         body: {
-          pt: 'Cada apartamento tem um perfil próprio (consumo de base, pico, banho no chuveiro elétrico) e o mesmo horário sempre gera o mesmo valor. O mesmo código cria os 30 dias de leituras da demonstração no navegador e popula o Firestore pelo script de seed, então os dois contam a mesma história.',
-          en: 'Each apartment has its own profile (base load, peak, electric-shower use) and the same moment always produces the same value. The same code creates the demo’s 30 days of readings in the browser and seeds Firestore through a script, so both tell the same story.'
+          pt: 'Cada apartamento tem um perfil próprio (consumo de base, pico, banho no chuveiro elétrico) e o mesmo horário sempre gera o mesmo valor. O mesmo simulador gera, no navegador, os 30 dias de leituras da demonstração e, pelo script de seed, as leituras gravadas no Firestore.',
+          en: 'Each apartment has its own profile (base load, peak, electric-shower use) and the same moment always produces the same value. The same simulator generates the demo’s 30 days of readings in the browser and, through the seed script, the readings stored in Firestore.'
         }
       },
       {
         title: { pt: 'Duas fontes de dados, a mesma interface', en: 'Two data sources, one interface' },
         body: {
-          pt: 'As telas não sabem se estão na demonstração ou no Firebase: as duas fontes expõem as mesmas funções e a sessão escolhe uma delas. Sem configuração, o app abre direto na demonstração, e as rotas carregadas sob demanda deixam o Firebase e o Chart.js fora do pacote inicial.',
-          en: 'Screens do not know whether they run on the demo or on Firebase: both sources expose the same functions and the session picks one. With no configuration the app opens straight into the demo, and lazy-loaded routes keep Firebase and Chart.js out of the initial bundle.'
+          pt: 'As telas carregam os dados do mesmo jeito nas duas fontes: demonstração e Firebase expõem as mesmas funções, e a sessão escolhe uma delas. Sem o Firebase configurado, o app funciona só com a demonstração, e o SDK do Firebase só é baixado quando é necessário (import dinâmico).',
+          en: 'Screens load data the same way from either source: the demo and Firebase expose the same functions, and the session picks one. Without Firebase configured the app runs on the demo alone, and the Firebase SDK is downloaded only when needed (dynamic import).'
         }
       },
       {
@@ -500,8 +500,8 @@ export const CASE_STUDY_CONTENT = {
     ],
     architecture: {
       caption: {
-        pt: 'A sessão escolhe a fonte de dados (demonstração ou Firebase); as telas usam a mesma interface nas duas.',
-        en: 'The session picks the data source (demo or Firebase); screens use the same interface for both.'
+        pt: 'A sessão escolhe a fonte de dados (demonstração ou Firebase); as telas carregam os dados do mesmo jeito nas duas.',
+        en: 'The session picks the data source (demo or Firebase); screens load data the same way from both.'
       },
       layers: [
         {

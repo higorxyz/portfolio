@@ -130,6 +130,17 @@ test('isWideFeatured: só o último card é largo, e só quando o total é ímpa
   assert.equal(isWideFeatured(0, 1), true);
 });
 
+test('EcoTrack não repete afirmações que o código não sustenta', () => {
+  const text = JSON.stringify(getFullCaseStudy('ecotrack'));
+  // O vite.config do EcoTrack põe o Chart.js num chunk carregado já no login.
+  assert.doesNotMatch(text, /Chart\.js fora do pacote|Chart\.js out of the initial bundle/);
+  // Sem Firebase, o app mostra o login desativado e a escolha da demonstração;
+  // não "abre direto" nela.
+  assert.doesNotMatch(text, /abre direto na demonstração|opens straight into the demo/);
+  // A tela mostra hoje e os últimos 30 dias, não o mês.
+  assert.doesNotMatch(text, /consumo de hoje e do mês|today’s and the month’s/);
+});
+
 test('EcoTrack mostra a v2: capturas da demonstração, painel do síndico como capa', () => {
   const eco = getFullCaseStudy('ecotrack');
   assert.equal(eco.cover, '/projects/ecotrack/sindico.jpg');
