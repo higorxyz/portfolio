@@ -120,11 +120,16 @@ test('featuredRepoNames() inclui alertasp e não inclui ecotrack', async () => {
   assert.ok(!names.has('ecotrack'));
 });
 
-test('AlertaSP, Ford Vision e EcoTrack dizem que o repositório foi feito pelo Higor', () => {
-  for (const slug of ['alertasp', 'ford-vision', 'ecotrack']) {
-    const { context } = getCaseStudy(slug);
-    assert.match(context.pt, /repositório feito por mim/, slug);
-    assert.match(context.en, /repository built by me/, slug);
+test('contexto dos projetos da FIAP mostra só onde e quando, sem aviso de autoria', () => {
+  assert.deepEqual(getCaseStudy('alertasp').context, {
+    pt: 'FIAP Global Solution · 2026',
+    en: 'FIAP Global Solution · 2026'
+  });
+  // O Higor achou "repositório feito por mim" arrogante: nada de aviso de
+  // autoria nem de "projeto em grupo" em nenhum texto dos estudos de caso.
+  const AUTHORSHIP = /feito por mim|built by me|projeto em grupo|team project/i;
+  for (const study of FULL) {
+    assert.doesNotMatch(JSON.stringify(study), AUTHORSHIP, study.slug);
   }
 });
 
