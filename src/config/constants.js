@@ -12,3 +12,7 @@ export const CV_FILES = {
     fileName: 'Higor-Batista-Resume.pdf'
   }
 };
+
+// Título da home. Precisa ser igual ao <title> do index.html (há teste):
+// a home o reaplica ao montar, porque as páginas de projeto trocam o título.
+export const SITE_TITLE = 'Higor Batista — Software Engineering Student';
