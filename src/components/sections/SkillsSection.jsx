@@ -1,5 +1,7 @@
+import { sectionNumber } from '../../config/sections';
 import { Code } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
+import { RevealText } from '../common/RevealText';
 
 // Lista curada de propósito: mostra a stack técnica completa, não só as
 // linguagens que aparecem nos repos do GitHub.
@@ -67,7 +69,7 @@ export const SkillsSection = () => {
       <div className="max-w-7xl mx-auto">
         <div className="mb-8 sm:mb-10">
           <div className="flex items-center justify-center sm:justify-start gap-3 mb-2">
-            <span className="font-mono text-xs text-accent-signal-text">03 /</span>
+            <span className="font-mono text-xs text-accent-signal-text">{sectionNumber('skills')} /</span>
             <Code className="text-accent-trace-text w-5 h-5 sm:w-6 sm:h-6" />
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-text-primary">
               {t('skills.title')}
@@ -102,9 +104,10 @@ export const SkillsSection = () => {
 
           <div className="lg:pt-5">
             <p className="font-mono text-xs text-accent-signal-text mb-4">{t('skills.noteLabel')}</p>
-            <p className="text-2xl sm:text-3xl md:text-4xl font-display font-bold leading-tight text-text-primary mb-6">
-              {t('skills.noteTitle')}
-            </p>
+            <RevealText
+              text={t('skills.noteTitle')}
+              className="text-3xl sm:text-4xl md:text-5xl font-display font-bold leading-tight text-text-primary mb-6"
+            />
             <p className="text-text-secondary text-sm sm:text-base leading-relaxed max-w-xl mb-8">
               {t('skills.noteText')}
             </p>

@@ -7,18 +7,21 @@ import {
   HeroSection,
   StatsSection,
   AboutSection,
+  TimelineSection,
   ProjectsSection,
   SkillsSection,
   ContactSection
 } from '../components/sections';
-import { NavigationBar } from '../components/navigation';
+import { NavigationBar, SectionRail } from '../components/navigation';
 import { ScrollProgressBar } from '../components/common';
+import { SiteFooter } from '../components/common/SiteFooter';
 // ProjectModal só é usado quando o usuário abre um card de projeto — não precisa
 // ir no bundle inicial. O nome nomeado exige o .then() pra virar default export.
 const ProjectModal = lazy(() =>
   import('../components/modals/ProjectModal').then((m) => ({ default: m.ProjectModal }))
 );
 import { GITHUB_USERNAME } from '../config';
+import { SECTION_IDS } from '../config/sections';
 import { useCVPreview } from '../hooks/useCVPreview';
 import { useHashScroll } from '../hooks/useHashScroll';
 import { useContributions } from '../hooks/useContributions';
@@ -70,10 +73,8 @@ function HomePage() {
 
       // 3. Linha de leitura suave a 35% da altura da viewport
       const triggerY = scrollY + windowHeight * 0.35;
-      const sections = ['home', 'sobre', 'projetos', 'skills', 'contato'];
-
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const id = sections[i];
+      for (let i = SECTION_IDS.length - 1; i >= 0; i--) {
+        const id = SECTION_IDS[i];
         const el = document.getElementById(id);
         if (el) {
           const top = el.getBoundingClientRect().top + scrollY;
@@ -172,6 +173,7 @@ function HomePage() {
             <HeroSection onNavigate={scrollToSection} />
             <StatsSection stats={stats} loading={loading} error={error} username={GITHUB_USERNAME} />
             <AboutSection stats={stats} />
+            <TimelineSection />
             <ProjectsSection
               projects={projects}
               loading={loading}
@@ -182,16 +184,9 @@ function HomePage() {
             <ContactSection />
           </main>
 
-          <footer className="border-t border-line py-6 sm:py-8 px-4 sm:px-6 text-center">
-            <div className="max-w-7xl mx-auto">
-              <p className="text-text-secondary mb-2 text-sm sm:text-base">
-                {t('footer.made')}
-              </p>
-              <p className="text-text-secondary text-xs sm:text-sm mb-3 sm:mb-4">
-                &copy; {new Date().getFullYear()} Higor Batista. {t('footer.rights')}
-              </p>
-            </div>
-          </footer>
+          <SiteFooter />
+
+          <SectionRail activeSection={activeSection} onNavigate={scrollToSection} />
 
           {showScrollTop && (
             <button

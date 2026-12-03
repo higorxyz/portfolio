@@ -351,3 +351,102 @@
 .textLayer.selecting ~ a {
   pointer-events: none;
 }
+
+/* ===== Home: escala e movimento (docs/superpowers/specs/2026-12-03-home-motion-design.md) =====
+   Com prefers-reduced-motion, a regra global de theme.css encurta as
+   animações para o quadro final; os efeitos ligados à rolagem checam a
+   preferência no JS e já nascem no estado final. */
+
+/* Barra lateral: o nome da seção entra deslizando quando muda. */
+.rail-label {
+  animation: rail-in 0.35s ease-out;
+}
+@keyframes rail-in {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* Faixa de tecnologias do hero: a lista vem duplicada, então -50% fecha o loop. */
+.marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 45s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* Diagrama web → api → data: o pulso percorre o fio em 80% do ciclo e cada
+   nó acende quando ele chega (0 s, 1,2 s e 2,4 s num ciclo de 3 s). */
+.wire-pulse {
+  animation: wire-pulse 3s linear infinite;
+}
+@keyframes wire-pulse {
+  0% { left: 0%; opacity: 0; }
+  5% { opacity: 1; }
+  80% { left: 100%; opacity: 1; }
+  86%, 100% { left: 100%; opacity: 0; }
+}
+.node-lit {
+  opacity: 0;
+  animation: node-lit 3s ease-out infinite;
+}
+@keyframes node-lit {
+  0%, 4% { opacity: 1; }
+  30%, 100% { opacity: 0; }
+}
+
+/* Cursor do terminal. */
+.caret-blink {
+  animation: caret-blink 1s steps(1) infinite;
+}
+@keyframes caret-blink {
+  50% { opacity: 0; }
+}
+
+/* Frase que acende palavra por palavra (opacidade escrita pelo JS). */
+.reveal-word {
+  transition: opacity 0.25s ease-out;
+}
+
+/* Trajetória: a linha laranja cresce com a rolagem; itens acendem quando ela passa. */
+.timeline-progress {
+  transform-origin: top;
+  transform: scaleY(0);
+}
+.timeline-item {
+  opacity: 0.4;
+  translate: 0 10px;
+  transition: opacity 0.5s ease-out, translate 0.5s ease-out;
+}
+.timeline-item.is-lit {
+  opacity: 1;
+  translate: 0 0;
+}
+.timeline-dot {
+  transition: background-color 0.4s ease-out, box-shadow 0.4s ease-out, border-color 0.4s ease-out;
+}
+.timeline-item.is-lit .timeline-dot {
+  background-color: var(--color-accent-signal);
+  border-color: var(--color-accent-signal);
+  box-shadow: 0 0 0 5px var(--color-accent-signal-dim);
+}
+
+/* Rodapé: nome vazado que preenche de laranja (--fill escrito pelo JS). */
+.wordmark {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--text-secondary-value);
+  background-image: linear-gradient(var(--accent-signal-text-value), var(--accent-signal-text-value));
+  background-repeat: no-repeat;
+  background-size: var(--fill, 0%) 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+}

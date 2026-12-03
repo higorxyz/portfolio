@@ -4,14 +4,10 @@ import { useTheme } from '../../hooks/useTheme';
 import { useLanguage } from '../../hooks/useLanguage';
 import { ThemeToggle, LanguageToggle } from '.';
 
-const SECTION_KEYS = ['home', 'sobre', 'projetos', 'skills', 'contato'];
-const TRANSLATION_KEYS = {
-  home: 'home',
-  sobre: 'about',
-  projetos: 'projects',
-  skills: 'skills',
-  contato: 'contact'
-};
+import { SECTIONS } from '../../config/sections';
+
+const SECTION_KEYS = SECTIONS.map((section) => section.id);
+const NAV_KEYS = Object.fromEntries(SECTIONS.map((section) => [section.id, section.navKey]));
 
 export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
   const { theme } = useTheme();
@@ -62,7 +58,7 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
           </div>
 
           {/* Desktop Navigation com linha deslizante suave */}
-          <div className="relative hidden md:flex items-center gap-6 lg:gap-8">
+          <div className="relative hidden md:flex items-center gap-4 lg:gap-7">
             {SECTION_KEYS.map((section) => (
               <button
                 key={section}
@@ -74,7 +70,7 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
                     : 'text-text-secondary hover:text-accent-trace-text'
                 }`}
               >
-                {t(`nav.${TRANSLATION_KEYS[section] || section}`)}
+                {t(NAV_KEYS[section])}
               </button>
             ))}
 
@@ -127,7 +123,7 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
                     : 'text-text-secondary hover:text-accent-trace-text hover:bg-bg-surface/60'
                 }`}
               >
-                {t(`nav.${TRANSLATION_KEYS[section] || section}`)}
+                {t(NAV_KEYS[section])}
               </button>
             ))}
             <button
