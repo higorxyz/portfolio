@@ -17,7 +17,7 @@ export const translations = {
     'theme.switchDark': 'Mudar para tema escuro',
 
     'hero.now': 'Agora',
-    'hero.nowText': '6º semestre na FIAP · aberto a estágio ou vaga júnior',
+    'hero.nowText': '{semester} semestre na FIAP · aberto a estágio ou vaga júnior',
     'hero.localTime': 'São Paulo, Brasil',
     'hero.typed1': 'Estudante de Engenharia de Software',
     'hero.typed2': 'Aplicações web e APIs REST',
@@ -198,7 +198,7 @@ export const translations = {
     'skills.tools': 'Ferramentas',
     'skills.noteLabel': 'COMO EU TRABALHO',
     'skills.noteTitle': 'Tecnologia é meio. O problema vem primeiro.',
-    'skills.noteText': 'Minha base é desenvolvimento web, APIs REST e bancos de dados — construída em cima de projetos reais, não de curso. De uns tempos pra cá venho puxando isso também pra IA e ML, sempre partindo de um problema concreto pra resolver.',
+    'skills.noteText': 'Minha base é desenvolvimento web, APIs REST e bancos de dados, construída na prática: em projetos pessoais e nos desafios da FIAP, que tratam de problemas reais. De uns tempos pra cá venho puxando isso também pra IA e ML, sempre partindo de um problema concreto pra resolver.',
     'skills.noteOne': 'Construção prática',
     'skills.noteTwo': 'Aprendizado contínuo',
 
@@ -250,7 +250,7 @@ export const translations = {
     'theme.switchDark': 'Switch to dark theme',
 
     'hero.now': 'Now',
-    'hero.nowText': '6th semester at FIAP · open to internship or junior roles',
+    'hero.nowText': '{semester} semester at FIAP · open to internship or junior roles',
     'hero.localTime': 'São Paulo, Brazil',
     'hero.typed1': 'Software Engineering Student',
     'hero.typed2': 'Web apps & REST APIs',
@@ -431,7 +431,7 @@ export const translations = {
     'skills.tools': 'Tools',
     'skills.noteLabel': 'HOW I WORK',
     'skills.noteTitle': 'Technology is the means. The problem comes first.',
-    'skills.noteText': "My foundation is web development, REST APIs and databases — built on real projects, not coursework. Lately I've been pulling that toward AI and ML too, always starting from an actual problem to solve.",
+    'skills.noteText': "My foundation is web development, REST APIs and databases, built by doing: in personal projects and in FIAP challenges that tackle real problems. Lately I've been pulling that toward AI and ML too, always starting from an actual problem to solve.",
     'skills.noteOne': 'Hands-on building',
     'skills.noteTwo': 'Continuous learning',
 

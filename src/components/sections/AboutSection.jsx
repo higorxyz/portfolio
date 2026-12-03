@@ -31,7 +31,7 @@ export const AboutSection = ({ stats }) => {
         <div className="grid md:grid-cols-2 gap-6 sm:gap-8 items-center">
           {/* Coluna da esquerda com leve contraponto de profundidade */}
           <div ref={bioRef} className="space-y-4 sm:space-y-5 will-change-transform">
-            <div className="card-motion bg-bg-surface border-l-2 border-l-accent-signal border-y border-r border-line p-4 sm:p-6 rounded-r-xl sm:rounded-r-2xl hover:-translate-y-1 hover:shadow-2xl transition-all duration-300">
+            <div className="card-motion bg-bg-surface border border-line p-4 sm:p-6 rounded-xl hover:-translate-y-1 hover:shadow-2xl transition-all duration-300">
               <p className="text-text-secondary text-sm sm:text-base leading-relaxed mb-4 sm:mb-5">
                 {t('about.card1.text')}
               </p>

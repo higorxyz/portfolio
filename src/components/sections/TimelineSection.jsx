@@ -5,6 +5,7 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { useScrollProgress } from '../../hooks/useScrollProgress';
 import { sectionNumber } from '../../config/sections';
 import { TIMELINE } from '../../config/timeline';
+import { withSemester } from '../../utils/semester';
 
 // Trajetória: a linha laranja cresce conforme a lista passa pela tela e cada
 // item "acende" quando ela chega no ponto dele. Estilos escritos por ref
@@ -81,7 +82,7 @@ export const TimelineSection = () => {
                   <span className="text-text-primary font-semibold">{item.org}</span> · {item.place}
                 </p>
                 <p className="text-sm sm:text-base text-text-secondary leading-relaxed max-w-2xl">
-                  {item.text[language]}
+                  {withSemester(item.text[language], language)}
                 </p>
                 {item.links?.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-3">

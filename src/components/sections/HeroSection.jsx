@@ -4,6 +4,7 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { useParallax } from '../../hooks/useParallax';
 import { sectionNumber } from '../../config/sections';
 import { formatLocalTime } from '../../utils/motion';
+import { withSemester } from '../../utils/semester';
 import { BuildLogCard } from './BuildLogCard';
 
 // Faixa de tecnologias no pé do hero (mesma stack do currículo). É
@@ -74,7 +75,7 @@ export const HeroSection = ({ onNavigate }) => {
               <span className="relative inline-flex w-2 h-2 rounded-full bg-accent-signal" />
             </span>
             <span className="font-mono uppercase text-accent-signal-text">{t('hero.now')}:</span>
-            <span className="text-text-primary">{t('hero.nowText')}</span>
+            <span className="text-text-primary">{withSemester(t('hero.nowText'), language)}</span>
           </p>
           <p className="hidden sm:block font-mono text-xs text-text-secondary">
             {t('hero.localTime')} · <time>{time}</time> BRT

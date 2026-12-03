@@ -20,7 +20,7 @@ import { SiteFooter } from '../components/common/SiteFooter';
 const ProjectModal = lazy(() =>
   import('../components/modals/ProjectModal').then((m) => ({ default: m.ProjectModal }))
 );
-import { GITHUB_USERNAME } from '../config';
+import { GITHUB_USERNAME, SITE_TITLE } from '../config';
 import { SECTION_IDS } from '../config/sections';
 import { useCVPreview } from '../hooks/useCVPreview';
 import { useHashScroll } from '../hooks/useHashScroll';
@@ -46,6 +46,13 @@ function HomePage() {
   useEffect(() => {
     document.documentElement.lang = language === 'en' ? 'en' : 'pt-BR';
   }, [language]);
+
+  // As páginas de projeto trocam o título da aba e, ao sair, devolvem o que
+  // havia antes — que é o do próprio projeto quando o link foi aberto direto.
+  // A home sempre reaplica o seu.
+  useEffect(() => {
+    document.title = SITE_TITLE;
+  }, []);
 
   useEffect(() => {
     setIsErrorDismissed(false);

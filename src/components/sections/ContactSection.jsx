@@ -51,7 +51,7 @@ export const ContactSection = () => {
         </div>
 
         <div className="grid md:grid-cols-2 gap-6 sm:gap-8 max-w-5xl mx-auto mb-6 sm:mb-10">
-          <div className="bg-bg-surface border border-line border-l-2 border-l-accent-signal p-4 sm:p-6 rounded-r-lg">
+          <div className="bg-bg-surface border border-line p-4 sm:p-6 rounded-lg">
             <form onSubmit={handleFormSubmit} className="space-y-4 sm:space-y-5">
               <div>
                 <label htmlFor="name" className="block text-text-secondary font-semibold text-sm mb-2">

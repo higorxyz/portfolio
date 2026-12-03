@@ -25,8 +25,8 @@ export const TIMELINE = [
     role: { pt: 'Bacharelado em Engenharia de Software', en: 'Bachelor’s in Software Engineering' },
     period: { pt: '2024 – 2027', en: '2024 – 2027' },
     text: {
-      pt: 'Bolsista ProUni integral, no 6º semestre, com conclusão prevista para dezembro de 2027. Projetos da faculdade, como o AlertaSP (Global Solution 2026) e o Ford Vision (Sprint de Cybersecurity), viraram estudos de caso aqui no portfólio.',
-      en: 'Full ProUni scholarship, 6th semester, expected to graduate in December 2027. College projects such as AlertaSP (Global Solution 2026) and Ford Vision (Cybersecurity sprint) became case studies in this portfolio.'
+      pt: 'Bolsista ProUni integral, no {semester} semestre, com conclusão prevista para dezembro de 2027. Projetos da faculdade, como o AlertaSP (Global Solution 2026) e o Ford Vision (Sprint de Cybersecurity), viraram estudos de caso aqui no portfólio.',
+      en: 'Full ProUni scholarship, {semester} semester, expected to graduate in December 2027. College projects such as AlertaSP (Global Solution 2026) and Ford Vision (Cybersecurity sprint) became case studies in this portfolio.'
     },
     links: [
       { slug: 'alertasp', label: 'AlertaSP' },
