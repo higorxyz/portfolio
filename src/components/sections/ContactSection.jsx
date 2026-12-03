@@ -1,3 +1,4 @@
+import { sectionNumber } from '../../config/sections';
 import { useCallback, useState } from 'react';
 import { Mail, Globe, Zap, Send } from 'lucide-react';
 import { SiGithub, SiLinkedin, SiInstagram } from 'react-icons/si';
@@ -38,7 +39,7 @@ export const ContactSection = () => {
       <div className="max-w-7xl mx-auto">
         <div className="mb-8 sm:mb-10">
           <div className="flex items-center justify-center sm:justify-start gap-2 sm:gap-3 mb-2">
-            <span className="font-mono text-xs text-accent-signal-text">04 /</span>
+            <span className="font-mono text-xs text-accent-signal-text">{sectionNumber('contato')} /</span>
             <Mail className="text-accent-trace-text w-5 h-5 sm:w-6 sm:h-6" />
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-text-primary">
               {t('contact.title')}

@@ -6,3 +6,4 @@ export { FeaturedProjects } from './FeaturedProjects';
 export { SkillsSection } from './SkillsSection';
 export { ContactSection } from './ContactSection';
 export { ContributionGraph } from './ContributionGraph';
+export { TimelineSection } from './TimelineSection';
