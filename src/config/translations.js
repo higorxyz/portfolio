@@ -226,6 +226,9 @@ export const translations = {
     'footer.made': 'Desenvolvido por Higor Batista',
     'footer.rights': 'Todos os direitos reservados.',
     'footer.version': 'Versão',
+    'footer.prompt': 'vamos construir algo útil?',
+    'footer.links': 'Contato e links',
+    'footer.cv': 'currículo',
     
     
     'contributions.title': 'contribuições no último ano',
@@ -459,6 +462,9 @@ export const translations = {
     'footer.made': 'Made by Higor Batista',
     'footer.rights': 'All rights reserved.',
     'footer.version': 'Version',
+    'footer.prompt': 'shall we build something useful?',
+    'footer.links': 'Contact and links',
+    'footer.cv': 'resume',
     
     
     'contributions.title': 'contributions in the last year',

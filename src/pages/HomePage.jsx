@@ -191,7 +191,7 @@ function HomePage() {
             <ContactSection />
           </main>
 
-          <SiteFooter />
+          <SiteFooter onOpenCV={openCV} />
 
           <SectionRail activeSection={activeSection} onNavigate={scrollToSection} />
 

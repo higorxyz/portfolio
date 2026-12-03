@@ -24,6 +24,8 @@ O que falta hoje é escala (tudo no mesmo tamanho) e movimento ligado à rolagem
    primeiro." (Habilidades), ligada à rolagem.
 5. **Rodapé com o nome gigante** — `HIGOR BATISTA` em mono vazado, preenchendo de
    laranja conforme o fim da página chega.
+   *Trocado depois (2026-12-03, a pedido do Higor, que achou feio) por um fechamento
+   no terminal: `$ echo "vamos construir algo útil?"` com cursor e links de contato.*
 6. **Diagrama animado do README no hero** — o card "build-log" passa a mostrar
    `$ whoami` com papéis sendo digitados e o diagrama `web → api → data` com um
    pulso correndo, como em `assets/header.svg` do repo do perfil.
