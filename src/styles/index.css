@@ -423,11 +423,12 @@
   transform: scaleY(0);
 }
 .timeline-item {
-  opacity: 0.4;
+  opacity: 0.55;
   translate: 0 10px;
   transition: opacity 0.5s ease-out, translate 0.5s ease-out;
 }
-.timeline-item.is-lit {
+.timeline-item.is-lit,
+.timeline-item:focus-within {
   opacity: 1;
   translate: 0 0;
 }

@@ -22,6 +22,12 @@ const SOCIALS = [
   { href: 'mailto:dev.higorxyz@gmail.com', label: 'Email', Icon: Mail, external: false }
 ];
 
+// Opções fixas fora do componente: useParallax as tem como dependência, e o
+// relógio re-renderiza o hero a cada 30 s.
+const GRID_PARALLAX = { mode: 'top', clamp: [-250, 250] };
+const GLOW_PARALLAX = { mode: 'top', clamp: [-180, 180] };
+const CARD_PARALLAX = { mode: 'top', clamp: [-150, 150] };
+
 /** Hora de São Paulo, atualizada a cada 30 s. */
 const useSaoPauloTime = (language) => {
   const locale = language === 'en' ? 'en-US' : 'pt-BR';
@@ -43,9 +49,9 @@ export const HeroSection = ({ onNavigate }) => {
 
   // Parallax em camadas: o grid desliza a 35% da rolagem, a aura a 24% e o
   // card a 18%; o texto fica parado.
-  const gridRef = useParallax(0.35, { mode: 'top', clamp: [-250, 250] });
-  const glowRef = useParallax(0.24, { mode: 'top', clamp: [-180, 180] });
-  const cardRef = useParallax(0.18, { mode: 'top', clamp: [-150, 150] });
+  const gridRef = useParallax(0.35, GRID_PARALLAX);
+  const glowRef = useParallax(0.24, GLOW_PARALLAX);
+  const cardRef = useParallax(0.18, CARD_PARALLAX);
 
   return (
     <section

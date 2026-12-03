@@ -58,7 +58,7 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
           </div>
 
           {/* Desktop Navigation com linha deslizante suave */}
-          <div className="relative hidden md:flex items-center gap-4 lg:gap-7">
+          <div className="relative hidden lg:flex items-center gap-4 lg:gap-7">
             {SECTION_KEYS.map((section) => (
               <button
                 key={section}
@@ -86,7 +86,7 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
             />
           </div>
 
-          <div className="hidden md:flex items-center gap-3 lg:gap-4">
+          <div className="hidden lg:flex items-center gap-3 lg:gap-4">
             <LanguageToggle />
             <ThemeToggle />
             <button
@@ -97,7 +97,7 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
             </button>
           </div>
 
-          <div className="flex items-center gap-3 md:hidden">
+          <div className="flex items-center gap-3 lg:hidden">
             <LanguageToggle />
             <ThemeToggle />
             <button
@@ -112,7 +112,7 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
         </div>
 
         {isMenuOpen && (
-          <div className="md:hidden mt-3 pt-3 pb-2 border-t border-line flex flex-col gap-1 animate-fadeIn">
+          <div className="lg:hidden mt-3 pt-3 pb-2 border-t border-line flex flex-col gap-1 animate-fadeIn">
             {SECTION_KEYS.map((section) => (
               <button
                 key={section}
