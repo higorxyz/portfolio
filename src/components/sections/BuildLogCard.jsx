@@ -14,6 +14,10 @@ const NODES = [
 // Atrasos em que o pulso chega em cada nó (ver .wire-pulse em index.css).
 const NODE_DELAYS = ['0s', '1.2s', '2.4s'];
 
+const Caret = ({ blink = false }) => (
+  <span className={`${blink ? 'caret-blink ' : ''}inline-block w-[0.55em] h-[1.1em] align-[-0.15em] ml-0.5 bg-accent-signal`} />
+);
+
 const useTypewriter = (lines) => {
   const reduced = useMemo(() => prefersReducedMotion(), []);
   const [frame, setFrame] = useState(() => ({ index: 0, text: reduced ? lines[0] : '' }));
@@ -24,7 +28,10 @@ const useTypewriter = (lines) => {
       return undefined;
     }
     const startedAt = performance.now();
-    const tick = () => setFrame(typewriterFrame(lines, performance.now() - startedAt));
+    const tick = () => {
+      const next = typewriterFrame(lines, performance.now() - startedAt);
+      setFrame((prev) => (prev.text === next.text && prev.index === next.index ? prev : next));
+    };
     tick();
     const id = window.setInterval(tick, 50);
     return () => window.clearInterval(id);
@@ -37,6 +44,7 @@ export const BuildLogCard = () => {
   const { t } = useLanguage();
   const lines = useMemo(() => [t('hero.typed1'), t('hero.typed2'), t('hero.typed3')], [t]);
   const { text } = useTypewriter(lines);
+  const longest = lines.reduce((a, b) => (b.length > a.length ? b : a), '');
 
   return (
     <div className="relative border border-line bg-bg-surface shadow-2xl">
@@ -48,10 +56,17 @@ export const BuildLogCard = () => {
 
       <div className="p-5 sm:p-6 font-mono text-xs sm:text-sm">
         <p className="text-text-secondary"><span className="text-accent-signal-text">$</span> whoami</p>
-        <p className="mt-2 min-h-[2.75rem] sm:min-h-[1.75rem] text-sm sm:text-lg text-accent-signal-text break-words" aria-hidden="true">
-          <span className="text-text-secondary">&gt; </span>
-          {text}
-          <span className="caret-blink inline-block w-[0.55em] h-[1.1em] align-[-0.15em] ml-0.5 bg-accent-signal" />
+        {/* A linha mais longa fica invisível na mesma célula do grid: a altura é
+            sempre a dela, então o card não muda de tamanho enquanto digita. */}
+        <p className="mt-2 grid text-sm sm:text-lg text-accent-signal-text break-words" aria-hidden="true">
+          <span className="invisible col-start-1 row-start-1">
+            &gt; {longest}<Caret />
+          </span>
+          <span className="col-start-1 row-start-1">
+            <span className="text-text-secondary">&gt; </span>
+            {text}
+            <Caret blink />
+          </span>
         </p>
         <p className="sr-only">{lines.join('. ')}</p>
 

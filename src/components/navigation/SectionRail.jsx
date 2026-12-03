@@ -3,7 +3,8 @@ import { SECTIONS } from '../../config/sections';
 
 // Barra lateral de seções (só em telas largas): um ponto por seção e o nome
 // da seção atual escrito na vertical, no estilo "NN / NOME" dos cabeçalhos.
-// Estreita de propósito (~24px) para não encostar no conteúdo.
+// Estreita de propósito (~24px) e só a partir de 1320px, onde sobra margem
+// fora do max-w-7xl para ela não encostar no conteúdo.
 export const SectionRail = ({ activeSection, onNavigate }) => {
   const { t } = useLanguage();
   const active = SECTIONS.find((section) => section.id === activeSection) ?? SECTIONS[0];
@@ -11,7 +12,7 @@ export const SectionRail = ({ activeSection, onNavigate }) => {
   return (
     <nav
       aria-label={t('nav.sections')}
-      className="fixed right-2 2xl:right-5 top-1/2 -translate-y-1/2 z-40 hidden xl:flex flex-col items-center gap-5"
+      className="fixed right-2 2xl:right-5 top-1/2 -translate-y-1/2 z-40 hidden min-[1320px]:flex flex-col items-center gap-5"
     >
       <span
         key={active.id}
