@@ -38,8 +38,7 @@ export const HeroSection = ({ onNavigate }) => {
   const { t, language } = useLanguage();
   const time = useSaoPauloTime(language);
 
-  // Só o grid de fundo desliza (35% da rolagem); texto e card ficam parados,
-  // para o card não passar por cima da faixa de tecnologias.
+  // Só o grid de fundo desliza (35% da rolagem); texto e card ficam parados.
   const gridRef = useParallax(0.35, GRID_PARALLAX);
 
   return (

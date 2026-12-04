@@ -1,7 +1,6 @@
 import { useLanguage } from '../../hooks/useLanguage';
 import { useContributions } from '../../hooks/useContributions';
 import { StatCardSkeleton } from '../ui';
-import { fiapSemester, semesterOrdinal } from '../../utils/semester';
 
 // Elemento-assinatura do site: os dados vêm ao vivo da API do GitHub
 // (via /api/github-stats), então o visual assume isso — um painel de
@@ -26,9 +25,6 @@ export const StatsSection = ({ stats, loading, error, username = 'higorxyz' }) =
     { value: error ? '—' : stats.publicRepos, label: t('stats.projects') },
     { value: contributionsValue, label: t('stats.contributions') },
     { value: error ? '—' : stats.liveProjects, label: t('stats.live') },
-    // Semestre calculado pela data: verificável, ao contrário de "2+ anos de
-    // experiência", que seria comparado com a Trajetória.
-    { value: semesterOrdinal(fiapSemester(), language), label: t('stats.semester') },
   ];
 
   return (
@@ -44,9 +40,11 @@ export const StatsSection = ({ stats, loading, error, username = 'higorxyz' }) =
             <span className="ml-auto hidden sm:inline">github.com/{username}</span>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y divide-line lg:divide-y-0 lg:divide-x">
+          {/* Só números que vêm do GitHub, como diz o cabeçalho do painel (o semestre
+              já aparece no hero e na Trajetória). */}
+          <div className="grid sm:grid-cols-3 divide-y divide-line sm:divide-y-0 sm:divide-x">
             {loading
-              ? [...Array(4)].map((_, index) => <StatCardSkeleton key={index} />)
+              ? [...Array(3)].map((_, index) => <StatCardSkeleton key={index} />)
               : metrics.map(({ value, label, suffix = '' }) => (
                   <div key={label} className="p-4 sm:p-6 md:p-8">
                     <div className="font-mono text-2xl sm:text-3xl md:text-4xl font-bold text-text-primary mb-1">
