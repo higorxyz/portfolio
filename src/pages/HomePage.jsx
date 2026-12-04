@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { ArrowUp, X } from 'lucide-react';
 import { useGitHubData } from '../hooks/useGitHubData';
 import { useLanguage } from '../hooks/useLanguage';
@@ -31,7 +31,9 @@ function HomePage() {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isScrolling, setIsScrolling] = useState(false);
+  // Ref, não estado: mudar isso não deve recriar o listener de rolagem (o que
+  // zerava a direção da rolagem e fazia o botão de topo piscar).
+  const isScrollingRef = useRef(false);
   const [isErrorDismissed, setIsErrorDismissed] = useState(false);
 
 
@@ -106,7 +108,7 @@ function HomePage() {
           const nearBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 320;
           setShowScrollTop(goingUp && y > 500 && !nearBottom);
 
-          if (!isScrolling) {
+          if (!isScrollingRef.current) {
             updateActiveSection();
           }
 
@@ -119,11 +121,11 @@ function HomePage() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     updateActiveSection();
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [isScrolling]);
+  }, []);
 
   const scrollToSection = useCallback((section) => {
     setActiveSection(section);
-    setIsScrolling(true);
+    isScrollingRef.current = true;
 
     const element = document.getElementById(section);
     if (element) {
@@ -133,14 +135,16 @@ function HomePage() {
         top: Math.max(0, elementPosition - navOffset),
         behavior: 'smooth'
       });
-      setTimeout(() => setIsScrolling(false), 800);
+      setTimeout(() => { isScrollingRef.current = false; }, 800);
     } else {
-      setIsScrolling(false);
+      isScrollingRef.current = false;
     }
   }, []);
 
   const scrollToTop = useCallback(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    // O botão some ao chegar no topo: o foco vai para o logo, não para o nada.
+    document.querySelector('[data-home-link]')?.focus({ preventScroll: true });
   }, []);
 
   const handleProjectSelect = useCallback((project) => {

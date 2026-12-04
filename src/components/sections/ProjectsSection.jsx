@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Github, ChevronDown } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useProjectFilters } from '../../hooks/useProjectFilters';
@@ -11,6 +12,7 @@ import { button } from '../ui/buttons';
 
 export const ProjectsSection = ({ projects, loading, onSelectProject, username = 'higorxyz' }) => {
   const { t } = useLanguage();
+  const searchInputRef = useRef(null);
   const { filterTech, setFilterTech, searchTerm, setSearchTerm, filteredProjects, totalFiltered, hasMore, showMore, allTechs } = useProjectFilters(projects);
 
   return (
@@ -34,6 +36,7 @@ export const ProjectsSection = ({ projects, loading, onSelectProject, username =
           <SearchBar
             value={searchTerm}
             onSearch={setSearchTerm}
+            inputRef={searchInputRef}
             placeholder={t('projects.search')}
             totalResults={searchTerm ? totalFiltered : undefined}
           />
@@ -88,6 +91,8 @@ export const ProjectsSection = ({ projects, loading, onSelectProject, username =
               onClick={() => {
                 setSearchTerm('');
                 setFilterTech('all');
+                // Este bloco some com os resultados de volta: o foco vai para a busca.
+                searchInputRef.current?.focus();
               }}
               className={button('secondary')}
             >

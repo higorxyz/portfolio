@@ -20,7 +20,7 @@ const KINDS = {
 export const button = (kind = 'primary', size = 'md') =>
   `inline-flex items-center justify-center gap-2 rounded-lg font-mono font-semibold transition disabled:opacity-60 ${FOCUS} ${SIZES[size]} ${KINDS[kind]}`;
 
-export const textLink = (muted = false) =>
-  `inline-flex items-center gap-1.5 rounded font-mono text-sm transition-colors ${FOCUS} ${
+export const textLink = (muted = false, size = 'text-sm') =>
+  `inline-flex items-center gap-1.5 rounded font-mono ${size} transition-colors ${FOCUS} ${
     muted ? 'text-text-secondary hover:text-accent-signal-text' : 'text-text-primary hover:text-accent-signal-text'
   }`;

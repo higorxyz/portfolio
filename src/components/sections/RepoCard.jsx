@@ -94,7 +94,7 @@ export const RepoCard = ({ project, onSelect }) => {
             stop(event);
             setReadmeOpen(true);
           }}
-          className={`text-xs sm:text-sm ${textLink(true)}`}
+          className={textLink(true, 'text-xs sm:text-sm')}
         >
           <FileText size={14} aria-hidden="true" /> {t('projects.readme')}
         </button>
@@ -103,7 +103,7 @@ export const RepoCard = ({ project, onSelect }) => {
           target="_blank"
           rel="noopener noreferrer"
           onClick={stop}
-          className={`ml-auto text-xs sm:text-sm ${textLink(true)}`}
+          className={`ml-auto ${textLink(true, 'text-xs sm:text-sm')}`}
         >
           {primary.kind === 'site' ? t('projects.openSite') : t('projects.viewCode')}
           <ArrowUpRight size={14} aria-hidden="true" />
