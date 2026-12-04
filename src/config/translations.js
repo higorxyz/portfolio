@@ -26,8 +26,7 @@ export const translations = {
     'hero.diagramLabel': 'Diagrama: interface web, API e banco de dados, ligados por um sinal',
     'hero.headline': 'Higor Batista',
     'hero.description': 'Estudante de Engenharia de Software na FIAP, com experiência prática em aplicações web e APIs REST. Trabalho com Python, C#/.NET, React e dados, enquanto direciono minha formação para IA e Machine Learning.',
-    'hero.eyebrow': 'SOFTWARE ENGINEERING',
-    'hero.availability': 'OPEN TO INTERNSHIP / JUNIOR ROLES',
+    'hero.eyebrow': 'ENGENHARIA DE SOFTWARE',
     'hero.viewProjects': 'Ver projetos',
     'hero.contact': 'Fale comigo',
     
@@ -85,6 +84,7 @@ export const translations = {
     'case.backHome': 'Voltar para o início',
     'notFound.title': 'Página não encontrada',
     'notFound.text': 'Esse endereço não existe ou mudou de lugar.',
+    'notFound.label': '404 / NÃO ENCONTRADA',
     'notFound.terminal': 'arquivo ou diretório inexistente',
     'case.watchVideo': 'Ver vídeo',
     'playground.badge': 'SIMULAÇÃO',
@@ -125,6 +125,7 @@ export const translations = {
     'projects.noResults': 'Nenhum projeto encontrado',
     'projects.noData': 'Nenhum projeto disponível no momento.',
     'projects.noDataHint': 'Os projetos são carregados diretamente do GitHub.',
+    'projects.noDataLabel': 'PROJETOS / SEM DADOS',
     'projects.showMore': 'Ver mais projetos',
     'projects.oneResult': '1 projeto encontrado',
     'projects.multipleResults': '{count} projetos encontrados',
@@ -177,7 +178,8 @@ export const translations = {
     'footer.cv': 'currículo',
     
     
-    'contributions.title': 'contribuições no último ano',
+    'contributions.title': 'contribuições nos últimos 6 meses',
+    'contributions.label': 'GITHUB / ATIVIDADE',
     'contributions.heading': 'Atividade recente',
     'contributions.less': 'Menos',
     'contributions.more': 'Mais',
@@ -209,7 +211,6 @@ export const translations = {
     'hero.headline': 'Higor Batista',
     'hero.description': 'Software Engineering student at FIAP with hands-on experience building web applications and REST APIs. I work with Python, C#/.NET, React and data, while directing my studies toward AI and Machine Learning.',
     'hero.eyebrow': 'SOFTWARE ENGINEERING',
-    'hero.availability': 'OPEN TO INTERNSHIP / JUNIOR ROLES',
     'hero.viewProjects': 'View projects',
     'hero.contact': 'Contact me',
     
@@ -267,6 +268,7 @@ export const translations = {
     'case.backHome': 'Back to home',
     'notFound.title': 'Page not found',
     'notFound.text': 'This address does not exist or has moved.',
+    'notFound.label': '404 / NOT FOUND',
     'notFound.terminal': 'no such file or directory',
     'case.watchVideo': 'Watch video',
     'playground.badge': 'SIMULATION',
@@ -307,6 +309,7 @@ export const translations = {
     'projects.noResults': 'No projects found',
     'projects.noData': 'No projects are available right now.',
     'projects.noDataHint': 'Projects are loaded directly from GitHub.',
+    'projects.noDataLabel': 'PROJECTS / NO DATA',
     'projects.showMore': 'Show more projects',
     'projects.oneResult': '1 project found',
     'projects.multipleResults': '{count} projects found',
@@ -359,7 +362,8 @@ export const translations = {
     'footer.cv': 'resume',
     
     
-    'contributions.title': 'contributions in the last year',
+    'contributions.title': 'contributions in the last 6 months',
+    'contributions.label': 'GITHUB / ACTIVITY',
     'contributions.heading': 'Recent activity',
     'contributions.less': 'Less',
     'contributions.more': 'More',

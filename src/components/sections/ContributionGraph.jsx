@@ -1,81 +1,14 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useContributions } from '../../hooks/useContributions';
 import { useTheme } from '../../hooks/useTheme';
 import { useLanguage } from '../../hooks/useLanguage';
+import { buildTimeline, cellSizeFor, sumCounts } from '../../utils/contributions';
 
-const CELL_SIZE = 13;
+const LEGEND_CELL = 13;
 const CELL_GAP = 3;
 const MONTH_LABEL_HEIGHT = 18;
 const SIDE_LABEL_WIDTH = 28;
 const LABEL_GAP = 12;
-
-const buildTimeline = (map, locale) => {
-  const weeks = [];
-  const months = [];
-  const days = [];
-
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const endDate = new Date(today);
-  const endDay = endDate.getDay();
-  const adjustedEnd = new Date(endDate);
-  adjustedEnd.setDate(endDate.getDate() + (6 - endDay));
-
-  const startDate = new Date(adjustedEnd);
-  startDate.setDate(adjustedEnd.getDate() - ((53 * 7) - 1));
-
-  const current = new Date(startDate);
-  let previousMonth = null;
-  let lastLabelWeek = -1;
-
-  for (let weekIndex = 0; weekIndex < 53; weekIndex += 1) {
-    const week = [];
-
-    for (let dayIndex = 0; dayIndex < 7; dayIndex += 1) {
-      const dateKey = current.toISOString().split('T')[0];
-      const dateClone = new Date(current);
-      const count = map.get(dateKey) || 0;
-
-      week.push({
-        date: dateClone,
-        dateKey,
-        count,
-        weekIndex,
-        dayIndex
-      });
-
-      days.push({
-        date: dateClone,
-        count
-      });
-
-      if (dayIndex === 0) {
-        const month = dateClone.getMonth();
-        const shouldRenderLabel =
-          weekIndex === 0 || (month !== previousMonth && weekIndex - lastLabelWeek >= 2);
-
-        if (shouldRenderLabel) {
-          months.push({
-            label: dateClone
-              .toLocaleString(locale, { month: 'short' })
-              .replace('.', ''),
-            weekIndex
-          });
-          lastLabelWeek = weekIndex;
-        }
-
-        previousMonth = month;
-      }
-
-      current.setDate(current.getDate() + 1);
-    }
-
-    weeks.push(week);
-  }
-
-  return { weeks, months, days };
-};
 
 const calculateCurrentStreak = (days) => {
   const now = new Date();
@@ -124,11 +57,22 @@ const calculateLongestStreak = (days) => {
 export const ContributionGraph = ({ username = 'higorxyz' }) => {
   const { theme } = useTheme();
   const { t, language } = useLanguage();
-  const { map, total, loading } = useContributions(username);
+  const { map, loading } = useContributions(username);
   const contributionMap = useMemo(() => map || new Map(), [map]);
   // No celular o gráfico rola na horizontal: abre já no fim (meses recentes),
   // não em novembro do ano passado.
   const scrollRef = useRef(null);
+  // A célula acompanha a largura do card (ver cellSizeFor).
+  const [CELL_SIZE, setCellSize] = useState(13);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return undefined;
+    const update = () => setCellSize(cellSizeFor(el.clientWidth));
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [loading]);
   useEffect(() => {
     const el = scrollRef.current;
     if (!loading && el) el.scrollLeft = el.scrollWidth;
@@ -142,7 +86,8 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
     [contributionMap, locale]
   );
 
-  const totalContributions = total ?? 0;
+  // Total do período exibido (6 meses), não do ano: bate com o que a grade mostra.
+  const totalContributions = useMemo(() => sumCounts(timeline.days), [timeline.days]);
 
   const currentStreak = useMemo(
     () => calculateCurrentStreak(timeline.days),
@@ -234,7 +179,7 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
       <div className="flex flex-col gap-2">
         <div className="w-full flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 border-b border-line pb-4">
           <div>
-            <p className="font-mono text-xs text-accent-signal-text mb-1">GITHUB / ACTIVITY</p>
+            <p className="font-mono text-xs text-accent-signal-text mb-1">{t('contributions.label')}</p>
             <h3 className="text-base sm:text-lg font-semibold text-text-primary">{t('contributions.heading')}</h3>
           </div>
           <span className="font-mono text-[11px] sm:text-xs text-text-secondary">github.com/{username}</span>
@@ -352,8 +297,8 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
                 key={step}
                 className="rounded-[2px]"
                 style={{
-                  width: CELL_SIZE,
-                  height: CELL_SIZE,
+                  width: LEGEND_CELL,
+                  height: LEGEND_CELL,
                   backgroundColor: bg,
                   border: `1px solid ${border}`
                 }}

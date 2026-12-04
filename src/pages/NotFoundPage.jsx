@@ -34,7 +34,7 @@ export default function NotFoundPage() {
       <main className="relative flex-1 flex items-center px-4 sm:px-6 pt-28 pb-16">
         <div className="absolute inset-0 bg-blueprint-grid pointer-events-none" aria-hidden="true" />
         <div className="relative max-w-3xl mx-auto w-full">
-          <p className="font-mono text-xs sm:text-sm text-accent-signal-text mb-3">404 / NOT FOUND</p>
+          <p className="font-mono text-xs sm:text-sm text-accent-signal-text mb-3">{t('notFound.label')}</p>
           <h1 className="text-3xl sm:text-5xl font-display font-bold mb-6">{t('notFound.title')}</h1>
           <div className="font-mono text-xs sm:text-sm border border-line bg-bg-surface rounded-lg p-4 sm:p-5 mb-6 overflow-x-auto">
             <p className="text-text-secondary whitespace-nowrap">
