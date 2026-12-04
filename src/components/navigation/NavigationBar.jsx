@@ -5,6 +5,7 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { ThemeToggle, LanguageToggle } from '.';
 
 import { SECTIONS } from '../../config/sections';
+import { button } from '../ui/buttons';
 
 const SECTION_KEYS = SECTIONS.map((section) => section.id);
 const NAV_KEYS = Object.fromEntries(SECTIONS.map((section) => [section.id, section.navKey]));
@@ -44,18 +45,32 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
   }, [activeSection]);
 
   return (
+    <>
+    {isMenuOpen && (
+      // Fundo escurecido atrás do menu do celular; tocar fora fecha.
+      <div
+        className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] lg:hidden animate-fadeIn"
+        onClick={() => setIsMenuOpen(false)}
+        aria-hidden="true"
+      />
+    )}
     <nav aria-label={t('nav.main')} className={`fixed w-full z-50 border-b backdrop-blur-md ${
       theme === 'dark' ? 'bg-bg-primary/90 border-line' : 'bg-white/85 border-line'
     }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3">
         <div className="flex justify-between items-center">
-          <div className="flex items-center gap-2.5">
-            <span className="font-mono text-accent-signal-text text-sm">_</span>
-            <Terminal className="text-accent-trace-text w-5 h-5" />
+          <button
+            type="button"
+            onClick={() => handleNavigate('home')}
+            aria-label={`higorxyz — ${t('nav.home')}`}
+            className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-signal"
+          >
+            <span className="font-mono text-accent-signal-text text-sm" aria-hidden="true">_</span>
+            <Terminal className="text-accent-trace-text w-5 h-5" aria-hidden="true" />
             <span className="text-lg sm:text-xl font-bold text-text-primary tracking-normal">
               higorxyz
             </span>
-          </div>
+          </button>
 
           {/* Desktop Navigation com linha deslizante suave */}
           <div className="relative hidden lg:flex items-center gap-4 lg:gap-7">
@@ -64,7 +79,8 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
                 key={section}
                 ref={(el) => { buttonRefs.current[section] = el; }}
                 onClick={() => handleNavigate(section)}
-                className={`capitalize py-2 transition-colors duration-300 ease-out text-sm lg:text-base focus-visible:outline-none ${
+                type="button"
+                className={`capitalize py-2 rounded transition-colors duration-300 ease-out text-sm lg:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-signal focus-visible:ring-offset-4 focus-visible:ring-offset-bg-primary ${
                   activeSection === section
                     ? 'text-accent-trace-text font-semibold'
                     : 'text-text-secondary hover:text-accent-trace-text'
@@ -91,7 +107,8 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
             <ThemeToggle />
             <button
               onClick={onDownloadCV}
-              className="px-3 lg:px-4 py-1.5 border border-line bg-bg-surface hover:bg-bg-surface-hover font-medium text-xs lg:text-sm flex items-center gap-1.5 transition-colors"
+              type="button"
+              className={button('secondary', 'sm')}
             >
               <FileText size={14} className="lg:w-4 lg:h-4" aria-hidden="true" /> {t('about.downloadCV')}
             </button>
@@ -101,8 +118,9 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
             <LanguageToggle />
             <ThemeToggle />
             <button
+              type="button"
               onClick={() => setIsMenuOpen((prev) => !prev)}
-              className="p-2"
+              className="p-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-signal"
               aria-label={isMenuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
               aria-expanded={isMenuOpen}
             >
@@ -117,7 +135,8 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
               <button
                 key={section}
                 onClick={() => handleNavigate(section)}
-                className={`capitalize text-left py-2.5 px-3 rounded-lg transition-all duration-200 ease-out ${
+                type="button"
+                className={`capitalize text-left py-2.5 px-3 rounded-lg transition-colors duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-signal ${
                   activeSection === section
                     ? 'text-accent-trace-text bg-bg-surface font-semibold'
                     : 'text-text-secondary hover:text-accent-trace-text hover:bg-bg-surface/60'
@@ -131,7 +150,8 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
                 onDownloadCV();
                 setIsMenuOpen(false);
               }}
-              className="mt-2 px-4 py-2 rounded-lg border border-line bg-bg-surface hover:bg-bg-surface font-medium text-sm flex items-center justify-center gap-2 transition-all"
+              type="button"
+              className={`mt-2 ${button('secondary')}`}
             >
               <FileText size={16} aria-hidden="true" /> {t('about.downloadCV')}
             </button>
@@ -139,5 +159,6 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
         )}
       </div>
     </nav>
+    </>
   );
 };

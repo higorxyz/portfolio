@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Rocket, Mail, Github, Linkedin, Instagram } from 'lucide-react';
+import { Mail, Github, Linkedin, Instagram } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useParallax } from '../../hooks/useParallax';
 import { sectionNumber } from '../../config/sections';
 import { formatLocalTime } from '../../utils/motion';
 import { withSemester } from '../../utils/semester';
 import { BuildLogCard } from './BuildLogCard';
+import { button } from '../ui/buttons';
 
 // Faixa de tecnologias no pé do hero (mesma stack do currículo). É
 // decorativa: a lista completa está na seção de Habilidades.
@@ -64,7 +65,6 @@ export const HeroSection = ({ onNavigate }) => {
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-8">
           <p className="inline-flex items-center gap-2.5 rounded-full border border-line bg-bg-surface/70 px-3 py-1.5 text-xs sm:text-sm">
             <span className="relative flex w-2 h-2" aria-hidden="true">
-              <span className="absolute inline-flex w-full h-full rounded-full bg-accent-signal opacity-75 animate-ping" />
               <span className="relative inline-flex w-2 h-2 rounded-full bg-accent-signal" />
             </span>
             <span className="font-mono uppercase text-accent-signal-text">{t('hero.now')}:</span>
@@ -92,16 +92,16 @@ export const HeroSection = ({ onNavigate }) => {
               <button
                 type="button"
                 onClick={() => onNavigate('projetos')}
-                className="w-full sm:w-auto px-6 py-3 rounded-lg bg-accent-signal text-on-accent font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
+                className={`w-full sm:w-auto ${button('primary')}`}
               >
-                <Rocket size={18} /> {t('hero.viewProjects')}
+                {t('hero.viewProjects')}
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('contato')}
-                className="w-full sm:w-auto px-6 py-3 rounded-lg border border-line bg-transparent text-text-primary font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 hover:border-accent-signal transition-colors"
+                className={`w-full sm:w-auto ${button('secondary')}`}
               >
-                <Mail size={18} /> {t('hero.contact')}
+                <Mail size={16} aria-hidden="true" /> {t('hero.contact')}
               </button>
             </div>
 

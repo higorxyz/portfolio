@@ -7,6 +7,7 @@ import { SectionHeader } from '../common/SectionHeader';
 import { ContributionGraph } from '.';
 import { FeaturedProjects } from './FeaturedProjects';
 import { RepoCard } from './RepoCard';
+import { button } from '../ui/buttons';
 
 export const ProjectsSection = ({ projects, loading, onSelectProject, username = 'higorxyz' }) => {
   const { t } = useLanguage();
@@ -31,6 +32,7 @@ export const ProjectsSection = ({ projects, loading, onSelectProject, username =
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start mb-8">
           <SearchBar
+            value={searchTerm}
             onSearch={setSearchTerm}
             placeholder={t('projects.search')}
             totalResults={searchTerm ? totalFiltered : undefined}
@@ -74,6 +76,26 @@ export const ProjectsSection = ({ projects, loading, onSelectProject, username =
           </div>
         )}
 
+        {!loading && projects.length > 0 && totalFiltered === 0 && (
+          <div className="border border-dashed border-line rounded-lg px-6 py-10 text-center">
+            <p className="font-mono text-xs sm:text-sm text-text-secondary break-words">
+              <span className="text-accent-signal-text">$</span> grep {searchTerm ? `"${searchTerm}"` : '*'}
+              {filterTech !== 'all' && ` --lang ${filterTech}`}
+            </p>
+            <p className="font-mono text-sm text-text-primary mt-1 mb-5">{t('projects.noMatch')}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchTerm('');
+                setFilterTech('all');
+              }}
+              className={button('secondary')}
+            >
+              {t('projects.clearAll')}
+            </button>
+          </div>
+        )}
+
         {/* Só quando o GitHub não trouxe nada: uma busca sem resultado já é
             avisada pela linha de status da busca. */}
         {!loading && projects.length === 0 && (
@@ -89,7 +111,7 @@ export const ProjectsSection = ({ projects, loading, onSelectProject, username =
             <button
               type="button"
               onClick={showMore}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-line font-mono text-sm text-text-secondary hover:text-text-primary hover:border-accent-trace/60 transition-colors"
+              className={button('secondary')}
             >
               <ChevronDown size={16} aria-hidden="true" />
               {t('projects.showMore')}
@@ -99,7 +121,7 @@ export const ProjectsSection = ({ projects, loading, onSelectProject, username =
             href={`https://github.com/${username}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-line font-mono text-sm text-text-primary hover:border-accent-signal transition-colors"
+            className={button('secondary')}
           >
             <Github size={16} aria-hidden="true" /> {t('projects.viewMoreGitHub')}
           </a>

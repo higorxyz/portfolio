@@ -339,7 +339,7 @@
 
 /* Frase que acende palavra por palavra (opacidade escrita pelo JS). */
 .reveal-word {
-  transition: opacity 0.25s ease-out;
+  transition: opacity 0.45s ease-out;
 }
 
 /* Trajetória: a linha laranja cresce com a rolagem; itens acendem quando ela passa. */

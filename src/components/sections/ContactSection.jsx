@@ -4,6 +4,7 @@ import emailjs from '@emailjs/browser';
 import { useLanguage } from '../../hooks/useLanguage';
 import { sendEmail } from '../../config';
 import { SectionHeader } from '../common/SectionHeader';
+import { button } from '../ui/buttons';
 
 const INITIAL_FORM = { name: '', email: '', message: '' };
 const EMAIL = 'dev.higorxyz@gmail.com';
@@ -103,7 +104,7 @@ export const ContactSection = () => {
               <button
                 type="submit"
                 disabled={formStatus === 'sending'}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-accent-signal text-on-accent font-mono font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-signal focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface"
+                className={button('primary')}
               >
                 {formStatus === 'sending' ? (
                   <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" aria-hidden="true" />

@@ -217,12 +217,10 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
     : 0;
   const gridHeight = (CELL_SIZE * 7) + (CELL_GAP * 6);
   const totalContentWidth = graphWidth + SIDE_LABEL_WIDTH + LABEL_GAP;
-  const infoWidthStyle = graphWidth
-    ? { width: totalContentWidth, maxWidth: '100%', margin: '0 auto' }
-    : { width: '100%', margin: '0 auto' };
-  const graphRowStyle = graphWidth
-    ? { width: totalContentWidth, maxWidth: '100%', margin: '0 auto' }
-    : { width: '100%', margin: '0 auto' };
+  // Tudo alinhado à esquerda, como o resto das seções (antes ficava
+  // centralizado numa largura fixa e desalinhava o cabeçalho).
+  const infoWidthStyle = { width: '100%' };
+  const graphRowStyle = graphWidth ? { width: totalContentWidth } : { width: '100%' };
 
   const contributionsLabelSingular = t('contributions.contribution');
   const contributionsLabelPlural = t('contributions.contributions');
@@ -233,8 +231,8 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
     <div className={`rounded-lg p-4 sm:p-5 border ${
       'bg-bg-surface border-line'
     }`}>
-      <div className="flex flex-col items-center gap-2">
-        <div className="w-full max-w-[940px] flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 border-b border-line pb-4">
+      <div className="flex flex-col gap-2">
+        <div className="w-full flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 border-b border-line pb-4">
           <div>
             <p className="font-mono text-xs text-accent-signal-text mb-1">GITHUB / ACTIVITY</p>
             <h3 className="text-base sm:text-lg font-semibold text-text-primary">{t('contributions.heading')}</h3>
@@ -247,10 +245,10 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
         }`}
           style={infoWidthStyle}
         >
-          <span className="text-center sm:text-left font-medium text-text-primary">
+          <span className="font-medium text-text-primary">
             {totalFormatted} {t('contributions.title')}
           </span>
-          <div className={`flex items-center justify-center sm:justify-end gap-3 text-xs sm:text-sm ${
+          <div className={`flex flex-wrap items-center sm:justify-end gap-x-3 gap-y-1 text-xs sm:text-sm ${
             'text-text-secondary'
           }`}>
             <span>{formatStreak(currentStreak, 'current')}</span>
@@ -259,7 +257,7 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
         </div>
 
         <div ref={scrollRef} className="w-full overflow-x-auto contribution-graph-scroll">
-          <div className="min-w-max mx-auto px-2">
+          <div className="min-w-max">
             <div className="flex gap-3" style={graphRowStyle}>
               <div
                 className="relative"
@@ -270,7 +268,7 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
                   return (
                     <span
                       key={dayIndex}
-                      className={`absolute left-0 -translate-y-1/2 text-[9px] sm:text-[11px] ${
+                      className={`absolute left-0 -translate-y-1/2 text-[11px] ${
                         'text-text-secondary'
                       }`}
                       style={{ top }}
@@ -292,7 +290,7 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
                   {timeline.months.map((month) => (
                     <span
                       key={`${month.label}-${month.weekIndex}`}
-                      className={`absolute text-[9px] sm:text-[11px] ${
+                      className={`absolute text-[11px] ${
                         'text-text-secondary'
                       }`}
                       style={{ left: month.weekIndex * (CELL_SIZE + CELL_GAP) }}
@@ -340,7 +338,7 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
         </div>
 
         <div
-          className={`w-full flex items-center justify-center sm:justify-end gap-1 text-[9px] sm:text-[11px] ${
+          className={`w-full flex items-center justify-end gap-1 text-[11px] ${
           'text-text-secondary'
         }`}
           style={infoWidthStyle}

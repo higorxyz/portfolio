@@ -3,6 +3,7 @@ import { ArrowUpRight, FileText, Star, GitFork } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { ReadmeModal } from '../modals/ReadmeModal';
 import { primaryRepoLink, repoTopics, visibleRepoStats } from '../../utils/repo';
+import { textLink } from '../ui/buttons';
 
 const STAT_ICONS = { stars: Star, forks: GitFork };
 
@@ -33,12 +34,15 @@ export const RepoCard = ({ project, onSelect }) => {
       className="group relative flex flex-col border border-line bg-bg-surface rounded-lg p-5 cursor-pointer transition-colors hover:border-accent-trace/60 has-[h3_button:focus-visible]:ring-2 has-[h3_button:focus-visible]:ring-accent-signal"
     >
       <div className="flex items-center justify-between gap-3 mb-3 font-mono text-xs">
-        <span className="inline-flex items-center gap-2 text-text-secondary">
-          <span className="w-1.5 h-1.5 rounded-full bg-accent-trace" aria-hidden="true" />
-          {project.language || '—'}
-        </span>
+        {/* Sem linguagem detectada pelo GitHub: nada, em vez de um "—". */}
+        {project.language && (
+          <span className="inline-flex items-center gap-2 text-text-secondary">
+            <span className="w-1.5 h-1.5 rounded-full bg-accent-trace" aria-hidden="true" />
+            {project.language}
+          </span>
+        )}
         <span
-          className={`px-1.5 py-0.5 rounded border uppercase tracking-wider text-[11px] ${
+          className={`ml-auto px-1.5 py-0.5 rounded border uppercase tracking-wider text-[11px] ${
             isLive ? 'border-accent-signal/50 text-accent-signal-text' : 'border-line text-text-secondary'
           }`}
         >
@@ -90,7 +94,7 @@ export const RepoCard = ({ project, onSelect }) => {
             stop(event);
             setReadmeOpen(true);
           }}
-          className="inline-flex items-center gap-1.5 text-text-secondary hover:text-text-primary transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-signal rounded"
+          className={`text-xs sm:text-sm ${textLink(true)}`}
         >
           <FileText size={14} aria-hidden="true" /> {t('projects.readme')}
         </button>
@@ -99,7 +103,7 @@ export const RepoCard = ({ project, onSelect }) => {
           target="_blank"
           rel="noopener noreferrer"
           onClick={stop}
-          className="ml-auto inline-flex items-center gap-1 text-accent-signal-text hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-signal rounded"
+          className={`ml-auto text-xs sm:text-sm ${textLink(true)}`}
         >
           {primary.kind === 'site' ? t('projects.openSite') : t('projects.viewCode')}
           <ArrowUpRight size={14} aria-hidden="true" />
@@ -112,6 +116,7 @@ export const RepoCard = ({ project, onSelect }) => {
         <ReadmeModal
           repoName={project.repoName}
           title={project.title}
+          githubUrl={project.github}
           isOpen={readmeOpen}
           onClose={() => setReadmeOpen(false)}
         />
