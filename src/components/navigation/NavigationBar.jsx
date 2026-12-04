@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Menu, X, Terminal, FileText } from 'lucide-react';
 import { useTheme } from '../../hooks/useTheme';
 import { useLanguage } from '../../hooks/useLanguage';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { ThemeToggle, LanguageToggle } from '.';
 
 import { SECTIONS } from '../../config/sections';
@@ -15,12 +16,28 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
   const { t } = useLanguage();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const buttonRefs = useRef({});
+  const menuButtonRef = useRef(null);
   const [indicatorStyle, setIndicatorStyle] = useState({ left: 0, width: 0, opacity: 0 });
 
   const handleNavigate = (section) => {
     onNavigate(section);
     setIsMenuOpen(false);
   };
+
+  // Menu do celular aberto: Esc fecha (e devolve o foco ao botão) e o fundo
+  // não rola por trás do véu.
+  useBodyScrollLock(isMenuOpen);
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+    const onKey = (event) => {
+      if (event.key === 'Escape') {
+        setIsMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isMenuOpen]);
 
   useEffect(() => {
     const updateIndicator = () => {
@@ -62,6 +79,7 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
           <button
             type="button"
             onClick={() => handleNavigate('home')}
+            data-home-link
             aria-label={`higorxyz — ${t('nav.home')}`}
             className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-signal"
           >
@@ -118,6 +136,7 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
             <LanguageToggle />
             <ThemeToggle />
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setIsMenuOpen((prev) => !prev)}
               className="p-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-signal"

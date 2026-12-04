@@ -3,7 +3,7 @@ import { useLanguage } from '../../hooks/useLanguage';
 
 // Controlada por quem usa (value + onSearch): assim o "Limpar busca e
 // filtros" do estado vazio também limpa o campo.
-export const SearchBar = ({ value: searchTerm, onSearch, totalResults, placeholder }) => {
+export const SearchBar = ({ value: searchTerm, onSearch, totalResults, placeholder, inputRef }) => {
   const { t } = useLanguage();
   const handleSearch = (value) => onSearch(value);
 
@@ -14,6 +14,7 @@ export const SearchBar = ({ value: searchTerm, onSearch, totalResults, placehold
       <div className="flex items-center gap-3 rounded-lg border border-line bg-bg-primary px-3.5 py-2.5 transition-colors focus-within:border-accent-trace">
         <Search className="w-4 h-4 shrink-0 text-text-secondary" aria-hidden="true" />
         <input
+          ref={inputRef}
           type="search"
           value={searchTerm}
           onChange={(event) => handleSearch(event.target.value)}

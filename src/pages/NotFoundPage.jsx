@@ -10,10 +10,14 @@ import { button } from '../components/ui/buttons';
 // 404 no mesmo tom do resto: menu, rodapé e o erro como saída de terminal.
 // Também é o que aparece em /projetos/<slug-que-não-existe>.
 export default function NotFoundPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { openCV, cvPreview } = useCVPreview();
+
+  useEffect(() => {
+    document.documentElement.lang = language === 'en' ? 'en' : 'pt-BR';
+  }, [language]);
 
   useEffect(() => {
     const previous = document.title;
