@@ -1,1 +1,1 @@
-export { Skeleton, ProjectCardSkeleton, SkillCardSkeleton, StatCardSkeleton } from './Skeleton';
+export { Skeleton, ProjectCardSkeleton, StatCardSkeleton } from './Skeleton';

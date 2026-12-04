@@ -1,145 +1,73 @@
 @import "tailwindcss";
 @import './theme.css';
 
-/* ===== Conteúdo do README (renderizado via /api/github-readme) ===== */
+/* ===== Conteúdo do README (renderizado via /api/github-readme) =====
+   Só tokens de cor: trocam sozinhos entre tema claro e escuro. */
 .readme-content {
-  color: #374151;
+  color: var(--text-secondary-value);
   line-height: 1.7;
+  overflow-wrap: anywhere;
 }
-
 .readme-content h1,
 .readme-content h2,
-.readme-content h3 {
+.readme-content h3,
+.readme-content h4 {
   color: var(--text-primary-value);
   margin-top: 1.5em;
   margin-bottom: 0.75em;
   font-weight: 700;
   font-family: var(--font-display);
+  line-height: 1.25;
 }
-
-.readme-content h1 { font-size: 2em; }
-.readme-content h2 { font-size: 1.5em; }
-.readme-content h3 { font-size: 1.25em; }
-
-.readme-content p {
-  margin-bottom: 1em;
-}
-
+.readme-content h1 { font-size: 1.75em; }
+.readme-content h2 { font-size: 1.35em; padding-bottom: 0.3em; border-bottom: 1px solid var(--line-value); }
+.readme-content h3 { font-size: 1.15em; }
+.readme-content > :first-child { margin-top: 0; }
+.readme-content p { margin-bottom: 1em; }
+.readme-content strong { color: var(--text-primary-value); }
 .readme-content a {
-  color: var(--accent-trace-text-value, #0f7a70);
+  color: var(--accent-trace-text-value);
   text-decoration: underline;
-  transition: color 0.2s;
+  text-underline-offset: 2px;
 }
-
-.readme-content a:hover {
-  color: var(--accent-signal-text-value, #b8461a);
-}
-
+.readme-content a:hover { color: var(--accent-signal-text-value); }
 .readme-content code {
-  background: rgba(79, 209, 197, 0.12);
-  color: #0f766e;
-  padding: 0.2em 0.4em;
+  background: var(--color-accent-trace-dim);
+  color: var(--accent-trace-text-value);
+  padding: 0.15em 0.4em;
   border-radius: 4px;
   font-family: var(--font-mono);
   font-size: 0.9em;
 }
-
 .readme-content pre {
-  background: rgba(0, 0, 0, 0.05);
+  background: var(--bg-primary-value);
   border: 1px solid var(--line-value);
   border-radius: 8px;
   padding: 1em;
   overflow-x: auto;
   margin-bottom: 1em;
 }
-
 .readme-content pre code {
   background: transparent;
+  color: var(--text-primary-value);
   padding: 0;
 }
-
 .readme-content ul,
-.readme-content ol {
-  margin-bottom: 1em;
-  padding-left: 1.5em;
-}
-
-.readme-content li {
-  margin-bottom: 0.4em;
-}
-
-.readme-content img {
-  max-width: 100%;
-  border-radius: 8px;
-  margin: 1em 0;
-}
-
+.readme-content ol { margin-bottom: 1em; padding-left: 1.5em; }
+.readme-content ul { list-style: disc; }
+.readme-content ol { list-style: decimal; }
+.readme-content li { margin-bottom: 0.4em; }
+.readme-content img { max-width: 100%; border-radius: 8px; margin: 1em 0; display: inline-block; }
 .readme-content blockquote {
-  border-left: 3px solid var(--color-accent-trace, #4fd1c5);
+  border-left: 3px solid var(--line-value);
   padding-left: 1em;
-  color: #6b7280;
   margin: 1em 0;
 }
-
-.readme-content table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-bottom: 1em;
-}
-
+.readme-content hr { border: 0; border-top: 1px solid var(--line-value); margin: 2em 0; }
+.readme-content table { width: 100%; border-collapse: collapse; margin-bottom: 1em; display: block; overflow-x: auto; }
 .readme-content th,
-.readme-content td {
-  border: 1px solid var(--line-value);
-  padding: 0.5em 0.75em;
-  text-align: left;
-}
-
-.readme-content th {
-  background: rgba(79, 209, 197, 0.08);
-  font-weight: 600;
-  color: var(--text-primary-value);
-}
-
-/* Modo escuro - README */
-.dark-theme .readme-content {
-  color: #e5e7eb;
-}
-
-.dark-theme .readme-content a {
-  color: var(--color-accent-trace, #4fd1c5);
-}
-
-.dark-theme .readme-content a:hover {
-  color: var(--color-accent-signal, #ff6b35);
-}
-
-.dark-theme .readme-content code {
-  background: rgba(79, 209, 197, 0.12);
-  color: var(--color-accent-trace, #4fd1c5);
-}
-
-.dark-theme .readme-content pre {
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--line-value);
-}
-
-.dark-theme .readme-content pre code {
-  color: #e5e7eb;
-}
-
-.dark-theme .readme-content blockquote {
-  border-left-color: var(--color-accent-trace, #4fd1c5);
-  color: #9ca3af;
-}
-
-.dark-theme .readme-content th,
-.dark-theme .readme-content td {
-  border-color: var(--line-value);
-}
-
-.dark-theme .readme-content th {
-  background: rgba(79, 209, 197, 0.1);
-}
+.readme-content td { border: 1px solid var(--line-value); padding: 0.5em 0.75em; text-align: left; }
+.readme-content th { background: var(--bg-surface-hover-value); color: var(--text-primary-value); font-weight: 600; }
 
 /* ===== Console "Sobre Mim" ===== */
 /* Modo escuro: herda tokens do tema */

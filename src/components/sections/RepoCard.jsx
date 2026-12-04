@@ -1,0 +1,112 @@
+import { useState } from 'react';
+import { ArrowUpRight, FileText, Star, GitFork } from 'lucide-react';
+import { useLanguage } from '../../hooks/useLanguage';
+import { ReadmeModal } from '../modals/ReadmeModal';
+import { primaryRepoLink, repoTopics, visibleRepoStats } from '../../utils/repo';
+
+const STAT_ICONS = { stars: Star, forks: GitFork };
+
+// Card de um repositório da grade (dados ao vivo do GitHub). Mesma família
+// dos cards de destaque: etiquetas mono de canto reto, sem logo colorido de
+// linguagem, duas ações. Clicar no card abre o modal de detalhes.
+export const RepoCard = ({ project, onSelect }) => {
+  const { t } = useLanguage();
+  const [readmeOpen, setReadmeOpen] = useState(false);
+  const primary = primaryRepoLink(project);
+  const topics = repoTopics(project).slice(0, 3);
+  const stats = visibleRepoStats(project);
+  const isLive = project.status === 'live';
+
+  const stop = (event) => event.stopPropagation();
+
+  return (
+    <article
+      onClick={() => onSelect(project)}
+      className="group relative flex flex-col border border-line bg-bg-surface rounded-lg p-5 cursor-pointer transition-colors hover:border-accent-trace/60 has-[h3_button:focus-visible]:ring-2 has-[h3_button:focus-visible]:ring-accent-signal"
+    >
+      <div className="flex items-center justify-between gap-3 mb-3 font-mono text-xs">
+        <span className="inline-flex items-center gap-2 text-text-secondary">
+          <span className="w-1.5 h-1.5 rounded-full bg-accent-trace" aria-hidden="true" />
+          {project.language || '—'}
+        </span>
+        <span
+          className={`px-1.5 py-0.5 rounded border uppercase tracking-wider text-[11px] ${
+            isLive ? 'border-accent-signal/50 text-accent-signal-text' : 'border-line text-text-secondary'
+          }`}
+        >
+          {isLive ? t('projects.live') : t('projects.repo')}
+        </span>
+      </div>
+
+      <h3 className="mb-2">
+        {/* O botão no título é o alvo acessível do card inteiro. */}
+        <button
+          type="button"
+          onClick={(event) => {
+            stop(event);
+            onSelect(project);
+          }}
+          className="text-left font-display font-bold text-lg text-text-primary group-hover:text-accent-trace-text transition-colors focus-visible:outline-none"
+        >
+          {project.title}
+        </button>
+      </h3>
+
+      <p className={`text-sm leading-relaxed line-clamp-3 mb-4 ${project.description ? 'text-text-secondary' : 'text-text-secondary/70 italic'}`}>
+        {project.description || t('projects.noDescription')}
+      </p>
+
+      {(topics.length > 0 || stats.length > 0) && (
+        <div className="flex flex-wrap items-center gap-1.5 mb-4">
+          {topics.map((topic) => (
+            <span key={topic} className="px-2 py-0.5 rounded border border-line font-mono text-xs text-accent-trace-text">
+              {topic}
+            </span>
+          ))}
+          {stats.map(({ key, value }) => {
+            const Icon = STAT_ICONS[key];
+            return (
+              <span key={key} className="inline-flex items-center gap-1 px-1 font-mono text-xs text-text-secondary">
+                <Icon size={12} aria-hidden="true" /> {value}
+              </span>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="mt-auto flex items-center gap-4 pt-3 border-t border-line font-mono text-xs sm:text-sm">
+        <button
+          type="button"
+          onClick={(event) => {
+            stop(event);
+            setReadmeOpen(true);
+          }}
+          className="inline-flex items-center gap-1.5 text-text-secondary hover:text-text-primary transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-signal rounded"
+        >
+          <FileText size={14} aria-hidden="true" /> {t('projects.readme')}
+        </button>
+        <a
+          href={primary.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={stop}
+          className="ml-auto inline-flex items-center gap-1 text-accent-signal-text hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-signal rounded"
+        >
+          {primary.kind === 'site' ? t('projects.openSite') : t('projects.viewCode')}
+          <ArrowUpRight size={14} aria-hidden="true" />
+        </a>
+      </div>
+
+      {/* Eventos de React atravessam o portal: sem este stop, um clique
+          dentro do README subiria até o card e abriria o modal de projeto. */}
+      <div onClick={stop} className="contents">
+        <ReadmeModal
+          repoName={project.repoName}
+          title={project.title}
+          isOpen={readmeOpen}
+          onClose={() => setReadmeOpen(false)}
+        />
+      </div>
+    </article>
+  );
+};

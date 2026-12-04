@@ -1,3 +1,3 @@
 export { ProjectModal } from './ProjectModal';
-export { ReadmeViewer } from './ReadmeViewer';
+export { ReadmeModal } from './ReadmeModal';
 export { CVPreviewModal } from './CVPreviewModal';
