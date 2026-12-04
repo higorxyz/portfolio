@@ -4,7 +4,7 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { ReadmeModal } from '../modals/ReadmeModal';
 import { primaryRepoLink, repoTopics, visibleRepoStats } from '../../utils/repo';
 import { textLink } from '../ui/buttons';
-import { repoDescription } from '../../config/repoDescriptions';
+import { repoDescription, repoTitle } from '../../config/repoDescriptions';
 
 const STAT_ICONS = { stars: Star, forks: GitFork };
 
@@ -14,6 +14,7 @@ const STAT_ICONS = { stars: Star, forks: GitFork };
 export const RepoCard = ({ project, onSelect }) => {
   const { t, language } = useLanguage();
   const description = repoDescription(project, language);
+  const title = repoTitle(project, language);
   const [readmeOpen, setReadmeOpen] = useState(false);
   const titleRef = useRef(null);
   const primary = primaryRepoLink(project);
@@ -43,13 +44,12 @@ export const RepoCard = ({ project, onSelect }) => {
             {project.language}
           </span>
         )}
-        <span
-          className={`ml-auto px-1.5 py-0.5 rounded border uppercase tracking-wider text-[11px] ${
-            isLive ? 'border-accent-signal/50 text-accent-signal-text' : 'border-line text-text-secondary'
-          }`}
-        >
-          {isLive ? t('projects.live') : t('projects.repo')}
-        </span>
+        {/* Só o selo que informa algo: "no ar". "REPO" em todo card não dizia nada. */}
+        {isLive && (
+          <span className="ml-auto px-1.5 py-0.5 rounded border border-accent-signal/50 text-accent-signal-text uppercase tracking-wider text-[11px]">
+            {t('projects.live')}
+          </span>
+        )}
       </div>
 
       <h3 className="mb-2">
@@ -63,7 +63,7 @@ export const RepoCard = ({ project, onSelect }) => {
           }}
           className="text-left font-display font-bold text-lg text-text-primary group-hover:text-accent-trace-text transition-colors focus-visible:outline-none"
         >
-          {project.title}
+          {title}
         </button>
       </h3>
 
@@ -117,7 +117,7 @@ export const RepoCard = ({ project, onSelect }) => {
       <div onClick={stop} className="contents">
         <ReadmeModal
           repoName={project.repoName}
-          title={project.title}
+          title={title}
           githubUrl={project.github}
           isOpen={readmeOpen}
           onClose={() => setReadmeOpen(false)}

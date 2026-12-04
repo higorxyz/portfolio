@@ -8,7 +8,7 @@ import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { useModalA11y } from '../../hooks/useModalA11y';
 import { repoTopics, visibleRepoStats } from '../../utils/repo';
 import { button } from '../ui/buttons';
-import { repoDescription } from '../../config/repoDescriptions';
+import { repoDescription, repoTitle } from '../../config/repoDescriptions';
 
 const STAT_ICONS = { stars: Star, forks: GitFork };
 
@@ -56,6 +56,7 @@ export const ProjectModal = ({ project, isOpen, onClose }) => {
 
   if (!isOpen || !project) return null;
 
+  const title = repoTitle(project, language);
   const topics = repoTopics(project);
   const stats = visibleRepoStats(project);
   const formatDate = (iso) => new Date(iso).toLocaleDateString(locale);
@@ -78,12 +79,12 @@ export const ProjectModal = ({ project, isOpen, onClose }) => {
           ref={containerRef}
           role="dialog"
           aria-modal="true"
-          aria-label={project.title}
+          aria-label={title}
           tabIndex={-1}
           className="w-full max-w-4xl h-full sm:h-auto sm:max-h-[92vh] flex flex-col overflow-hidden bg-bg-surface sm:border sm:border-line sm:rounded-lg shadow-2xl outline-none animate-scaleIn"
           onClick={(event) => event.stopPropagation()}
         >
-          <ModalHeader label={t('modal.label')} title={project.title} onClose={onClose} closeLabel={t('modal.close')} />
+          <ModalHeader label={t('modal.label')} title={title} onClose={onClose} closeLabel={t('modal.close')} />
 
           <div className="flex-1 overflow-y-auto bg-bg-primary p-5 sm:p-8 space-y-8">
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-text-secondary">
@@ -143,7 +144,7 @@ export const ProjectModal = ({ project, isOpen, onClose }) => {
                         transform: isMobile ? 'scale(1)' : 'scale(0.5)',
                         transformOrigin: isMobile ? 'top center' : '0 0'
                       }}
-                      title={`${t('modal.preview')} — ${project.title}`}
+                      title={`${t('modal.preview')} — ${title}`}
                       sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
                       loading="lazy"
                       tabIndex={-1}
@@ -155,7 +156,7 @@ export const ProjectModal = ({ project, isOpen, onClose }) => {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="absolute inset-0 z-10"
-                      aria-label={`${t('modal.openSite')} — ${project.title}`}
+                      aria-label={`${t('modal.openSite')} — ${title}`}
                     />
                   </div>
                 </div>
@@ -186,7 +187,7 @@ export const ProjectModal = ({ project, isOpen, onClose }) => {
 
       <ReadmeModal
         repoName={project.repoName}
-        title={project.title}
+        title={title}
         githubUrl={project.github}
         isOpen={readmeOpen}
         onClose={() => setReadmeOpen(false)}

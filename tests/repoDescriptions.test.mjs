@@ -18,3 +18,12 @@ test('repoDescription usa o português na página em português e o GitHub no re
   assert.equal(repoDescription({ repoName: 'novo-repo', description: 'New repo.' }, 'pt'), 'New repo.');
   assert.equal(repoDescription({ repoName: 'sem-nada', description: '' }, 'pt'), '');
 });
+
+test('repoTitle troca nomes crus por nomes legíveis e mantém o resto', async () => {
+  const { repoTitle } = await import('../src/config/repoDescriptions.js');
+  assert.equal(repoTitle({ repoName: 'sql-analisespatologicas', title: 'Sql Analisespatologicas' }, 'pt'), 'Análises Patológicas (SQL)');
+  assert.equal(repoTitle({ repoName: 'sql-analisespatologicas', title: 'Sql Analisespatologicas' }, 'en'), 'Pathology Analyses (SQL)');
+  assert.equal(repoTitle({ repoName: 'Projeto-GS---CAUDA', title: 'Projeto GS CAUDA' }, 'pt'), 'CAUDA — peixe-robô');
+  // Sem entrada no mapa: o título gerado a partir do nome do repo.
+  assert.equal(repoTitle({ repoName: 'novo-repo', title: 'Novo Repo' }, 'pt'), 'Novo Repo');
+});

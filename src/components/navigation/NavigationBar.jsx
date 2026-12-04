@@ -83,7 +83,6 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
             aria-label={`higorxyz — ${t('nav.home')}`}
             className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-signal"
           >
-            <span className="font-mono text-accent-signal-text text-sm" aria-hidden="true">_</span>
             <Terminal className="text-accent-trace-text w-5 h-5" aria-hidden="true" />
             <span className="text-lg sm:text-xl font-bold text-text-primary tracking-normal">
               higorxyz
@@ -98,7 +97,7 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
                 ref={(el) => { buttonRefs.current[section] = el; }}
                 onClick={() => handleNavigate(section)}
                 type="button"
-                className={`capitalize py-2 rounded transition-colors duration-300 ease-out text-sm lg:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-signal focus-visible:ring-offset-4 focus-visible:ring-offset-bg-primary ${
+                className={`font-mono capitalize py-2 rounded transition-colors duration-300 ease-out text-sm lg:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-signal focus-visible:ring-offset-4 focus-visible:ring-offset-bg-primary ${
                   activeSection === section
                     ? 'text-accent-trace-text font-semibold'
                     : 'text-text-secondary hover:text-accent-trace-text'
@@ -155,7 +154,7 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
                 key={section}
                 onClick={() => handleNavigate(section)}
                 type="button"
-                className={`capitalize text-left py-2.5 px-3 rounded-lg transition-colors duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-signal ${
+                className={`font-mono capitalize text-left py-2.5 px-3 rounded-lg transition-colors duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-signal ${
                   activeSection === section
                     ? 'text-accent-trace-text bg-bg-surface font-semibold'
                     : 'text-text-secondary hover:text-accent-trace-text hover:bg-bg-surface/60'

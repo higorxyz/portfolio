@@ -251,7 +251,8 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
           <div className={`flex flex-wrap items-center sm:justify-end gap-x-3 gap-y-1 text-xs sm:text-sm ${
             'text-text-secondary'
           }`}>
-            <span>{formatStreak(currentStreak, 'current')}</span>
+            {/* "Sequência atual: 0 dias" depõe contra: só aparece quando há sequência. */}
+            {currentStreak > 0 && <span>{formatStreak(currentStreak, 'current')}</span>}
             <span>{formatStreak(longestStreak, 'longest')}</span>
           </div>
         </div>

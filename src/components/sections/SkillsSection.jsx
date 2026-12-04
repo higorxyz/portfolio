@@ -1,16 +1,19 @@
 import { SectionHeader } from '../common/SectionHeader';
 import { useLanguage } from '../../hooks/useLanguage';
-import { RevealText } from '../common/RevealText';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { textLink } from '../ui/buttons';
+import { SKILL_PROOF } from '../../config/skillProof';
+import { getCaseStudy } from '../../config/caseStudies';
 
 // Lista curada de propósito: mostra a stack técnica completa, não só as
 // linguagens que aparecem nos repos do GitHub.
 export const SkillsSection = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const skillsData = [
     {
       title: t('skills.programming'),
-      accent: 'trace',
       skills: [
         { name: 'Python', icon: 'python' },
         { name: 'C#', icon: 'cs' },
@@ -21,7 +24,6 @@ export const SkillsSection = () => {
     },
     {
       title: t('skills.backend'),
-      accent: 'signal',
       skills: [
         { name: 'ASP.NET Core', icon: 'dotnet' },
         { name: '.NET', icon: 'dotnet' },
@@ -33,7 +35,6 @@ export const SkillsSection = () => {
     },
     {
       title: t('skills.frontend'),
-      accent: 'trace',
       skills: [
         { name: 'React', icon: 'react' },
         { name: 'Next.js', icon: 'nextjs' },
@@ -43,7 +44,6 @@ export const SkillsSection = () => {
     },
     {
       title: t('skills.data'),
-      accent: 'signal',
       skills: [
         { name: 'PostgreSQL', icon: 'postgresql' },
         { name: 'MySQL', icon: 'mysql' },
@@ -54,7 +54,6 @@ export const SkillsSection = () => {
     },
     {
       title: t('skills.tools'),
-      accent: 'trace',
       skills: [
         { name: 'Git', icon: 'git' },
         { name: 'GitHub', icon: 'github' },
@@ -70,10 +69,10 @@ export const SkillsSection = () => {
 
         <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-8 lg:gap-16 items-start">
           <div className="border-t border-line">
-            {skillsData.map(({ title, accent, skills }, groupIndex) => (
+            {skillsData.map(({ title, skills }, groupIndex) => (
               <div key={title} className="py-5 sm:py-6 border-b border-line">
                 <div className="flex items-center gap-3 mb-4">
-                  <span className={`font-mono text-xs ${accent === 'signal' ? 'text-accent-signal-text' : 'text-accent-trace-text'}`}>
+                  <span className="font-mono text-xs text-accent-trace-text">
                     0{groupIndex + 1}
                   </span>
                   <h3 className="font-mono text-sm sm:text-base font-semibold text-text-primary">{title}</h3>
@@ -81,7 +80,7 @@ export const SkillsSection = () => {
                 <div className="flex flex-wrap gap-x-4 gap-y-2 pl-8">
                   {skills.map((skill) => (
                     <span key={skill.name} className="group inline-flex items-center gap-2 text-sm text-text-secondary hover:text-text-primary transition-colors">
-                      <span className={`w-1.5 h-1.5 rounded-full ${accent === 'signal' ? 'bg-accent-signal' : 'bg-accent-trace'} opacity-60 group-hover:opacity-100`} />
+                      <span className="w-1.5 h-1.5 rounded-full bg-accent-trace opacity-60 group-hover:opacity-100" />
                       {skill.name}
                     </span>
                   ))}
@@ -91,18 +90,28 @@ export const SkillsSection = () => {
           </div>
 
           <div className="lg:pt-5">
-            <p className="font-mono text-xs text-accent-signal-text mb-4">{t('skills.noteLabel')}</p>
-            <RevealText
-              text={t('skills.noteTitle')}
-              className="text-3xl sm:text-4xl md:text-5xl font-display font-bold leading-tight text-text-primary mb-6"
-            />
-            <p className="text-text-secondary text-sm sm:text-base leading-relaxed max-w-xl mb-8">
+            <p className="font-mono text-xs text-accent-signal-text mb-3">{t('skills.proofLabel')}</p>
+            <h3 className="text-2xl sm:text-3xl font-display font-bold leading-tight text-text-primary mb-4">
+              {t('skills.proofTitle')}
+            </h3>
+            <p className="text-text-secondary text-sm sm:text-base leading-relaxed max-w-xl mb-6">
               {t('skills.noteText')}
             </p>
-            <div className="flex flex-wrap gap-x-6 gap-y-3 font-mono text-xs text-text-secondary">
-              <span><strong className="text-accent-trace-text">01</strong> {t('skills.noteOne')}</span>
-              <span><strong className="text-accent-trace-text">02</strong> {t('skills.noteTwo')}</span>
-            </div>
+            {/* Prova concreta no lugar de um lema: cada stack leva aos projetos. */}
+            <ul className="border-t border-line">
+              {SKILL_PROOF.map((item) => (
+                <li key={item.stack.en} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 border-b border-line">
+                  <span className="text-sm sm:text-base text-text-primary">{item.stack[language]}</span>
+                  <span className="flex flex-wrap gap-x-3 gap-y-1">
+                    {item.slugs.map((slug) => (
+                      <Link key={slug} to={`/projetos/${slug}`} className={textLink(true, 'text-xs sm:text-sm')}>
+                        {getCaseStudy(slug).title.split(' — ')[0]} <ArrowRight size={12} aria-hidden="true" />
+                      </Link>
+                    ))}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>

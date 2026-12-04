@@ -291,24 +291,6 @@
   to { opacity: 1; translate: 0 0; }
 }
 
-/* Faixa de tecnologias do hero: a lista vem duplicada, então -50% fecha o loop. */
-.marquee {
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 45s linear infinite;
-}
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
-}
-@keyframes marquee {
-  to { transform: translateX(-50%); }
-}
-
 /* Diagrama web → api → data: o pulso percorre o fio em 80% do ciclo e cada
    nó acende quando ele chega (0 s, 1,2 s e 2,4 s num ciclo de 3 s). */
 .wire-pulse {
@@ -335,11 +317,6 @@
 }
 @keyframes caret-blink {
   50% { opacity: 0; }
-}
-
-/* Frase que acende palavra por palavra (opacidade escrita pelo JS). */
-.reveal-word {
-  transition: opacity 0.45s ease-out;
 }
 
 /* Trajetória: a linha laranja cresce com a rolagem; itens acendem quando ela passa. */
