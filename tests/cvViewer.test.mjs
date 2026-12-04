@@ -7,6 +7,8 @@ import {
   linkBoxes,
   linkLabel,
   fitScale,
+  defaultScale,
+  READABLE_SCALE,
   canvasPixelRatio,
   MIN_SCALE,
   MAX_SCALE,
@@ -139,4 +141,13 @@ test('os dois currículos reais têm 12 links seguros, todos dentro da página',
     }
     await pdf.destroy();
   }
+});
+
+test('defaultScale: no celular abre legível (100%), no desktop ajusta à largura', () => {
+  // 390px de tela → a página A4 (595pt) caberia a ~0.6: texto de 6px, ilegível.
+  assert.equal(defaultScale(0.6), READABLE_SCALE);
+  assert.equal(READABLE_SCALE, 1);
+  // Com espaço de sobra, segue a largura.
+  assert.equal(defaultScale(1.4), 1.4);
+  assert.equal(defaultScale(0.85), 0.85);
 });

@@ -8,6 +8,7 @@ import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { useModalA11y } from '../../hooks/useModalA11y';
 import { repoTopics, visibleRepoStats } from '../../utils/repo';
 import { button } from '../ui/buttons';
+import { repoDescription } from '../../config/repoDescriptions';
 
 const STAT_ICONS = { stars: Star, forks: GitFork };
 
@@ -108,7 +109,7 @@ export const ProjectModal = ({ project, isOpen, onClose }) => {
 
             <Block number={next()} title={t('modal.about')}>
               <p className="text-text-secondary leading-relaxed max-w-2xl">
-                {project.description || t('projects.noDescription')}
+                {repoDescription(project, language) || t('projects.noDescription')}
               </p>
             </Block>
 

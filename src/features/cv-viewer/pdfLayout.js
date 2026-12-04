@@ -56,6 +56,17 @@ export const fitScale = (availableWidth, pageWidth) => {
   return clamp(Math.floor((availableWidth / pageWidth) * 100) / 100, MIN_SCALE, MAX_SCALE);
 };
 
+/** Escala em que o texto do currículo fica legível sem zoom (≈10px). */
+export const READABLE_SCALE = 1;
+/** Abaixo disso, ajustar à largura deixa o texto pequeno demais (celular). */
+const MIN_READABLE_FIT = 0.8;
+
+/**
+ * Escala inicial: em telas largas, ajusta à largura; no celular, onde isso
+ * daria letras de ~6px, abre a 100% e a página rola para os lados.
+ */
+export const defaultScale = (fit) => (fit < MIN_READABLE_FIT ? READABLE_SCALE : fit);
+
 /** Limite de área do canvas no Safari do iOS; acima disso ele desenha em branco. */
 export const MAX_CANVAS_PIXELS = 2 ** 24;
 

@@ -148,14 +148,24 @@ export default function CaseStudyPage() {
         </Section>
 
         <Section index="02" title={t('case.decisions')}>
-          <div className="grid sm:grid-cols-2 gap-4 sm:gap-5">
-            {study.decisions.map((decision) => (
-              <article key={decision.title.en} className="border border-line rounded-lg bg-bg-surface p-4 sm:p-5">
-                <h3 className="font-semibold text-text-primary mb-2">{decision.title[language]}</h3>
-                <p className="text-sm text-text-secondary leading-relaxed">{decision.body[language]}</p>
-              </article>
+          {/* Lista numerada, como um registro de decisões (ADR), em vez de uma
+              grade de cards iguais. */}
+          <ol className="border-t border-line">
+            {study.decisions.map((decision, index) => (
+              <li
+                key={decision.title.en}
+                className="grid grid-cols-[2.25rem_1fr] sm:grid-cols-[3rem_1fr] gap-x-3 py-5 sm:py-6 border-b border-line"
+              >
+                <span className="font-mono text-xs sm:text-sm text-accent-signal-text pt-0.5" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <div className="max-w-[68ch]">
+                  <h3 className="font-display font-bold text-text-primary mb-2">{decision.title[language]}</h3>
+                  <p className="text-sm sm:text-base text-text-secondary leading-relaxed">{decision.body[language]}</p>
+                </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </Section>
 
         <Section index="03" title={t('case.architecture')}>
