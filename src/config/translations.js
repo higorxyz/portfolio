@@ -33,7 +33,6 @@ export const translations = {
     
     'stats.liveLabel': 'Status ao vivo — dados do GitHub',
     'stats.projects': 'Projetos no GitHub',
-    'stats.semester': 'semestre de Engenharia de Software',
     'stats.contributions': 'Contribuições em 12 meses',
     'stats.live': 'Projetos com deploy',
     'nav.backToTop': 'Voltar ao topo',
@@ -216,7 +215,6 @@ export const translations = {
     
     'stats.liveLabel': 'Live status — data from GitHub',
     'stats.projects': 'GitHub Projects',
-    'stats.semester': 'semester of Software Engineering',
     'stats.contributions': 'Contributions (12 mo)',
     'stats.live': 'Deployed projects',
     'nav.backToTop': 'Back to top',
