@@ -15,7 +15,7 @@ React 19 · Vite 7 · Tailwind CSS 4 · React Router 7 · Vercel
   e paginação, para testar sem backend.
 - **Trajetória** com a linha que se desenha na rolagem, **barra lateral de seções** e um card
   "build-log" no topo que digita os papéis e anima um diagrama web → api → data.
-- **Repositórios do GitHub ao vivo**, com busca, filtro por linguagem, modal de detalhes e o
+- **Repositórios do GitHub ao vivo**, com busca, filtro por linguagem e tópico, modal de detalhes e o
   README de cada repositório.
 - **Gráfico de contribuições** no formato do GitHub.
 - **Visualizador de currículo** feito com pdf.js: texto selecionável, links clicáveis e zoom.

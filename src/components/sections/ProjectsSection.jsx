@@ -74,11 +74,13 @@ export const ProjectsSection = ({ projects, loading, onSelectProject, username =
           </div>
         )}
 
-        {!loading && totalFiltered === 0 && (
+        {/* Só quando o GitHub não trouxe nada: uma busca sem resultado já é
+            avisada pela linha de status da busca. */}
+        {!loading && projects.length === 0 && (
           <div className="border border-line border-dashed rounded-lg bg-bg-surface/40 px-6 py-10 sm:py-14 text-center">
             <p className="font-mono text-xs text-accent-signal-text mb-3">PROJECTS / NO DATA</p>
             <p className="text-text-secondary text-base sm:text-lg">{t('projects.noData')}</p>
-            <p className="text-text-secondary/70 text-sm mt-2">{t('projects.noDataHint')}</p>
+            <p className="text-text-secondary text-sm mt-2">{t('projects.noDataHint')}</p>
           </div>
         )}
 

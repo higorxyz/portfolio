@@ -29,7 +29,7 @@
   --line-value: #e2e8f0;
   --accent-signal-text-value: #b8461a; /* 4.74:1 sobre bg-primary claro */
   --accent-trace-text-value: #0f7a70;  /* 4.61:1 sobre bg-primary claro */
-  --on-accent-value: #ffffff;
+  --on-accent-value: #0b1420; /* 6.6:1 sobre o laranja #ff6b35 (branco dava 2.8:1) */
 }
 
 @theme {
