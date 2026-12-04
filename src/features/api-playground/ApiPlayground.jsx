@@ -16,7 +16,7 @@ const METHOD_STYLES = {
 const SHOWN_HEADERS = ['Location', 'WWW-Authenticate', 'Allow', 'Content-Type'];
 
 const MethodBadge = ({ method }) => (
-  <span className={`inline-block w-14 shrink-0 text-center px-1.5 py-0.5 rounded border font-mono text-[10px] font-bold ${METHOD_STYLES[method] || ''}`}>
+  <span className={`inline-block w-14 shrink-0 text-center px-1.5 py-0.5 rounded border font-mono text-[11px] font-bold ${METHOD_STYLES[method] || ''}`}>
     {method}
   </span>
 );
@@ -129,7 +129,7 @@ export default function ApiPlayground() {
     <section className="border border-line rounded-lg bg-bg-surface overflow-hidden" aria-label="CleverBudget API playground">
       {/* Selo de simulação + reset */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 border-b border-line">
-        <span className="px-2 py-0.5 rounded border border-accent-signal/60 font-mono text-[10px] font-bold text-accent-signal-text">
+        <span className="px-2 py-0.5 rounded border border-accent-signal/60 font-mono text-[11px] font-bold text-accent-signal-text">
           {t('playground.badge')}
         </span>
         <p className="text-xs text-text-secondary flex-1 min-w-[200px]">
@@ -177,7 +177,7 @@ export default function ApiPlayground() {
                   <span className="w-1.5 h-1.5 rounded-full bg-accent-signal animate-pulse-signal" aria-hidden="true" />
                 )}
                 <span
-                  className={`w-5 h-5 rounded-full flex items-center justify-center font-mono text-[10px] ${
+                  className={`w-5 h-5 rounded-full flex items-center justify-center font-mono text-[11px] ${
                     done[step.step] ? 'bg-accent-trace text-bg-primary' : 'border border-line'
                   }`}
                   aria-hidden="true"
@@ -198,7 +198,7 @@ export default function ApiPlayground() {
         <nav aria-label={t('playground.endpoints')} className="hidden md:block border-r border-line p-3">
           {groups.map(([group, items]) => (
             <div key={group} className="mb-3 last:mb-0">
-              <p className="font-mono text-[10px] uppercase tracking-wide text-text-secondary px-2 mb-1">
+              <p className="font-mono text-[11px] uppercase tracking-wide text-text-secondary px-2 mb-1">
                 {GROUP_LABELS[group][language]}
               </p>
               <ul>

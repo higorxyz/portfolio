@@ -1,168 +1,102 @@
-# 🚀 Portfólio Profissional - Higor Batista
+# Portfólio — Higor Batista
 
-<div align="center">
+Portfólio pessoal em [higorxyz.vercel.app](https://higorxyz.vercel.app): estudos de caso dos
+projetos, a trajetória profissional, os repositórios do GitHub ao vivo e o currículo em PDF
+(PT e EN), num visual de "blueprint": fundo azul-escuro, JetBrains Mono, laranja e verde-água.
 
-![React](https://img.shields.io/badge/React-19.1.1-61DAFB?style=for-the-badge&logo=react)
-![Vite](https://img.shields.io/badge/Vite-7.1.7-646CFF?style=for-the-badge&logo=vite)
-![Tailwind](https://img.shields.io/badge/Tailwind-4.1.14-38B2AC?style=for-the-badge&logo=tailwind-css)
+React 19 · Vite 7 · Tailwind CSS 4 · React Router 7 · Vercel
 
-**Portfólio interativo com integração à API do GitHub para exibição dinâmica de projetos e estatísticas**
+## O que tem no site
 
-[📫 Contato](mailto:dev.higorxyz@gmail.com) • [💼 LinkedIn](https://www.linkedin.com/in/higorbatista) • [🐙 GitHub](https://github.com/higorxyz)
+- **Estudos de caso** (`/projetos/:slug`) de AlertaSP, TelaViva, Ford Vision, CleverBudget e
+  EcoTrack: problema, decisões técnicas, diagrama de arquitetura e aprendizados. Cada página
+  ganha um HTML próprio no build, para a prévia de link (Open Graph) funcionar.
+- **Playground da CleverBudget API**: os endpoints simulados no navegador, com JWT, validação
+  e paginação, para testar sem backend.
+- **Trajetória** com a linha que se desenha na rolagem, **barra lateral de seções** e um card
+  "build-log" no topo que digita os papéis e anima um diagrama web → api → data.
+- **Repositórios do GitHub ao vivo**, com busca, filtro por linguagem, modal de detalhes e o
+  README de cada repositório.
+- **Gráfico de contribuições** no formato do GitHub.
+- **Visualizador de currículo** feito com pdf.js: texto selecionável, links clicáveis e zoom.
+- **Formulário de contato** (EmailJS), tema claro e escuro, português e inglês.
+- Respeita `prefers-reduced-motion`: com ele, as animações aparecem no estado final.
 
-</div>
+## Como os dados do GitHub chegam
 
----
+O navegador não chama `api.github.com` direto: o limite é de 60 requisições por hora **por
+IP**, e numa rede compartilhada (faculdade, empresa) todo mundo divide o mesmo IP. As funções
+serverless em `api/` fazem o papel de proxy com cache na CDN da Vercel:
 
-## ✨ Funcionalidades
-
-- 🌓 **Tema Claro/Escuro** com alternância suave
-- 🌍 **Multilíngue** (Português/Inglês)
-- 🐙 **Integração GitHub API** para projetos e estatísticas em tempo real, via proxy serverless com cache (veja [Arquitetura da API](#-arquitetura-da-api))
-- 📈 **Gráfico de contribuições** fiel ao layout do GitHub
-- 🔍 **Busca e filtros** de projetos por tecnologia
-- 📝 **Visualizador de README** integrado, por repositório
-- 📄 **Visualizador de currículo em PDF** com preview embutido (PT/EN)
-- 💌 **Formulário de contato** funcional (EmailJS)
-- ✅ **100% responsivo**
-
----
-
-## 🛠️ Tecnologias
-
-- **React 19** + **Vite 7**
-- **Tailwind CSS 4** + Custom CSS
-- **Lucide Icons** + **React Icons**
-- **GitHub API** (via Vercel Serverless Functions) + **EmailJS**
-- **pdf.js** para renderização do currículo em PDF
-- **Context API** (Tema/Idioma)
-- **Vercel Serverless Functions** (Node) para proxy e cache da API do GitHub
-
----
-
-## 🔌 Arquitetura da API
-
-O front-end **não** chama `api.github.com` diretamente do navegador. O GitHub limita a 60 requisições/hora **por IP**, e em rede compartilhada (faculdade, empresa) todo mundo naquela rede divide o mesmo IP de saída — a seção de projetos quebraria para todos ao mesmo tempo.
-
-Em vez disso, duas Vercel Serverless Functions em `/api` funcionam como proxy:
-
-| Rota | Função | Cache (CDN da Vercel) |
+| Rota | O que faz | Cache |
 |---|---|---|
-| `GET /api/github-stats` | Busca perfil + repositórios do GitHub | 5 min (+1 min stale-while-revalidate) |
-| `GET /api/github-readme?repo=nome` | Busca o README de um repositório específico | 10 min (+2 min stale-while-revalidate) |
+| `GET /api/github-stats` | perfil e repositórios | 5 min (+1 min stale-while-revalidate) |
+| `GET /api/github-readme?repo=nome` | README de um repositório | 10 min (+2 min) |
+| `GET /api/github-events` | eventos públicos (reserva do gráfico de contribuições) | 5 min (+1 min) |
 
-Essas funções rodam no servidor, então:
-- Um token do GitHub (opcional, mas recomendado) pode ser usado sem nunca ser exposto no bundle do cliente — sem token o proxy ainda funciona, só com o limite de 60 req/hora em vez de 5.000.
-- N visitantes = 1 chamada real à API do GitHub, graças ao cache.
+Com um `GITHUB_TOKEN` (opcional) o limite sobe para 5.000 por hora, sem o token ir para o
+bundle do navegador. `npm run dev` não serve `/api`; para testar as funções localmente, use
+`vercel dev`.
 
-⚠️ **`npm run dev` (Vite puro) não serve `/api`.** Para testar essas funções localmente, use `vercel dev`, ou confie no ambiente de preview/produção da Vercel.
-
----
-
-## 🚀 Como Usar
-
-### Instalação
+## Rodando localmente
 
 ```bash
-# Clone o repositório
 git clone https://github.com/higorxyz/portfolio.git
 cd portfolio
-
-# Instale as dependências
 npm install
-
-# Rode o projeto (front-end apenas, sem /api — veja acima)
-npm run dev
+npm run dev      # front-end (sem /api)
+npm test         # testes (node --test)
+npm run lint
+npm run build    # build + HTML das páginas de estudo de caso
 ```
 
-### Variáveis de ambiente
-
-Copie `.env.example` para `.env` (local) ou configure em Project → Settings → Environment Variables (Vercel):
+Variáveis de ambiente (veja `.env.example`):
 
 ```bash
-# EmailJS (formulário de contato) — client-side, prefixo VITE_ obrigatório
-VITE_EMAILJS_SERVICE_ID=
+VITE_EMAILJS_SERVICE_ID=     # formulário de contato (client-side)
 VITE_EMAILJS_TEMPLATE_ID=
 VITE_EMAILJS_PUBLIC_KEY=
-
-# GitHub — usado só pelas serverless functions em /api (server-side).
-# Sem prefixo VITE_ de propósito: mantém o valor fora do bundle do client.
-# Opcional, mas recomendado (veja tabela de limites acima).
-# Gerar em: https://github.com/settings/tokens (classic, sem escopo nenhum
-# marcado — só precisa ler dados públicos)
-GITHUB_TOKEN=
+GITHUB_TOKEN=                # só nas funções de /api; opcional
+GITHUB_USERNAME=higorxyz     # usado pelas funções de /api
 ```
 
----
-
-## 📂 Estrutura
+## Estrutura
 
 ```
-api/                          # Vercel Serverless Functions (proxy + cache da GitHub API)
-├── github-stats.js
-└── github-readme.js
-
+api/                      funções serverless (proxy e cache da API do GitHub)
+cv/                       fontes LaTeX do currículo (PT e EN)
+public/cv/                PDFs gerados a partir delas
+scripts/                  HTML das páginas de estudo de caso, gerado no build
 src/
-├── components/
-│   ├── common/                # LoadingScreen, Portal
-│   ├── forms/                 # SearchBar
-│   ├── modals/                 # ProjectModal, ReadmeViewer, CVPreviewModal
-│   ├── navigation/             # NavigationBar, ThemeToggle, LanguageToggle
-│   ├── sections/                # Hero, Stats, About, Projects, Skills, Contact, ContributionGraph
-│   └── ui/                       # Skeleton e componentes visuais
-├── config/                      # EmailJS, constantes (CV, GitHub, temas, idiomas)
-├── contexts/
-│   ├── LanguageContext.js/.jsx   # Contexto e Provider de idioma
-│   └── ThemeContext.js/.jsx      # Contexto e Provider de tema
-├── hooks/
-│   ├── useGitHubData.js
-│   ├── useLanguage.js
-│   ├── useTheme.js
-│   ├── useProjectFilters.js
-│   ├── useBodyScrollLock.js
-│   ├── useCounter.js
-│   └── useIntersectionObserver.js
-├── utils/                        # githubApi, languageColors, languageIcons
-├── styles/
-│   ├── index.css                 # entrada Tailwind + estilos do README renderizado
-│   └── theme.css                 # design tokens (@theme) do tema Blueprint ativo
-└── App.jsx / main.jsx            # Entrada da aplicação
+  components/
+    case-study/           diagrama de arquitetura, galeria de capturas
+    common/               cabeçalho de seção, rodapé, texto que acende na rolagem
+    modals/               projeto, README e currículo
+    navigation/           menu, barra lateral de seções, tema e idioma
+    sections/             hero, sobre, trajetória, projetos, habilidades, contato
+  config/                 seções, trajetória, estudos de caso e traduções
+  features/
+    api-playground/       simulação da CleverBudget API
+    cv-viewer/            layout e seleção de texto do PDF
+  hooks/                  dados do GitHub, rolagem, modais, filtros
+  utils/                  funções puras (movimento, semestre, repositórios)
+  styles/                 tokens do tema (theme.css) e estilos globais
+tests/                    testes das funções puras e do conteúdo
 ```
 
----
+## Personalizando
 
-## 🎨 Personalização
+- **Usuário do GitHub:** `GITHUB_USERNAME` em `src/config/constants.js` e a variável de
+  ambiente usada por `api/`.
+- **Cores:** os tokens ficam em `src/styles/theme.css` (`--color-accent-signal`, laranja,
+  e `--color-accent-trace`, verde-água; fundo e texto mudam por tema).
+- **Textos:** `src/config/translations.js`, com as mesmas chaves em `pt` e `en` (há teste
+  para isso). Estudos de caso em `src/config/caseStudies.js` e `caseStudyContent.js`;
+  trajetória em `src/config/timeline.js`.
+- **Currículo:** editar `cv/*.tex`, gerar os PDFs e trocar os arquivos de `public/cv/`.
 
-**Trocar username do GitHub** em `src/config/constants.js`:
-```javascript
-export const GITHUB_CONFIG = {
-  username: 'seu-username',
-  apiUrl: 'https://api.github.com'
-};
-```
-> Nota: `api/github-stats.js` e `api/github-readme.js` também têm o username fixo no topo do arquivo (`GITHUB_USERNAME`) — ajuste nos três lugares.
+## Contato
 
-**Alterar cores:** o Tailwind CSS 4 não usa mais `tailwind.config.js` — os design tokens ficam em `src/styles/theme.css`, dentro do bloco `@theme`. As cores de destaque atuais são laranja (`--color-accent-signal`, `#ff6b35`) e verde-água (`--color-accent-trace`, `#4fd1c5`), sobre um fundo azul-escuro/claro que muda por tema (`--bg-primary-value` em `:root` e em `.light-theme`).
-
-**Adicionar idiomas** em `src/contexts/LanguageContext.jsx`
-
-**Trocar o PDF do currículo** em `src/config/constants.js` (`CV_FILES`), um arquivo por idioma.
-
----
-
-## 👨‍💻 Autor
-
-**Higor Batista**
-
-- 💼 [LinkedIn](https://www.linkedin.com/in/higorbatista)
-- 🐙 [GitHub](https://github.com/higorxyz)
-- 📷 [Instagram](https://www.instagram.com/higorxyz/)
-- 📧 dev.higorxyz@gmail.com
-
----
-
-<div align="center">
-
-**Desenvolvido por Higor Batista**
-
-</div>
+[dev.higorxyz@gmail.com](mailto:dev.higorxyz@gmail.com) ·
+[LinkedIn](https://www.linkedin.com/in/higorbatista) ·
+[GitHub](https://github.com/higorxyz)

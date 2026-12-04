@@ -25,8 +25,6 @@ const SOCIALS = [
 // Opções fixas fora do componente: useParallax as tem como dependência, e o
 // relógio re-renderiza o hero a cada 30 s.
 const GRID_PARALLAX = { mode: 'top', clamp: [-250, 250] };
-const GLOW_PARALLAX = { mode: 'top', clamp: [-180, 180] };
-const CARD_PARALLAX = { mode: 'top', clamp: [-150, 150] };
 
 /** Hora de São Paulo, atualizada a cada 30 s. */
 const useSaoPauloTime = (language) => {
@@ -47,11 +45,9 @@ export const HeroSection = ({ onNavigate }) => {
   const { t, language } = useLanguage();
   const time = useSaoPauloTime(language);
 
-  // Parallax em camadas: o grid desliza a 35% da rolagem, a aura a 24% e o
-  // card a 18%; o texto fica parado.
+  // Só o grid de fundo desliza (35% da rolagem); texto e card ficam parados,
+  // para o card não passar por cima da faixa de tecnologias.
   const gridRef = useParallax(0.35, GRID_PARALLAX);
-  const glowRef = useParallax(0.24, GLOW_PARALLAX);
-  const cardRef = useParallax(0.18, CARD_PARALLAX);
 
   return (
     <section
@@ -61,15 +57,6 @@ export const HeroSection = ({ onNavigate }) => {
       <div
         ref={gridRef}
         className="absolute -top-48 -bottom-48 inset-x-0 bg-blueprint-grid pointer-events-none will-change-transform"
-        aria-hidden="true"
-      />
-      <div
-        ref={glowRef}
-        className="absolute top-1/4 -right-24 w-[420px] h-[420px] bg-accent-trace/12 rounded-full blur-3xl pointer-events-none will-change-transform"
-        aria-hidden="true"
-      />
-      <div
-        className="absolute -bottom-16 left-10 w-96 h-96 bg-accent-signal/10 rounded-full blur-3xl pointer-events-none"
         aria-hidden="true"
       />
 
@@ -112,7 +99,7 @@ export const HeroSection = ({ onNavigate }) => {
               <button
                 type="button"
                 onClick={() => onNavigate('contato')}
-                className="w-full sm:w-auto card-motion transform px-6 py-3 rounded-lg border border-line bg-transparent text-text-primary font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 hover:bg-bg-surface"
+                className="w-full sm:w-auto px-6 py-3 rounded-lg border border-line bg-transparent text-text-primary font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 hover:border-accent-signal transition-colors"
               >
                 <Mail size={18} /> {t('hero.contact')}
               </button>
@@ -127,7 +114,7 @@ export const HeroSection = ({ onNavigate }) => {
                   href={href}
                   aria-label={label}
                   {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                  className="card-motion transform w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-bg-surface border border-line flex items-center justify-center hover:border-accent-signal hover:-translate-y-1"
+                  className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-bg-surface border border-line flex items-center justify-center hover:border-accent-signal transition-colors"
                 >
                   <Icon size={20} className="sm:w-6 sm:h-6 text-text-primary" />
                 </a>
@@ -136,7 +123,7 @@ export const HeroSection = ({ onNavigate }) => {
             </div>
           </div>
 
-          <div ref={cardRef} className="relative min-w-0 will-change-transform">
+          <div className="relative min-w-0">
             <BuildLogCard />
           </div>
         </div>

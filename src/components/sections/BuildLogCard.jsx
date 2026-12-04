@@ -85,7 +85,7 @@ export const BuildLogCard = () => {
                     aria-hidden="true"
                   />
                 </div>
-                <span className="text-[10px] text-text-secondary text-center leading-tight">{node.note}</span>
+                <span className="text-[11px] text-text-secondary text-center leading-tight">{node.note}</span>
               </div>
             ))}
           </div>

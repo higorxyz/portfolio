@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Menu, X, Terminal, Download } from 'lucide-react';
+import { Menu, X, Terminal, FileText } from 'lucide-react';
 import { useTheme } from '../../hooks/useTheme';
 import { useLanguage } from '../../hooks/useLanguage';
 import { ThemeToggle, LanguageToggle } from '.';
@@ -93,7 +93,7 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
               onClick={onDownloadCV}
               className="px-3 lg:px-4 py-1.5 border border-line bg-bg-surface hover:bg-bg-surface-hover font-medium text-xs lg:text-sm flex items-center gap-1.5 transition-colors"
             >
-              <Download size={14} className="lg:w-4 lg:h-4" /> {t('about.downloadCV')}
+              <FileText size={14} className="lg:w-4 lg:h-4" aria-hidden="true" /> {t('about.downloadCV')}
             </button>
           </div>
 
@@ -119,7 +119,7 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
                 onClick={() => handleNavigate(section)}
                 className={`capitalize text-left py-2.5 px-3 rounded-lg transition-all duration-200 ease-out ${
                   activeSection === section
-                    ? 'text-accent-trace-text bg-bg-surface font-semibold border-l-2 border-accent-signal'
+                    ? 'text-accent-trace-text bg-bg-surface font-semibold'
                     : 'text-text-secondary hover:text-accent-trace-text hover:bg-bg-surface/60'
                 }`}
               >
@@ -133,7 +133,7 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV }) => {
               }}
               className="mt-2 px-4 py-2 rounded-lg border border-line bg-bg-surface hover:bg-bg-surface font-medium text-sm flex items-center justify-center gap-2 transition-all"
             >
-              <Download size={16} /> {t('about.downloadCV')}
+              <FileText size={16} aria-hidden="true" /> {t('about.downloadCV')}
             </button>
           </div>
         )}

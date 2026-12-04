@@ -49,9 +49,16 @@ export const SiteFooter = ({ onOpenCV }) => {
           )}
         </nav>
 
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-6 border-t border-line text-text-secondary text-xs sm:text-sm">
-          <p>{t('footer.made')}</p>
-          <p>&copy; {new Date().getFullYear()} Higor Batista. {t('footer.rights')}</p>
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-6 border-t border-line font-mono text-xs text-text-secondary">
+          <p>&copy; {new Date().getFullYear()} Higor Batista</p>
+          <a
+            href="https://github.com/higorxyz/portfolio"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-text-primary transition-colors"
+          >
+            {t('footer.source')} ↗
+          </a>
         </div>
       </div>
     </footer>

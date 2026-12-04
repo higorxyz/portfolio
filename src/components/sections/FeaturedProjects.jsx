@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, ExternalLink, Github, Sparkles } from 'lucide-react';
+import { ArrowRight, ExternalLink, Github } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { FEATURED_STUDIES, isWideFeatured } from '../../config/caseStudies';
 import { ApiSampleCard } from '../case-study/ApiSampleCard';
@@ -16,12 +16,9 @@ export const FeaturedProjects = () => {
 
   return (
     <div className="mb-10 sm:mb-14">
-      <div className="flex items-center gap-2 mb-4 sm:mb-6">
-        <Sparkles className="w-4 h-4 text-accent-signal-text" />
-        <span className="font-mono text-xs sm:text-sm text-text-secondary uppercase tracking-wide">
-          {t('featured.label')}
-        </span>
-      </div>
+      <h3 className="font-mono text-xs sm:text-sm uppercase tracking-wider text-text-primary mb-4 sm:mb-6">
+        {t('featured.label')}
+      </h3>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
         {FEATURED_STUDIES.map((study, index) => {
@@ -75,7 +72,7 @@ export const FeaturedProjects = () => {
                   {study.tech.slice(0, wide ? 6 : 4).map((tech) => (
                     <li
                       key={tech}
-                      className="px-2 py-0.5 rounded border border-line font-mono text-[10px] sm:text-xs text-accent-trace-text"
+                      className="px-2 py-0.5 rounded border border-line font-mono text-[11px] sm:text-xs text-accent-trace-text"
                     >
                       {tech}
                     </li>

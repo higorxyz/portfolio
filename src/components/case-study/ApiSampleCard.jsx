@@ -28,12 +28,12 @@ const RESPONSE_COMPACT = `200 OK
 
 const Pane = ({ label, children, compact }) => (
   <div className="min-w-0">
-    <p className={`font-mono text-[10px] sm:text-[11px] uppercase tracking-wide text-accent-signal-text px-4 ${compact ? 'pt-2' : 'pt-3'}`}>
+    <p className={`font-mono text-[11px] uppercase tracking-wide text-accent-signal-text px-4 ${compact ? 'pt-2' : 'pt-3'}`}>
       {label}
     </p>
     <pre
       className={`font-mono text-text-secondary whitespace-pre overflow-x-auto px-4 ${compact ? 'pb-2.5 pt-1' : 'pb-4 pt-2'} ${
-        compact ? 'text-[10px] sm:text-[11px] leading-relaxed' : 'text-xs sm:text-sm leading-relaxed'
+        compact ? 'text-[11px] leading-relaxed' : 'text-xs sm:text-sm leading-relaxed'
       }`}
     >
       {children}

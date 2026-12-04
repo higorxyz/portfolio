@@ -1,5 +1,4 @@
-import { sectionNumber } from '../../config/sections';
-import { Code } from 'lucide-react';
+import { SectionHeader } from '../common/SectionHeader';
 import { useLanguage } from '../../hooks/useLanguage';
 import { RevealText } from '../common/RevealText';
 
@@ -67,18 +66,7 @@ export const SkillsSection = () => {
   return (
     <section id="skills" className="py-12 sm:py-16 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
-        <div className="mb-8 sm:mb-10">
-          <div className="flex items-center justify-center sm:justify-start gap-3 mb-2">
-            <span className="font-mono text-xs text-accent-signal-text">{sectionNumber('skills')} /</span>
-            <Code className="text-accent-trace-text w-5 h-5 sm:w-6 sm:h-6" />
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-text-primary">
-              {t('skills.title')}
-            </h2>
-          </div>
-          <p className="text-center sm:text-left text-text-secondary text-sm sm:text-base max-w-2xl sm:pl-10">
-            {t('skills.subtitle')}
-          </p>
-        </div>
+        <SectionHeader id="skills" title={t('skills.title')} subtitle={t('skills.subtitle')} />
 
         <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-8 lg:gap-16 items-start">
           <div className="border-t border-line">

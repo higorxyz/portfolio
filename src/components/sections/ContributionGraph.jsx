@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useContributions } from '../../hooks/useContributions';
 import { useTheme } from '../../hooks/useTheme';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -126,6 +126,13 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
   const { t, language } = useLanguage();
   const { map, total, loading } = useContributions(username);
   const contributionMap = useMemo(() => map || new Map(), [map]);
+  // No celular o gráfico rola na horizontal: abre já no fim (meses recentes),
+  // não em novembro do ano passado.
+  const scrollRef = useRef(null);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!loading && el) el.scrollLeft = el.scrollWidth;
+  }, [loading]);
 
   const isDarkMode = theme === 'dark';
   const locale = language === 'en' ? 'en-US' : 'pt-BR';
@@ -189,7 +196,7 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
   if (loading) {
     return (
       <div className={`rounded-lg p-4 sm:p-6 border ${
-        'bg-bg-surface border-line shadow-lg'
+        'bg-bg-surface border-line'
       }`}>
         <h3 className={`text-xs sm:text-sm font-normal mb-3 sm:mb-4 ${
           'text-text-secondary'
@@ -224,7 +231,7 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
 
   return (
     <div className={`rounded-lg p-4 sm:p-5 border ${
-      'bg-bg-surface border-line shadow-lg'
+      'bg-bg-surface border-line'
     }`}>
       <div className="flex flex-col items-center gap-2">
         <div className="w-full max-w-[940px] flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 border-b border-line pb-4">
@@ -232,7 +239,7 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
             <p className="font-mono text-xs text-accent-signal-text mb-1">GITHUB / ACTIVITY</p>
             <h3 className="text-base sm:text-lg font-semibold text-text-primary">{t('contributions.heading')}</h3>
           </div>
-          <span className="font-mono text-[10px] sm:text-xs text-text-secondary">github.com/{username}</span>
+          <span className="font-mono text-[11px] sm:text-xs text-text-secondary">github.com/{username}</span>
         </div>
         <div
           className={`w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm sm:text-base ${
@@ -251,7 +258,7 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
           </div>
         </div>
 
-        <div className="w-full overflow-x-auto contribution-graph-scroll">
+        <div ref={scrollRef} className="w-full overflow-x-auto contribution-graph-scroll">
           <div className="min-w-max mx-auto px-2">
             <div className="flex gap-3" style={graphRowStyle}>
               <div

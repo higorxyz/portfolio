@@ -71,19 +71,6 @@
   50% { opacity: 0.4; }
 }
 
-/* ===== Utilitários compartilhados (sem mudança de comportamento) ===== */
-
-.card-motion {
-  transition: box-shadow 0.3s ease,
-              background 0.3s ease,
-              border-color 0.3s ease;
-  will-change: transform, box-shadow;
-}
-
-.card-motion-input {
-  transition: border-color 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
-}
-
 /* Grid de fundo estilo blueprint/papel milimetrado — só onde referenciado
    via className="bg-blueprint-grid" (Hero). Opacidade baixa de propósito. */
 .bg-blueprint-grid {
@@ -96,12 +83,6 @@
 
 .light-theme .bg-blueprint-grid {
   opacity: 0.12;
-}
-
-/* No modo claro, halos decorativos (blur-3xl) ficam pesados com 10-12% de
-   opacidade. Reduz pra ~4% pra funcionarem como reflexos perolados sutis. */
-.light-theme .blur-3xl {
-  opacity: 0.35;
 }
 
 /* Reduced motion: desativa a sequência de entrada e reveals */
