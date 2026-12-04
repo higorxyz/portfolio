@@ -8,6 +8,8 @@ import { CV_FILES } from '../../config';
 import {
   linkBoxes,
   fitScale,
+  defaultScale,
+  READABLE_SCALE,
   canvasPixelRatio,
   MIN_SCALE,
   MAX_SCALE,
@@ -148,13 +150,15 @@ export const CVPreviewModal = ({ isOpen, onClose }) => {
   const [renderedCount, setRenderedCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
-  // zoom === null → acompanha a largura do painel; número → zoom escolhido.
+  // zoom === null → automático (largura no desktop, legível no celular);
+  // número → zoom escolhido.
   const [zoom, setZoom] = useState(null);
   const [fit, setFit] = useState(1);
 
   const cv = CV_FILES[language] || CV_FILES.pt;
   const { pages, TextLayer, docId } = documentState;
-  const scale = zoom ?? fit;
+  const scale = zoom ?? defaultScale(fit);
+  const isFitWidth = Math.abs(scale - fit) < 0.01;
 
   useEffect(() => {
     if (!isOpen) {
@@ -239,7 +243,7 @@ export const CVPreviewModal = ({ isOpen, onClose }) => {
   // desativado perde o foco e ele cairia fora do modal (focus trap).
   const changeZoom = (delta) =>
     setZoom((current) =>
-      roundScale(Math.min(MAX_SCALE, Math.max(MIN_SCALE, (current ?? fit) + delta)))
+      roundScale(Math.min(MAX_SCALE, Math.max(MIN_SCALE, (current ?? defaultScale(fit)) + delta)))
     );
 
   const handlePageRendered = useCallback((id) => {
@@ -288,9 +292,16 @@ export const CVPreviewModal = ({ isOpen, onClose }) => {
               >
                 <ZoomOut size={17} />
               </button>
-              <span className="hidden sm:inline font-mono text-xs text-text-secondary min-w-10 text-center">
+              {/* A porcentagem alterna entre "ajustar à largura" e o tamanho legível. */}
+              <button
+                type="button"
+                onClick={() => setZoom(isFitWidth ? Math.max(READABLE_SCALE, fit) : fit)}
+                aria-label={isFitWidth ? t('cv.readable') : t('cv.fitWidth')}
+                title={isFitWidth ? t('cv.readable') : t('cv.fitWidth')}
+                className="h-9 px-2 rounded-lg font-mono text-xs text-text-secondary hover:text-text-primary hover:bg-bg-surface-hover min-w-12 text-center transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-signal"
+              >
                 {Math.round(scale * 100)}%
-              </span>
+              </button>
               <button
                 type="button"
                 onClick={() => canZoomIn && changeZoom(ZOOM_STEP)}

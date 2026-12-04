@@ -1,4 +1,5 @@
 import { useMemo, useState, useCallback } from 'react';
+import { REPO_DESCRIPTIONS_PT } from '../config/repoDescriptions';
 
 // No celular os cards empilham em uma coluna — 6 de uma vez deixam a página
 // longa demais, então começa com 3 e o "Ver mais" carrega o resto.
@@ -30,7 +31,9 @@ export const useProjectFilters = (projects = []) => {
         const matchName = name && name.toLowerCase().includes(search);
         const matchTitle = title && title.toLowerCase().includes(search);
         const matchTech = tech.some((item) => item && item.toLowerCase().includes(search));
-        const matchDesc = description.toLowerCase().includes(search);
+        // Busca nas duas línguas: a descrição do GitHub (inglês) e a tradução do site.
+        const ptDescription = REPO_DESCRIPTIONS_PT[(project.repoName || '').toLowerCase()] || '';
+        const matchDesc = description.toLowerCase().includes(search) || ptDescription.toLowerCase().includes(search);
         return matchName || matchTitle || matchTech || matchDesc;
       });
     }

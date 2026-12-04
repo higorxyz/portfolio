@@ -6,6 +6,8 @@ import { localizeText } from '../../config/caseStudies';
 /**
  * Diagrama de arquitetura orientado a dados: camadas em ordem de fluxo,
  * lado a lado a partir de md (setas →) e empilhadas no celular (setas ↓).
+ * Cada coluna tem a altura do próprio conteúdo, centralizada: esticar todas
+ * até a mais alta deixava colunas de uma caixa quase vazias.
  * HTML/CSS com os tokens do tema, então acompanha claro/escuro.
  */
 export const ArchitectureDiagram = ({ diagram }) => {
@@ -17,7 +19,7 @@ export const ArchitectureDiagram = ({ diagram }) => {
   return (
     <figure>
     <div
-      className="flex flex-col md:flex-row md:items-stretch gap-2 md:gap-0"
+      className="flex flex-col md:flex-row md:items-center gap-2 md:gap-0"
       role="list"
     >
       {layers.map((layer, index) => (

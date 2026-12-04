@@ -4,6 +4,7 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { ReadmeModal } from '../modals/ReadmeModal';
 import { primaryRepoLink, repoTopics, visibleRepoStats } from '../../utils/repo';
 import { textLink } from '../ui/buttons';
+import { repoDescription } from '../../config/repoDescriptions';
 
 const STAT_ICONS = { stars: Star, forks: GitFork };
 
@@ -11,7 +12,8 @@ const STAT_ICONS = { stars: Star, forks: GitFork };
 // dos cards de destaque: etiquetas mono de canto reto, sem logo colorido de
 // linguagem, duas ações. Clicar no card abre o modal de detalhes.
 export const RepoCard = ({ project, onSelect }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const description = repoDescription(project, language);
   const [readmeOpen, setReadmeOpen] = useState(false);
   const titleRef = useRef(null);
   const primary = primaryRepoLink(project);
@@ -65,8 +67,8 @@ export const RepoCard = ({ project, onSelect }) => {
         </button>
       </h3>
 
-      <p className={`text-sm leading-relaxed line-clamp-3 mb-4 ${project.description ? 'text-text-secondary' : 'text-text-secondary italic'}`}>
-        {project.description || t('projects.noDescription')}
+      <p className={`text-sm leading-relaxed line-clamp-3 mb-4 ${description ? 'text-text-secondary' : 'text-text-secondary italic'}`}>
+        {description || t('projects.noDescription')}
       </p>
 
       {(topics.length > 0 || stats.length > 0) && (
