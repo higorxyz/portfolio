@@ -21,10 +21,6 @@ export const scrollProgress = (top, height, viewport, { start = 0.85, end = 0.35
   return clamp01((startY - top) / (startY - endY));
 };
 
-/** Quantos de `total` itens estão acesos para um progresso de 0 a 1. */
-export const revealedCount = (progress, total) =>
-  total > 0 ? Math.round(clamp01(progress) * total) : 0;
-
 /**
  * Quadro do efeito de digitação num instante: cada linha é digitada, fica
  * inteira por `holdMs`, some por `gapMs` e dá lugar à próxima, em ciclo.

@@ -1,4 +1,6 @@
+import { ArrowUpRight } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
+import { textLink } from '../ui/buttons';
 
 const LINKS = [
   { label: 'email', href: 'mailto:dev.higorxyz@gmail.com', external: false },
@@ -6,8 +8,7 @@ const LINKS = [
   { label: 'github', href: 'https://github.com/higorxyz', external: true }
 ];
 
-const linkClass =
-  'inline-flex items-center px-3 py-1.5 rounded border border-line font-mono text-xs sm:text-sm text-text-secondary hover:text-text-primary hover:border-accent-signal transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-signal';
+const linkClass = textLink(true);
 
 // Rodapé que fecha a página no mesmo tom do card build-log do hero: um
 // `echo` no terminal com o cursor piscando, seguido dos links de contato.
@@ -31,7 +32,7 @@ export const SiteFooter = ({ onOpenCV }) => {
           </p>
         </div>
 
-        <nav aria-label={t('footer.links')} className="flex flex-wrap gap-2 sm:gap-3 mb-10 sm:mb-12">
+        <nav aria-label={t('footer.links')} className="flex flex-wrap gap-x-6 gap-y-2 mb-10 sm:mb-12">
           {LINKS.map(({ label, href, external }) => (
             <a
               key={label}
@@ -39,12 +40,12 @@ export const SiteFooter = ({ onOpenCV }) => {
               className={linkClass}
               {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             >
-              [ {label} ]
+              {label} {external && <ArrowUpRight size={14} aria-hidden="true" />}
             </a>
           ))}
           {onOpenCV && (
             <button type="button" onClick={onOpenCV} className={linkClass}>
-              [ {t('footer.cv')} ]
+              {t('footer.cv')}
             </button>
           )}
         </nav>

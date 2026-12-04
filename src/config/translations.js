@@ -33,7 +33,7 @@ export const translations = {
     
     'stats.liveLabel': 'Status ao vivo — dados do GitHub',
     'stats.projects': 'Projetos no GitHub',
-    'stats.experience': 'Anos de experiência',
+    'stats.semester': 'semestre de Engenharia de Software',
     'stats.contributions': 'Contribuições em 12 meses',
     'stats.live': 'Projetos com deploy',
     'nav.backToTop': 'Voltar ao topo',
@@ -42,30 +42,11 @@ export const translations = {
     
     'about.title': 'Sobre mim',
     'about.subtitle': 'Engenharia de Software | Desenvolvimento Web | IA & Dados',
+    'about.snippetCaption': 'Trecho real do AlertaSP: o que pode chegar à IA é decidido por esta matriz, não pelo modelo. Dado pessoal só sai mascarado.',
+    'about.snippetSource': 'ver o arquivo no GitHub',
     'about.card1.text': 'Sou estudante de Engenharia de Software na FIAP, com experiência prática no desenvolvimento de aplicações web e APIs REST. Tenho interesse em construir soluções claras e orientadas a problemas reais.',
     'about.card2.text': 'Minha base técnica inclui Python, C#, SQL, React, .NET, Node.js e bancos de dados como PostgreSQL, MySQL e MongoDB, além de integração com APIs e ferramentas de desenvolvimento.',
     'about.card3.text': 'Atualmente direciono minha formação para Inteligência Artificial, Machine Learning e análise de dados, buscando uma oportunidade de estágio ou nível júnior em tecnologia.',
-    'about.codeBlock': `const developer = {
-  name: "Higor Batista",
-  role: "Software Development / AI & Data",
-  location: "São Paulo, Brasil",
-  github: "higorxyz",
-  repos: {repos},
-  code: [
-    "Python", "C#", "JavaScript",
-    "TypeScript", "SQL"
-  ],
-  backend: [
-    "ASP.NET Core", ".NET", "Node.js",
-    "REST APIs", "JWT"
-  ],
-  frontend: [
-    "React", "Next.js", "Vite",
-    "Tailwind CSS"
-  ],
-  data: ["PostgreSQL", "MySQL", "MongoDB"],
-  currentFocus: "AI, ML & Data"
-};`,
     'about.downloadCV': 'Ver currículo',
     'nav.openMenu': 'Abrir menu',
     'nav.closeMenu': 'Fechar menu',
@@ -73,6 +54,7 @@ export const translations = {
     'cv.zoomIn': 'Aumentar zoom',
     'cv.fitWidth': 'Ajustar à largura',
     'cv.readable': 'Tamanho legível (100%)',
+    'cv.swipeHint': 'Deslize para os lados para ler a linha inteira',
     'cv.zoomOut': 'Reduzir zoom',
     'cv.loading': 'Carregando currículo...',
     'cv.error': 'Não foi possível renderizar o currículo.',
@@ -140,7 +122,6 @@ export const translations = {
     'projects.all': 'Todos',
     'projects.filter': 'Filtrar por',
     'projects.live': 'Live',
-    'projects.repo': 'Repo',
     'projects.viewMoreGitHub': 'Ver mais no GitHub',
     'projects.noResults': 'Nenhum projeto encontrado',
     'projects.noData': 'Nenhum projeto disponível no momento.',
@@ -168,11 +149,9 @@ export const translations = {
     'skills.frontend': 'Frontend',
     'skills.data': 'Dados & IA',
     'skills.tools': 'Ferramentas',
-    'skills.noteLabel': 'COMO EU TRABALHO',
-    'skills.noteTitle': 'Tecnologia é meio. O problema vem primeiro.',
     'skills.noteText': 'Minha base é desenvolvimento web, APIs REST e bancos de dados, construída na prática: em projetos pessoais e nos desafios da FIAP, que tratam de problemas reais. De uns tempos pra cá venho puxando isso também pra IA e ML, sempre partindo de um problema concreto pra resolver.',
-    'skills.noteOne': 'Construção prática',
-    'skills.noteTwo': 'Aprendizado contínuo',
+    'skills.proofLabel': 'NA PRÁTICA',
+    'skills.proofTitle': 'Onde cada stack já virou projeto',
 
     'timeline.title': 'Trajetória',
     'timeline.subtitle': 'Onde trabalho, onde estudo e por onde já passei.',
@@ -237,7 +216,7 @@ export const translations = {
     
     'stats.liveLabel': 'Live status — data from GitHub',
     'stats.projects': 'GitHub Projects',
-    'stats.experience': 'Years of experience',
+    'stats.semester': 'semester of Software Engineering',
     'stats.contributions': 'Contributions (12 mo)',
     'stats.live': 'Deployed projects',
     'nav.backToTop': 'Back to top',
@@ -246,30 +225,11 @@ export const translations = {
     
     'about.title': 'About me',
     'about.subtitle': 'Software Engineering | Web Development | AI & Data',
+    'about.snippetCaption': 'A real excerpt from AlertaSP: what may reach the AI is decided by this matrix, not by the model. Personal data only leaves masked.',
+    'about.snippetSource': 'view the file on GitHub',
     'about.card1.text': 'I am a Software Engineering student at FIAP with hands-on experience developing web applications and REST APIs. I am interested in building clear solutions for real problems.',
     'about.card2.text': 'My technical foundation includes Python, C#, SQL, React, .NET, Node.js and databases such as PostgreSQL, MySQL and MongoDB, along with API integration and development tools.',
     'about.card3.text': 'I am currently directing my studies toward Artificial Intelligence, Machine Learning and data analysis, while seeking an internship or junior opportunity in technology.',
-    'about.codeBlock': `const developer = {
-  name: "Higor Batista",
-  role: "Software Development / AI & Data",
-  location: "São Paulo, Brazil",
-  github: "higorxyz",
-  repos: {repos},
-  code: [
-    "Python", "C#", "JavaScript",
-    "TypeScript", "SQL"
-  ],
-  backend: [
-    "ASP.NET Core", ".NET", "Node.js",
-    "REST APIs", "JWT"
-  ],
-  frontend: [
-    "React", "Next.js", "Vite",
-    "Tailwind CSS"
-  ],
-  data: ["PostgreSQL", "MySQL", "MongoDB"],
-  currentFocus: "AI, ML & Data"
-};`,
     'about.downloadCV': 'View CV',
     'nav.openMenu': 'Open menu',
     'nav.closeMenu': 'Close menu',
@@ -277,6 +237,7 @@ export const translations = {
     'cv.zoomIn': 'Zoom in',
     'cv.fitWidth': 'Fit to width',
     'cv.readable': 'Readable size (100%)',
+    'cv.swipeHint': 'Swipe sideways to read full lines',
     'cv.zoomOut': 'Zoom out',
     'cv.loading': 'Loading resume...',
     'cv.error': 'Unable to render the resume.',
@@ -344,7 +305,6 @@ export const translations = {
     'projects.all': 'All',
     'projects.filter': 'Filter by',
     'projects.live': 'Live',
-    'projects.repo': 'Repo',
     'projects.viewMoreGitHub': 'View more on GitHub',
     'projects.noResults': 'No projects found',
     'projects.noData': 'No projects are available right now.',
@@ -372,11 +332,9 @@ export const translations = {
     'skills.frontend': 'Frontend',
     'skills.data': 'Data & AI',
     'skills.tools': 'Tools',
-    'skills.noteLabel': 'HOW I WORK',
-    'skills.noteTitle': 'Technology is the means. The problem comes first.',
     'skills.noteText': "My foundation is web development, REST APIs and databases, built by doing: in personal projects and in FIAP challenges that tackle real problems. Lately I've been pulling that toward AI and ML too, always starting from an actual problem to solve.",
-    'skills.noteOne': 'Hands-on building',
-    'skills.noteTwo': 'Continuous learning',
+    'skills.proofLabel': 'IN PRACTICE',
+    'skills.proofTitle': 'Where each stack became a project',
 
     'timeline.title': 'Journey',
     'timeline.subtitle': 'Where I work, where I study and where I have been.',

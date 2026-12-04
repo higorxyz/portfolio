@@ -331,6 +331,13 @@ export const CVPreviewModal = ({ isOpen, onClose }) => {
               </button>
             </div>
           </header>
+          {/* No celular o currículo abre a 100% (legível) e passa da largura da
+              tela: avisa que dá para deslizar, para o corte não parecer defeito. */}
+          {scale > fit + 0.01 && (
+            <p className="sm:hidden flex items-center justify-center gap-2 px-4 py-1.5 border-b border-line bg-bg-surface font-mono text-[11px] text-text-secondary">
+              {t('cv.swipeHint')} <span aria-hidden="true">↔</span>
+            </p>
+          )}
 
           <div ref={scrollRef} className="relative flex-1 overflow-auto [scrollbar-gutter:stable] bg-bg-primary p-3 sm:p-8">
             {/* w-max + min-w-full: centraliza quando cabe e deixa rolar para os

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { scrollProgress, revealedCount, typewriterFrame, formatLocalTime } from '../src/utils/motion.js';
+import { scrollProgress, typewriterFrame, formatLocalTime } from '../src/utils/motion.js';
 
 test('scrollProgress: 0 antes de entrar, 1 depois de passar, linear no meio', () => {
   const vh = 1000;
@@ -18,15 +18,6 @@ test('scrollProgress aceita start/end e nunca devolve NaN', () => {
   assert.equal(scrollProgress(0, 0, 1000, { start: 1, end: 0 }), 1);
   assert.equal(scrollProgress(100, 0, 0), 1);
   assert.ok(Number.isFinite(scrollProgress(0, 0, 1000, { start: 0.5, end: 0.5 })));
-});
-
-test('revealedCount arredonda e fica entre 0 e total', () => {
-  assert.equal(revealedCount(0, 8), 0);
-  assert.equal(revealedCount(1, 8), 8);
-  assert.equal(revealedCount(0.5, 8), 4);
-  assert.equal(revealedCount(-1, 8), 0);
-  assert.equal(revealedCount(2, 8), 8);
-  assert.equal(revealedCount(0.5, 0), 0);
 });
 
 test('typewriterFrame digita, segura, apaga e passa para a próxima linha', () => {

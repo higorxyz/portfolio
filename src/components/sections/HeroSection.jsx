@@ -8,14 +8,6 @@ import { withSemester } from '../../utils/semester';
 import { BuildLogCard } from './BuildLogCard';
 import { button } from '../ui/buttons';
 
-// Faixa de tecnologias no pé do hero (mesma stack do currículo). É
-// decorativa: a lista completa está na seção de Habilidades.
-const STACK = [
-  'Python', 'C#', 'TypeScript', 'JavaScript', 'SQL', 'ASP.NET Core', '.NET', 'Node.js',
-  'React', 'Next.js', 'Vite', 'Tailwind CSS', 'PostgreSQL', 'MySQL', 'MongoDB',
-  'Docker', 'Git', 'GitHub Actions', 'xUnit', 'Playwright'
-];
-
 const SOCIALS = [
   { href: 'https://github.com/higorxyz', label: 'GitHub', Icon: Github, external: true },
   { href: 'https://www.linkedin.com/in/higorbatista', label: 'LinkedIn', Icon: Linkedin, external: true },
@@ -62,18 +54,16 @@ export const HeroSection = ({ onNavigate }) => {
       />
 
       <div className="relative flex-1 flex flex-col justify-center max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-8">
-          <p className="inline-flex items-center gap-2.5 rounded-full border border-line bg-bg-surface/70 px-3 py-1.5 text-xs sm:text-sm">
-            <span className="relative flex w-2 h-2" aria-hidden="true">
-              <span className="relative inline-flex w-2 h-2 rounded-full bg-accent-signal" />
-            </span>
-            <span className="font-mono uppercase text-accent-signal-text">{t('hero.now')}:</span>
-            <span className="text-text-primary">{withSemester(t('hero.nowText'), language)}</span>
-          </p>
-          <p className="hidden sm:block font-mono text-xs text-text-secondary">
-            {t('hero.localTime')} · <time>{time}</time> BRT
-          </p>
-        </div>
+        {/* Uma linha só de status (antes: selo em pílula + relógio separado). */}
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs sm:text-sm text-text-secondary mb-6 sm:mb-8">
+          <span className="w-1.5 h-1.5 rounded-full bg-accent-signal" aria-hidden="true" />
+          <span className="uppercase text-accent-signal-text">{t('hero.now')}:</span>
+          <span className="text-text-primary">{withSemester(t('hero.nowText'), language)}</span>
+          <span aria-hidden="true">·</span>
+          <span>
+            {t('hero.localTime')}, <time>{time}</time>
+          </span>
+        </p>
 
         <p className="font-mono text-xs sm:text-sm text-accent-signal-text mb-3">
           {sectionNumber('home')} / {t('hero.eyebrow')}
@@ -128,21 +118,6 @@ export const HeroSection = ({ onNavigate }) => {
           </div>
         </div>
 
-      </div>
-
-      <div className="marquee relative border-y border-line bg-bg-surface/50 py-3" aria-hidden="true">
-        <div className="marquee-track">
-          {[0, 1].map((copy) => (
-            <ul key={copy} className="flex shrink-0 items-center">
-              {STACK.map((tech) => (
-                <li key={tech} className="flex items-center font-mono text-xs sm:text-sm uppercase tracking-[0.15em] text-text-secondary">
-                  <span className="px-5">{tech}</span>
-                  <span className="text-accent-signal-text">·</span>
-                </li>
-              ))}
-            </ul>
-          ))}
-        </div>
       </div>
     </section>
   );

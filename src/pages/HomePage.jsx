@@ -189,7 +189,7 @@ function HomePage() {
           <main>
             <HeroSection onNavigate={scrollToSection} />
             <StatsSection stats={stats} loading={loading} error={error} username={GITHUB_USERNAME} />
-            <AboutSection stats={stats} />
+            <AboutSection />
             <TimelineSection />
             <ProjectsSection
               projects={projects}

@@ -94,7 +94,7 @@ export const ReadmeModal = ({ repoName, title, githubUrl, isOpen, onClose }) => 
             )}
 
             {state.status === 'ready' && (
-              <article className="max-w-3xl mx-auto border border-line bg-bg-surface rounded-lg p-5 sm:p-8">
+              <article className="max-w-3xl mx-auto">
                 <div
                   className="readme-content"
                   dangerouslySetInnerHTML={{ __html: state.html }}

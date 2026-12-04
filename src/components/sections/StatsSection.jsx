@@ -1,6 +1,7 @@
 import { useLanguage } from '../../hooks/useLanguage';
 import { useContributions } from '../../hooks/useContributions';
 import { StatCardSkeleton } from '../ui';
+import { fiapSemester, semesterOrdinal } from '../../utils/semester';
 
 // Elemento-assinatura do site: os dados vêm ao vivo da API do GitHub
 // (via /api/github-stats), então o visual assume isso — um painel de
@@ -25,7 +26,9 @@ export const StatsSection = ({ stats, loading, error, username = 'higorxyz' }) =
     { value: error ? '—' : stats.publicRepos, label: t('stats.projects') },
     { value: contributionsValue, label: t('stats.contributions') },
     { value: error ? '—' : stats.liveProjects, label: t('stats.live') },
-    { value: 2, suffix: '+', label: t('stats.experience') },
+    // Semestre calculado pela data: verificável, ao contrário de "2+ anos de
+    // experiência", que seria comparado com a Trajetória.
+    { value: semesterOrdinal(fiapSemester(), language), label: t('stats.semester') },
   ];
 
   return (

@@ -31,3 +31,27 @@ export const repoDescription = (project, language) =>
   (language === 'pt' && REPO_DESCRIPTIONS_PT[(project.repoName || '').toLowerCase()]) ||
   project.description ||
   '';
+
+// Títulos legíveis para repositórios cujo nome no GitHub é cru
+// ("sql-analisespatologicas" virava "Sql Analisespatologicas").
+const REPO_TITLES = {
+  portfolio: { pt: 'Portfólio', en: 'Portfolio' },
+  'sql-analisespatologicas': { pt: 'Análises Patológicas (SQL)', en: 'Pathology Analyses (SQL)' },
+  'projeto-gs---cauda': { pt: 'CAUDA — peixe-robô', en: 'CAUDA — robot fish' },
+  'nodered-weather': { pt: 'Node-RED Weather', en: 'Node-RED Weather' },
+  'checkpoint_06-ds': { pt: 'Clusterização (Checkpoint 6)', en: 'Clustering (Checkpoint 6)' },
+  'cp5-datascience': { pt: 'House Prices (Checkpoint 5)', en: 'House Prices (Checkpoint 5)' },
+  checkpoint01csharp: { pt: 'Calculadora em C# (Checkpoint 1)', en: 'C# Calculator (Checkpoint 1)' },
+  'sprint03-dynamic': { pt: 'Controle de Insumos (Sprint 3)', en: 'Supply Tracking (Sprint 3)' },
+  'sprint04-dynamic': { pt: 'Estoque com Programação Dinâmica (Sprint 4)', en: 'Stock with Dynamic Programming (Sprint 4)' },
+  'simulador-ocorrencias': { pt: 'Simulador de Queimadas', en: 'Wildfire Response Simulator' },
+  cervejariaapi: { pt: 'Cervejaria API', en: 'Brewery API' },
+  reorbitaapi: { pt: 'REORBITA API', en: 'REORBITA API' },
+  reorbitacyber: { pt: 'REORBITA Cyber', en: 'REORBITA Cyber' },
+  reactstart: { pt: 'ReactStart', en: 'ReactStart' },
+  registradora: { pt: 'Caixa Registradora', en: 'Cash Register' }
+};
+
+/** Título para o idioma da página: o legível quando houver, senão o gerado do nome. */
+export const repoTitle = (project, language) =>
+  REPO_TITLES[(project.repoName || '').toLowerCase()]?.[language === 'en' ? 'en' : 'pt'] || project.title;
