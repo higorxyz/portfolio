@@ -23,7 +23,7 @@ export const SearchBar = ({ onSearch, totalResults, placeholder }) => {
           onChange={(event) => handleSearch(event.target.value)}
           placeholder={label}
           aria-label={label}
-          className="flex-1 min-w-0 bg-transparent text-sm text-text-primary placeholder:text-text-secondary/70 outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="flex-1 min-w-0 bg-transparent text-sm text-text-primary placeholder:text-text-secondary outline-none [&::-webkit-search-cancel-button]:hidden"
         />
         {searchTerm && (
           <button
@@ -37,15 +37,17 @@ export const SearchBar = ({ onSearch, totalResults, placeholder }) => {
         )}
       </div>
 
-      {searchTerm && (
-        <p className="mt-2 font-mono text-xs text-text-secondary" role="status">
-          {totalResults === 0
+      {/* Sempre no DOM: leitores de tela só anunciam mudanças numa região
+          de status que já existia. */}
+      <p className="mt-2 min-h-4 font-mono text-xs text-text-secondary empty:mt-0 empty:min-h-0" role="status">
+        {searchTerm
+          ? totalResults === 0
             ? t('projects.noResults')
             : totalResults === 1
               ? t('projects.oneResult')
-              : t('projects.multipleResults').replace('{count}', totalResults)}
-        </p>
-      )}
+              : t('projects.multipleResults').replace('{count}', totalResults)
+          : ''}
+      </p>
     </div>
   );
 };

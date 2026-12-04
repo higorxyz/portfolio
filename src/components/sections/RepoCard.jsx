@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowUpRight, FileText, Star, GitFork } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { ReadmeModal } from '../modals/ReadmeModal';
@@ -12,6 +12,7 @@ const STAT_ICONS = { stars: Star, forks: GitFork };
 export const RepoCard = ({ project, onSelect }) => {
   const { t } = useLanguage();
   const [readmeOpen, setReadmeOpen] = useState(false);
+  const titleRef = useRef(null);
   const primary = primaryRepoLink(project);
   const topics = repoTopics(project).slice(0, 3);
   const stats = visibleRepoStats(project);
@@ -21,7 +22,14 @@ export const RepoCard = ({ project, onSelect }) => {
 
   return (
     <article
-      onClick={() => onSelect(project)}
+      onClick={() => {
+        // Selecionar o texto da descrição não deve abrir o modal.
+        if (window.getSelection()?.toString()) return;
+        // Foco no título antes de abrir: ao fechar, o modal devolve o foco
+        // para cá, e não para o topo da página.
+        titleRef.current?.focus();
+        onSelect(project);
+      }}
       className="group relative flex flex-col border border-line bg-bg-surface rounded-lg p-5 cursor-pointer transition-colors hover:border-accent-trace/60 has-[h3_button:focus-visible]:ring-2 has-[h3_button:focus-visible]:ring-accent-signal"
     >
       <div className="flex items-center justify-between gap-3 mb-3 font-mono text-xs">
@@ -41,6 +49,7 @@ export const RepoCard = ({ project, onSelect }) => {
       <h3 className="mb-2">
         {/* O botão no título é o alvo acessível do card inteiro. */}
         <button
+          ref={titleRef}
           type="button"
           onClick={(event) => {
             stop(event);
@@ -52,7 +61,7 @@ export const RepoCard = ({ project, onSelect }) => {
         </button>
       </h3>
 
-      <p className={`text-sm leading-relaxed line-clamp-3 mb-4 ${project.description ? 'text-text-secondary' : 'text-text-secondary/70 italic'}`}>
+      <p className={`text-sm leading-relaxed line-clamp-3 mb-4 ${project.description ? 'text-text-secondary' : 'text-text-secondary italic'}`}>
         {project.description || t('projects.noDescription')}
       </p>
 

@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { ArrowUp, X } from 'lucide-react';
 import { useGitHubData } from '../hooks/useGitHubData';
 import { useLanguage } from '../hooks/useLanguage';
-import { useTheme } from '../hooks/useTheme';
 import {
   HeroSection,
   StatsSection,
@@ -28,7 +27,6 @@ import { useContributions } from '../hooks/useContributions';
 
 function HomePage() {
   const { t, language } = useLanguage();
-  const { theme } = useTheme();
   const [activeSection, setActiveSection] = useState('home');
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
@@ -152,16 +150,14 @@ function HomePage() {
 
       <div>
         {error && !isErrorDismissed && (
-          <div role="status" className={`fixed top-20 right-4 sm:right-6 max-w-xs bg-bg-surface border px-3 py-2 text-xs shadow-lg z-50 ${
-            theme === 'dark' ? 'border-yellow-500/60 text-yellow-300' : 'border-yellow-600/60 text-yellow-800'
-          }`}>
+          <div role="status" className="fixed top-20 right-4 sm:right-6 max-w-xs rounded-lg bg-bg-surface border border-accent-signal/60 px-3 py-2 text-xs text-text-primary z-50">
              <div className="flex items-start gap-3">
-               <span><span className="font-mono text-yellow-500">STATUS / </span>{t(error)}</span>
+               <span><span className="font-mono text-accent-signal-text">STATUS / </span>{t(error)}</span>
                <button
                  type="button"
                  onClick={() => setIsErrorDismissed(true)}
                  aria-label={t('modal.close')}
-                 className="shrink-0 text-current/70 hover:text-current"
+                 className="shrink-0 text-text-secondary hover:text-text-primary"
                >
                  <X size={14} />
                </button>
