@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Circle } from 'lucide-react';
+import { Circle } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { typewriterFrame, prefersReducedMotion } from '../../utils/motion';
 
@@ -92,10 +92,6 @@ export const BuildLogCard = () => {
           <p className="mt-4 text-center text-[11px] text-text-secondary">{t('hero.diagramCaption')}</p>
         </div>
 
-        <div className="mt-5 pt-4 border-t border-line flex items-center justify-between text-xs">
-          <span className="text-text-secondary">{t('hero.availability')}</span>
-          <ArrowUpRight size={16} className="text-accent-signal-text" aria-hidden="true" />
-        </div>
       </div>
     </div>
   );
