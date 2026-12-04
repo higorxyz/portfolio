@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, ExternalLink, Github, PlayCircle } from 'lucide-
 // index, e reexportá-lo para um chunk lazy cria dependência circular.
 import { NavigationBar } from '../components/navigation/NavigationBar';
 import { ScrollProgressBar } from '../components/common/ScrollProgressBar';
+import { SiteFooter } from '../components/common/SiteFooter';
 import { ArchitectureDiagram } from '../components/case-study/ArchitectureDiagram';
 import { ScreenshotGallery } from '../components/case-study/ScreenshotGallery';
 import { ApiSampleCard } from '../components/case-study/ApiSampleCard';
@@ -184,9 +185,7 @@ export default function CaseStudyPage() {
         </nav>
       </main>
 
-      <footer className="border-t border-line py-6 px-4 text-center text-text-secondary text-xs sm:text-sm">
-        &copy; {new Date().getFullYear()} Higor Batista
-      </footer>
+      <SiteFooter onOpenCV={openCV} />
 
       {cvPreview}
     </div>

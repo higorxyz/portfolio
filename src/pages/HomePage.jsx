@@ -96,7 +96,9 @@ function HomePage() {
     const handleScroll = () => {
       if (!ticking) {
         window.requestAnimationFrame(() => {
-          setShowScrollTop(window.scrollY > 500);
+          // Some perto do fim: o rodapé já tem os links e o botão cobriria o copyright.
+          const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 320;
+          setShowScrollTop(window.scrollY > 500 && !nearBottom);
 
           if (!isScrolling) {
             updateActiveSection();
@@ -200,9 +202,11 @@ function HomePage() {
               type="button"
               onClick={scrollToTop}
               aria-label={t('nav.backToTop')}
-              className="fixed bottom-6 sm:bottom-8 right-6 sm:right-8 w-12 h-12 sm:w-14 sm:h-14 bg-accent-signal text-on-accent rounded-full flex items-center justify-center shadow-2xl transition-transform hover:-translate-y-1 z-50"
+              title={t('nav.backToTop')}
+              // A partir de 1320px a barra lateral de seções faz esse papel.
+              className="fixed bottom-5 right-5 z-50 w-11 h-11 min-[1320px]:hidden flex items-center justify-center rounded-lg border border-line bg-bg-surface/95 backdrop-blur text-text-primary hover:border-accent-signal transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-signal"
             >
-              <ArrowUp size={20} className="sm:w-6 sm:h-6" />
+              <ArrowUp size={18} aria-hidden="true" />
             </button>
           )}
 

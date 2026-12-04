@@ -83,13 +83,10 @@
 }
 
 /* Modo claro: console branco integrado ao site, com barra de título
-   levemente acinzentada pra dar hierarquia sem pesar. */
+   levemente acinzentada pra dar hierarquia sem pesar (sem sombra). */
 .light-theme .about-console {
   background: #ffffff;
   border: 1px solid var(--line-value);
-  box-shadow:
-    0 1px 3px rgba(15, 23, 42, 0.06),
-    0 4px 16px rgba(15, 23, 42, 0.04);
 }
 .light-theme .about-console-bar {
   background: #f1f5f9;
@@ -367,4 +364,15 @@
   background-color: var(--color-accent-signal);
   border-color: var(--color-accent-signal);
   box-shadow: 0 0 0 5px var(--color-accent-signal-dim);
+}
+
+/* Tipografia: sem palavra sozinha na última linha dos parágrafos e títulos
+   equilibrados em linhas parecidas. */
+p {
+  text-wrap: pretty;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }

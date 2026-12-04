@@ -1,12 +1,16 @@
-import { sectionNumber } from '../../config/sections';
 import { useCallback, useState } from 'react';
-import { Mail, Globe, Zap, Send } from 'lucide-react';
-import { SiGithub, SiLinkedin, SiInstagram } from 'react-icons/si';
+import { Send } from 'lucide-react';
 import emailjs from '@emailjs/browser';
 import { useLanguage } from '../../hooks/useLanguage';
 import { sendEmail } from '../../config';
+import { SectionHeader } from '../common/SectionHeader';
 
 const INITIAL_FORM = { name: '', email: '', message: '' };
+const EMAIL = 'dev.higorxyz@gmail.com';
+
+const fieldClass =
+  'w-full rounded-lg border border-line bg-bg-primary px-3.5 py-2.5 text-sm sm:text-base text-text-primary transition-colors focus:outline-none focus:border-accent-trace';
+const labelClass = 'block font-mono text-xs uppercase tracking-wider text-text-secondary mb-2';
 
 export const ContactSection = () => {
   const { t } = useLanguage();
@@ -16,176 +20,121 @@ export const ContactSection = () => {
   const handleFormChange = useCallback((event) => {
     const { name, value } = event.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    // Voltar a digitar depois de um erro limpa o aviso.
+    setFormStatus((status) => (status === 'error' ? '' : status));
   }, []);
 
   const handleFormSubmit = useCallback(async (event) => {
     event.preventDefault();
     setFormStatus('sending');
-
     try {
+      // Os campos se chamam name/email/message: é o que o template do EmailJS espera.
       await sendEmail(emailjs, event.target);
       setFormStatus('success');
       setFormData(INITIAL_FORM);
-      setTimeout(() => setFormStatus(''), 3000);
+      setTimeout(() => setFormStatus(''), 5000);
     } catch (error) {
       console.error('Erro ao enviar email:', error);
+      // O erro fica até a pessoa voltar a digitar: ele traz o email como saída.
       setFormStatus('error');
-      setTimeout(() => setFormStatus(''), 3000);
     }
   }, []);
+
+  const info = [
+    {
+      label: t('contact.email'),
+      value: (
+        <a href={`mailto:${EMAIL}`} className="text-accent-trace-text hover:underline underline-offset-2">
+          {EMAIL}
+        </a>
+      )
+    },
+    { label: t('contact.location'), value: t('contact.locationValue') },
+    { label: t('contact.availability'), value: t('contact.availabilityValue') }
+  ];
 
   return (
     <section id="contato" className="py-12 sm:py-16 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
-        <div className="mb-8 sm:mb-10">
-          <div className="flex items-center justify-center sm:justify-start gap-2 sm:gap-3 mb-2">
-            <span className="font-mono text-xs text-accent-signal-text">{sectionNumber('contato')} /</span>
-            <Mail className="text-accent-trace-text w-5 h-5 sm:w-6 sm:h-6" />
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-text-primary">
-              {t('contact.title')}
-            </h2>
-          </div>
-        <p className="text-center sm:text-left text-text-secondary text-sm sm:text-base md:text-lg mb-8 sm:mb-10 max-w-2xl sm:pl-11 leading-relaxed px-4 sm:px-0">
-          {t('contact.subtitle')}
-        </p>
-        </div>
+        <SectionHeader id="contato" title={t('contact.title')} subtitle={t('contact.subtitle')} />
 
-        <div className="grid md:grid-cols-2 gap-6 sm:gap-8 max-w-5xl mx-auto mb-6 sm:mb-10">
-          <div className="bg-bg-surface border border-line p-4 sm:p-6 rounded-lg">
-            <form onSubmit={handleFormSubmit} className="space-y-4 sm:space-y-5">
-              <div>
-                <label htmlFor="name" className="block text-text-secondary font-semibold text-sm mb-2">
-                  {t('contact.form.name')}
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleFormChange}
-                  placeholder={t('contact.form.name')}
-                  required
-                  className="card-motion-input w-full bg-bg-primary/50 border border-line text-text-primary px-3 sm:px-4 py-2 sm:py-3 rounded-lg text-sm sm:text-base focus:outline-none focus:border-accent-trace focus:shadow-lg"
-                />
-              </div>
-              <div>
-                <label htmlFor="email" className="block text-text-secondary font-semibold text-sm mb-2">
-                  {t('contact.form.email')}
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleFormChange}
-                  placeholder={t('contact.form.email')}
-                  required
-                  className="card-motion-input w-full bg-bg-primary/50 border border-line text-text-primary px-3 sm:px-4 py-2 sm:py-3 rounded-lg text-sm sm:text-base focus:outline-none focus:border-accent-trace focus:shadow-lg"
-                />
-              </div>
-              <div>
-                <label htmlFor="message" className="block text-text-secondary font-semibold text-sm mb-2">
-                  {t('contact.form.message')}
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  value={formData.message}
-                  onChange={handleFormChange}
-                  placeholder={t('contact.form.message')}
-                  rows="5"
-                  required
-                  className="card-motion-input w-full bg-bg-primary/50 border border-line text-text-primary px-3 sm:px-4 py-2 sm:py-3 rounded-lg text-sm sm:text-base focus:outline-none focus:border-accent-trace focus:shadow-lg resize-none"
-                />
-              </div>
+        <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-8 lg:gap-16 items-start">
+          <form onSubmit={handleFormSubmit} className="border border-line bg-bg-surface rounded-lg p-5 sm:p-6 space-y-5">
+            <div>
+              <label htmlFor="name" className={labelClass}>{t('contact.form.name')}</label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                autoComplete="name"
+                value={formData.name}
+                onChange={handleFormChange}
+                required
+                className={fieldClass}
+              />
+            </div>
+            <div>
+              <label htmlFor="email" className={labelClass}>{t('contact.form.email')}</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                autoComplete="email"
+                value={formData.email}
+                onChange={handleFormChange}
+                required
+                className={fieldClass}
+              />
+            </div>
+            <div>
+              <label htmlFor="message" className={labelClass}>{t('contact.form.message')}</label>
+              <textarea
+                id="message"
+                name="message"
+                value={formData.message}
+                onChange={handleFormChange}
+                rows="5"
+                required
+                className={`${fieldClass} resize-y min-h-32`}
+              />
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
               <button
                 type="submit"
                 disabled={formStatus === 'sending'}
-                className="w-full px-4 sm:px-6 py-2.5 sm:py-3 bg-accent-signal text-on-accent rounded-lg font-bold text-sm sm:text-base flex items-center justify-center gap-2 hover:-translate-y-0.5 transition-transform shadow-xl disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-accent-signal text-on-accent font-mono font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-signal focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface"
               >
                 {formStatus === 'sending' ? (
-                  <>
-                    <div className="w-4 h-4 sm:w-5 sm:h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    {t('contact.form.sending')}
-                  </>
-                ) : formStatus === 'success' ? (
-                  <>{t('contact.form.success')}</>
-                ) : formStatus === 'error' ? (
-                  <>{t('contact.form.errorShort')}</>
+                  <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" aria-hidden="true" />
                 ) : (
-                  <>
-                    <Send size={16} className="sm:w-[18px] sm:h-[18px]" />
-                    {t('contact.form.send')}
-                  </>
+                  <Send size={16} aria-hidden="true" />
                 )}
+                {formStatus === 'sending' ? t('contact.form.sending') : t('contact.form.send')}
               </button>
-              {formStatus === 'success' && (
-                <p className="text-green-400 text-center font-semibold text-sm">
-                  {t('contact.form.success')}
-                </p>
-              )}
-              {formStatus === 'error' && (
-                <p className="text-red-400 text-center font-semibold text-sm">
-                  {t('contact.form.error')}
-                </p>
-              )}
-            </form>
-          </div>
 
-          <div className="border-t border-line">
-            <div className="flex items-start gap-4 py-5 border-b border-line">
-              <Mail className="text-accent-trace-text w-5 h-5 mt-1 shrink-0" />
-              <div>
-                <h3 className="font-bold text-base mb-1">{t('contact.email')}</h3>
-                <p className="text-text-secondary text-sm">dev.higorxyz@gmail.com</p>
-              </div>
+              <p role="status" aria-live="polite" className="font-mono text-xs sm:text-sm">
+                {formStatus === 'success' && (
+                  <span className="text-accent-trace-text">{t('contact.form.success')}</span>
+                )}
+                {formStatus === 'error' && (
+                  <span className="text-accent-signal-text">
+                    {t('contact.form.error')}{' '}
+                    <a href={`mailto:${EMAIL}`} className="underline underline-offset-2">{EMAIL}</a>.
+                  </span>
+                )}
+              </p>
             </div>
-            <div className="flex items-start gap-4 py-5 border-b border-line">
-              <Globe className="text-accent-trace-text w-5 h-5 mt-1 shrink-0" />
-              <div>
-                <h3 className="font-bold text-base mb-1">{t('contact.location')}</h3>
-                <p className="text-text-secondary text-sm">{t('contact.locationValue')}</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-4 py-5 border-b border-line">
-              <Zap className="text-accent-signal-text w-5 h-5 mt-1 shrink-0" />
-              <div>
-                <h3 className="font-bold text-base mb-1">{t('contact.response')}</h3>
-                <p className="text-text-secondary text-sm">{t('contact.responseTime')}</p>
-              </div>
-            </div>
-          </div>
-        </div>
+          </form>
 
-        <div className="max-w-5xl mx-auto flex items-center gap-5 sm:gap-7 justify-end flex-wrap">
-          <span className="font-mono text-xs text-text-secondary">{t('contact.social')}</span>
-          <a
-            href="https://github.com/higorxyz"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-            className="card-motion w-11 h-11 bg-bg-surface border border-line rounded-lg flex items-center justify-center hover:border-accent-signal hover:-translate-y-1"
-          >
-            <SiGithub size={28} className="sm:w-8 sm:h-8" aria-hidden="true" />
-          </a>
-          <a
-            href="https://www.linkedin.com/in/higorbatista"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn"
-            className="card-motion w-11 h-11 bg-bg-surface border border-line rounded-lg flex items-center justify-center hover:border-accent-signal hover:-translate-y-1"
-          >
-            <SiLinkedin size={28} className="sm:w-8 sm:h-8" aria-hidden="true" />
-          </a>
-          <a
-            href="https://www.instagram.com/higorxyz/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Instagram"
-            className="card-motion w-11 h-11 bg-bg-surface border border-line rounded-lg flex items-center justify-center hover:border-accent-signal hover:-translate-y-1"
-          >
-            <SiInstagram size={28} className="sm:w-8 sm:h-8" aria-hidden="true" />
-          </a>
+          <dl className="border-t border-line">
+            {info.map(({ label, value }) => (
+              <div key={label} className="py-5 border-b border-line">
+                <dt className="font-mono text-xs uppercase tracking-wider text-text-secondary mb-1.5">{label}</dt>
+                <dd className="text-text-primary text-sm sm:text-base">{value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
     </section>
