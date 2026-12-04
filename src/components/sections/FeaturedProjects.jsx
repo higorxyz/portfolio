@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, ExternalLink, Github } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
+import { textLink } from '../ui/buttons';
 import { FEATURED_STUDIES, isWideFeatured } from '../../config/caseStudies';
 import { ApiSampleCard } from '../case-study/ApiSampleCard';
 
@@ -80,7 +81,7 @@ export const FeaturedProjects = () => {
                 </ul>
 
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-text-primary group-hover:text-accent-trace-text transition-colors">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-text-primary group-hover:text-accent-signal-text transition-colors">
                     {t('case.viewCaseStudy')}
                     <ArrowRight size={15} className="transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
                   </span>
@@ -89,7 +90,7 @@ export const FeaturedProjects = () => {
                       href={study.demo}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="relative z-10 inline-flex items-center gap-1.5 text-xs sm:text-sm text-text-secondary hover:text-accent-signal-text transition-colors"
+                      className={`relative z-10 ${textLink(true)}`}
                     >
                       <ExternalLink size={14} /> {t('featured.viewLive')}
                     </a>
@@ -98,7 +99,7 @@ export const FeaturedProjects = () => {
                     href={study.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="relative z-10 inline-flex items-center gap-1.5 text-xs sm:text-sm text-text-secondary hover:text-text-primary transition-colors"
+                    className={`relative z-10 ${textLink(true)}`}
                   >
                     <Github size={14} /> {t('featured.viewCode')}
                   </a>

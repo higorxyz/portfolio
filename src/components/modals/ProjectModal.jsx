@@ -7,6 +7,7 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { useModalA11y } from '../../hooks/useModalA11y';
 import { repoTopics, visibleRepoStats } from '../../utils/repo';
+import { button } from '../ui/buttons';
 
 const STAT_ICONS = { stars: Star, forks: GitFork };
 
@@ -37,10 +38,8 @@ const Block = ({ number, title, children }) => (
   </section>
 );
 
-const buttonBase =
-  'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-mono text-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-signal';
-const primaryButton = `${buttonBase} bg-accent-signal text-on-accent font-semibold hover:opacity-90`;
-const secondaryButton = `${buttonBase} border border-line text-text-primary hover:border-accent-signal`;
+const primaryButton = button('primary');
+const secondaryButton = button('secondary');
 
 // Modal de um repositório da grade, na mesma linguagem das páginas de
 // estudo de caso: cabeçalho "PROJETO / Nome", blocos numerados em mono, só
@@ -187,6 +186,7 @@ export const ProjectModal = ({ project, isOpen, onClose }) => {
       <ReadmeModal
         repoName={project.repoName}
         title={project.title}
+        githubUrl={project.github}
         isOpen={readmeOpen}
         onClose={() => setReadmeOpen(false)}
       />

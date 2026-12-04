@@ -1,15 +1,11 @@
-import { useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
 
-export const SearchBar = ({ onSearch, totalResults, placeholder }) => {
+// Controlada por quem usa (value + onSearch): assim o "Limpar busca e
+// filtros" do estado vazio também limpa o campo.
+export const SearchBar = ({ value: searchTerm, onSearch, totalResults, placeholder }) => {
   const { t } = useLanguage();
-  const [searchTerm, setSearchTerm] = useState('');
-
-  const handleSearch = (value) => {
-    setSearchTerm(value);
-    onSearch(value);
-  };
+  const handleSearch = (value) => onSearch(value);
 
   const label = placeholder || t('projects.search');
 

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import Portal from '../common/Portal';
+import { textLink } from '../ui/buttons';
 import { ModalHeader } from './ModalHeader';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
@@ -35,7 +37,7 @@ const loadReadme = async (repoName) => {
   return container.innerHTML;
 };
 
-export const ReadmeModal = ({ repoName, title, isOpen, onClose }) => {
+export const ReadmeModal = ({ repoName, title, githubUrl, isOpen, onClose }) => {
   const { t } = useLanguage();
   const [state, setState] = useState({ status: 'idle', html: '' });
 
@@ -71,14 +73,14 @@ export const ReadmeModal = ({ repoName, title, isOpen, onClose }) => {
           aria-modal="true"
           aria-label={`README — ${title}`}
           tabIndex={-1}
-          className="w-full max-w-5xl h-full sm:h-[92vh] flex flex-col overflow-hidden bg-bg-surface sm:border sm:border-line sm:rounded-lg shadow-2xl outline-none animate-scaleIn"
+          className="w-full max-w-5xl h-full sm:h-auto sm:max-h-[92vh] flex flex-col overflow-hidden bg-bg-surface sm:border sm:border-line sm:rounded-lg shadow-2xl outline-none animate-scaleIn"
           onClick={(event) => event.stopPropagation()}
         >
           <ModalHeader label="README" title={title} onClose={onClose} closeLabel={t('readme.close')} />
 
-          <div className="flex-1 overflow-y-auto bg-bg-primary p-4 sm:p-8">
+          <div className="flex-1 min-h-0 overflow-y-auto bg-bg-primary p-4 sm:p-8">
             {state.status === 'loading' && (
-              <p className="py-24 text-center font-mono text-sm text-text-secondary" role="status">
+              <p className="py-16 text-center font-mono text-sm text-text-secondary" role="status">
                 {t('readme.loading')}
               </p>
             )}
@@ -100,6 +102,14 @@ export const ReadmeModal = ({ repoName, title, isOpen, onClose }) => {
               </article>
             )}
           </div>
+
+          {githubUrl && (
+            <div className="flex justify-end px-4 sm:px-6 py-3 border-t border-line bg-bg-surface">
+              <a href={githubUrl} target="_blank" rel="noopener noreferrer" className={textLink(true)}>
+                {t('readme.openGithub')} <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            </div>
+          )}
         </div>
       </div>
     </Portal>

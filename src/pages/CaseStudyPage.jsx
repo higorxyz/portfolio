@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, ExternalLink, Github, PlayCircle } from 'lucide-
 import { NavigationBar } from '../components/navigation/NavigationBar';
 import { ScrollProgressBar } from '../components/common/ScrollProgressBar';
 import { SiteFooter } from '../components/common/SiteFooter';
+import { button } from '../components/ui/buttons';
 import { ArchitectureDiagram } from '../components/case-study/ArchitectureDiagram';
 import { ScreenshotGallery } from '../components/case-study/ScreenshotGallery';
 import { ApiSampleCard } from '../components/case-study/ApiSampleCard';
@@ -97,7 +98,7 @@ export default function CaseStudyPage() {
                 href={study.demo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-accent-signal text-on-accent font-semibold text-sm hover:opacity-90 transition-opacity"
+                className={button('primary')}
               >
                 <ExternalLink size={16} /> {t('featured.viewLive')}
               </a>
@@ -106,7 +107,7 @@ export default function CaseStudyPage() {
               href={study.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-line bg-bg-surface font-semibold text-sm hover:border-accent-signal transition-colors"
+              className={button('secondary')}
             >
               <Github size={16} /> {t('featured.viewCode')}
             </a>
@@ -115,7 +116,7 @@ export default function CaseStudyPage() {
                 href={study.video}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-line bg-bg-surface font-semibold text-sm hover:border-accent-signal transition-colors"
+                className={button('secondary')}
               >
                 <PlayCircle size={16} /> {t('case.watchVideo')}
               </a>
@@ -141,7 +142,7 @@ export default function CaseStudyPage() {
         </div>
 
         <Section index="01" title={t('case.problem')}>
-          <p className="text-text-secondary text-base sm:text-lg leading-relaxed max-w-3xl">
+          <p className="text-text-secondary text-base sm:text-lg leading-relaxed max-w-[68ch]">
             {study.problem[language]}
           </p>
         </Section>
@@ -162,7 +163,7 @@ export default function CaseStudyPage() {
         </Section>
 
         <Section index="04" title={t('case.learnings')}>
-          <ul className="space-y-3 max-w-3xl">
+          <ul className="space-y-3 max-w-[68ch]">
             {study.learnings.map((learning) => (
               <li key={learning.text.en} className="flex gap-3 text-text-secondary leading-relaxed">
                 <span className="mt-2.5 w-1.5 h-1.5 shrink-0 rounded-full bg-accent-signal" aria-hidden="true" />

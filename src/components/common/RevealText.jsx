@@ -1,31 +1,41 @@
-import { useRef } from 'react';
-import { useScrollProgress } from '../../hooks/useScrollProgress';
-import { revealedCount } from '../../utils/motion';
+import { useEffect, useRef, useState } from 'react';
+import { prefersReducedMotion } from '../../utils/motion';
 
-const DIM = '0.18';
+const STAGGER_MS = 70;
 
-// Frase que acende palavra por palavra conforme a rolagem. O texto inteiro
-// continua no DOM (leitores de tela leem normalmente); só a opacidade muda.
+// Frase que acende palavra por palavra, uma vez, quando entra na tela (não
+// fica presa à rolagem). O texto inteiro está no DOM o tempo todo: leitores
+// de tela leem normalmente; só a opacidade muda. Com reduced motion, já
+// nasce acesa.
 export const RevealText = ({ text, as = 'p', className = '' }) => {
   const Tag = as;
-  const words = text.split(/\s+/).filter(Boolean);
-  const spans = useRef([]);
+  // Só espaços comuns: o espaço não separável (U+00A0) mantém "O" e "problema" juntos.
+  const words = text.split(/[ \t\n]+/).filter(Boolean);
+  const ref = useRef(null);
+  const [revealed, setRevealed] = useState(() => prefersReducedMotion());
 
-  const ref = useScrollProgress((progress) => {
-    const lit = revealedCount(progress, words.length);
-    spans.current.forEach((span, index) => {
-      if (span) span.style.opacity = index < lit ? '1' : DIM;
-    });
-  }, { start: 0.9, end: 0.45, key: text });
+  useEffect(() => {
+    if (revealed || !ref.current) return undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setRevealed(true);
+        observer.disconnect();
+      }
+    }, { threshold: 0.6 });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [revealed]);
 
   return (
     <Tag ref={ref} className={className}>
       {words.map((word, index) => (
         <span key={`${word}-${index}`}>
           <span
-            ref={(el) => { spans.current[index] = el; }}
             className="reveal-word"
-            style={{ opacity: DIM }}
+            style={{
+              opacity: revealed ? 1 : 0.18,
+              transitionDelay: revealed ? `${index * STAGGER_MS}ms` : '0ms'
+            }}
           >
             {word}
           </span>

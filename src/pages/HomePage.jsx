@@ -58,6 +58,8 @@ function HomePage() {
 
   useEffect(() => {
     let ticking = false;
+    let lastY = window.scrollY;
+    let goingUp = false;
 
     const updateActiveSection = () => {
       const scrollY = window.scrollY;
@@ -94,9 +96,15 @@ function HomePage() {
     const handleScroll = () => {
       if (!ticking) {
         window.requestAnimationFrame(() => {
-          // Some perto do fim: o rodapé já tem os links e o botão cobriria o copyright.
-          const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 320;
-          setShowScrollTop(window.scrollY > 500 && !nearBottom);
+          // Só aparece quando a pessoa rola para cima (quer voltar) e some perto
+          // do fim, onde cobriria o rodapé. Rolando para baixo, não tampa texto.
+          const y = window.scrollY;
+          if (Math.abs(y - lastY) > 8) {
+            goingUp = y < lastY;
+            lastY = y;
+          }
+          const nearBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 320;
+          setShowScrollTop(goingUp && y > 500 && !nearBottom);
 
           if (!isScrolling) {
             updateActiveSection();
