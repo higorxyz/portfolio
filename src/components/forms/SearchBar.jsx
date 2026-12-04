@@ -5,93 +5,46 @@ import { useLanguage } from '../../hooks/useLanguage';
 export const SearchBar = ({ onSearch, totalResults, placeholder }) => {
   const { t } = useLanguage();
   const [searchTerm, setSearchTerm] = useState('');
-  const [isFocused, setIsFocused] = useState(false);
 
   const handleSearch = (value) => {
     setSearchTerm(value);
     onSearch(value);
   };
 
-  const clearSearch = () => {
-    setSearchTerm('');
-    onSearch('');
-  };
+  const label = placeholder || t('projects.search');
 
   return (
-    <div className="w-full max-w-2xl mx-auto mb-8">
-      <div className="relative">
-        {/* Input de busca */}
-        <div
-          className={`
-            relative flex items-center gap-3 
-            bg-bg-primary  
-            border border-line 
-            rounded-xl px-4 py-3
-            transition-all duration-300 card-motion-input
-            ${isFocused ? 'shadow-subtle-xl border-line' : 'shadow-subtle'}
-          `}
-        >
-          {/* Ícone de busca */}
-          <Search 
-            className={`
-              w-5 h-5 transition-colors duration-300
-              ${isFocused || searchTerm ? 'text-accent-trace-text' : 'text-text-secondary'}
-            `}
-          />
-
-          {/* Input */}
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => handleSearch(e.target.value)}
-            onFocus={() => setIsFocused(true)}
-            onBlur={() => setIsFocused(false)}
-            placeholder={placeholder || t('projects.search')}
-            className="flex-1 bg-transparent 
- text-text-primary placeholder-gray-400
- outline-none text-sm"
-          />
-
-          {/* Botão de limpar */}
-          {searchTerm && (
-            <button
-              onClick={clearSearch}
-              className="p-1 rounded-lg
- bg-bg-surface hover:bg-bg-surface
- text-accent-trace-text hover:text-accent-trace-text
- transition-all duration-200"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-
-        {/* Indicador de resultados */}
+    <div className="w-full">
+      <div className="flex items-center gap-3 rounded-lg border border-line bg-bg-primary px-3.5 py-2.5 transition-colors focus-within:border-accent-trace">
+        <Search className="w-4 h-4 shrink-0 text-text-secondary" aria-hidden="true" />
+        <input
+          type="search"
+          value={searchTerm}
+          onChange={(event) => handleSearch(event.target.value)}
+          placeholder={label}
+          aria-label={label}
+          className="flex-1 min-w-0 bg-transparent text-sm text-text-primary placeholder:text-text-secondary/70 outline-none [&::-webkit-search-cancel-button]:hidden"
+        />
         {searchTerm && (
-          <div className="mt-2 text-center">
-            <span className="text-sm text-text-secondary">
-              {totalResults === 0 ? (
-                <span className="text-yellow-400">{t('projects.noResults')}</span>
-              ) : totalResults === 1 ? (
-                <span className="text-accent-trace-text">{t('projects.oneResult')}</span>
-              ) : (
-                <span className="text-accent-trace-text">{t('projects.multipleResults').replace('{count}', totalResults)}</span>
-              )}
-            </span>
-          </div>
+          <button
+            type="button"
+            onClick={() => handleSearch('')}
+            aria-label={t('projects.clearSearch')}
+            className="p-1 rounded text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-signal"
+          >
+            <X className="w-4 h-4" aria-hidden="true" />
+          </button>
         )}
       </div>
 
-      {/* Dicas de busca */}
-      {isFocused && !searchTerm && (
-        <div className="mt-4 p-4 bg-bg-surface border border-line rounded-lg">
-          <p className="text-xs text-text-secondary mb-2">{t('projects.searchTips')}</p>
-          <ul className="text-xs text-text-secondary space-y-1">
-            <li>{t('projects.tip1')}</li>
-            <li>{t('projects.tip2')}</li>
-            <li>{t('projects.tip3')}</li>
-          </ul>
-        </div>
+      {searchTerm && (
+        <p className="mt-2 font-mono text-xs text-text-secondary" role="status">
+          {totalResults === 0
+            ? t('projects.noResults')
+            : totalResults === 1
+              ? t('projects.oneResult')
+              : t('projects.multipleResults').replace('{count}', totalResults)}
+        </p>
       )}
     </div>
   );
