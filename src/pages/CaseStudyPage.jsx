@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ExternalLink, Github, PlayCircle } from 'lucide-react';
-// Imports diretos (não pelos index.js) — o NavigationBar importa do próprio
-// index, e reexportá-lo para um chunk lazy cria dependência circular.
+// Imports diretos (não pelos index.js): o chunk lazy desta página só leva
+// o que usa.
 import { NavigationBar } from '../components/navigation/NavigationBar';
 import { ScrollProgressBar } from '../components/common/ScrollProgressBar';
 import { SiteFooter } from '../components/common/SiteFooter';
@@ -62,6 +62,7 @@ export default function CaseStudyPage() {
       <ScrollProgressBar />
       <NavigationBar
         activeSection="projetos"
+        pathSuffix={study.slug}
         onNavigate={(section) => navigate(`/#${section}`)}
         onDownloadCV={openCV}
       />

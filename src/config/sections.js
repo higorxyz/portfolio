@@ -12,3 +12,13 @@ export const SECTIONS = [
 export const SECTION_IDS = SECTIONS.map((section) => section.id);
 
 export const sectionNumber = (id) => SECTIONS.find((section) => section.id === id)?.number ?? '';
+
+/**
+ * Pedaços do caminho mostrado no logo da navbar (~/higorxyz/projetos/alertasp):
+ * recebe os rótulos já traduzidos e devolve em minúsculas, com hífen no lugar
+ * de espaço, descartando vazios.
+ */
+export const navPath = (labels) =>
+  labels
+    .filter((label) => label && String(label).trim())
+    .map((label) => String(label).trim().toLowerCase().replace(/\s+/g, '-'));

@@ -21,3 +21,12 @@ test('toda seção tem rótulo traduzido em pt e en', () => {
     }
   }
 });
+
+test('navPath: caminho do logo da navbar, em minúsculas e com hífen no lugar de espaço', async () => {
+  const { navPath } = await import('../src/config/sections.js');
+  assert.deepEqual(navPath([]), []);
+  assert.deepEqual(navPath(['Projetos']), ['projetos']);
+  assert.deepEqual(navPath(['Trajetória']), ['trajetória']);
+  assert.deepEqual(navPath(['Projects', 'AlertaSP']), ['projects', 'alertasp']);
+  assert.deepEqual(navPath(['Sobre mim', null, '']), ['sobre-mim']);
+});
