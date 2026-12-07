@@ -89,7 +89,7 @@
   border: 1px solid var(--line-value);
 }
 .light-theme .about-console-bar {
-  background: #f1f5f9;
+  background: var(--bg-surface-hover-value);
 }
 .light-theme .about-console-code {
   color: var(--text-primary-value);
@@ -367,8 +367,10 @@
     animation-timeline: scroll(root block);
   }
 }
+/* Item ainda não alcançado fica levemente apagado, mas legível: com 0.85 o
+   texto secundário mantém 4.6:1 no claro e 5.4:1 no escuro (AA). */
 .timeline-item {
-  opacity: 0.55;
+  opacity: 0.85;
   translate: 0 10px;
   transition: opacity 0.5s ease-out, translate 0.5s ease-out;
 }

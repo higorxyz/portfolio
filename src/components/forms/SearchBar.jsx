@@ -11,7 +11,7 @@ export const SearchBar = ({ value: searchTerm, onSearch, totalResults, placehold
 
   return (
     <div className="w-full">
-      <div className="flex items-center gap-3 rounded-lg border border-line bg-bg-primary px-3.5 py-2.5 transition-colors focus-within:border-accent-trace">
+      <div className="flex items-center gap-3 rounded-lg border border-line-strong bg-bg-primary px-3.5 py-2.5 transition-colors focus-within:border-accent-trace">
         <Search className="w-4 h-4 shrink-0 text-text-secondary" aria-hidden="true" />
         <input
           ref={inputRef}

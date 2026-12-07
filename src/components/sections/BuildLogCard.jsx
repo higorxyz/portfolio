@@ -51,7 +51,7 @@ export const BuildLogCard = () => {
   const { texts, active, done } = useBootLog(lines);
 
   return (
-    <div className="relative border border-line bg-bg-surface shadow-2xl">
+    <div className="relative border border-line bg-bg-surface">
       <div className="flex items-center gap-2 px-4 py-3 border-b border-line font-mono text-xs text-text-secondary">
         <Circle size={9} fill="currentColor" className="text-accent-trace-text" aria-hidden="true" />
         <span>higorxyz / build-log</span>

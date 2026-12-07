@@ -13,6 +13,14 @@ export const CV_FILES = {
   }
 };
 
+// Fundo de cada tema: também é a cor da barra do navegador no celular
+// (meta theme-color, atualizada pelo ThemeContext e pelo script do index.html).
+// Precisa bater com --bg-primary-value em theme.css (há teste).
+export const THEME_COLORS = {
+  dark: '#0b1420',
+  light: '#f2f5f9'
+};
+
 // Título da home. Precisa ser igual ao <title> do index.html (há teste):
 // a home o reaplica ao montar, porque as páginas de projeto trocam o título.
 export const SITE_TITLE = 'Higor Batista — Software Engineering Student';

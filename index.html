@@ -7,6 +7,17 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b1420" />
+    <!-- Tema salvo aplicado antes da primeira pintura (sem flash escuro no claro).
+         Cores: THEME_COLORS em src/config/constants.js (há teste). -->
+    <script>
+      (function () {
+        try {
+          var light = localStorage.getItem('theme') === 'light';
+          document.documentElement.classList.add(light ? 'light-theme' : 'dark-theme');
+          if (light) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f2f5f9');
+        } catch (e) {}
+      })();
+    </script>
     <meta name="description" content="Higor Batista — estudante de Engenharia de Software na FIAP. Aplicações web e APIs REST com Python, C#/.NET e React, com foco em IA e dados." />
     <link rel="canonical" href="https://higorxyz.vercel.app/" />
 

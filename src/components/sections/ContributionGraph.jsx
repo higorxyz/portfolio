@@ -148,7 +148,7 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
     ];
 
     const lightPalette = [
-      { max: 0, bg: '#f6f8fa', border: '#eaecef' },
+      { max: 0, bg: '#eef2f7', border: '#d8e0ea' },
       { max: 2, bg: '#ffeede', border: '#ffd8c2' },
       { max: 5, bg: '#ffc7a8', border: '#ffaa80' },
       { max: 8, bg: '#ffa175', border: '#ff8350' },

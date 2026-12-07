@@ -4,11 +4,16 @@ import { ThemeContext } from './ThemeContext.js';
 import { revealRadius } from '../utils/motion';
 import { motionEnabled } from '../utils/motionEnv';
 import { EASING } from '../utils/motionTokens';
+import { THEME_COLORS } from '../config/constants';
 
 const applyThemeClass = (theme) => {
   const root = document.documentElement;
   root.classList.toggle('light-theme', theme === 'light');
   root.classList.toggle('dark-theme', theme !== 'light');
+  // Barra do navegador no celular acompanha o fundo do tema.
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', theme === 'light' ? THEME_COLORS.light : THEME_COLORS.dark);
 };
 
 /**

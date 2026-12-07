@@ -11,7 +11,7 @@ const INITIAL_FORM = { name: '', email: '', message: '' };
 const EMAIL = 'dev.higorxyz@gmail.com';
 
 const fieldClass =
-  'w-full rounded-lg border border-line bg-bg-primary px-3.5 py-2.5 text-sm sm:text-base text-text-primary transition-colors focus:outline-none focus:border-accent-trace';
+  'w-full rounded-lg border border-line-strong bg-bg-primary px-3.5 py-2.5 text-sm sm:text-base text-text-primary transition-colors focus:outline-none focus:border-accent-trace';
 const labelClass = 'block font-mono text-xs uppercase tracking-wider text-text-secondary mb-2';
 
 export const ContactSection = () => {
