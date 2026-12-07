@@ -17,8 +17,9 @@ const KINDS = {
   secondary: 'border border-line bg-transparent text-text-primary hover:border-accent-signal'
 };
 
+// active:scale → o botão "afunda" de leve ao ser clicado (retorno do clique).
 export const button = (kind = 'primary', size = 'md') =>
-  `inline-flex items-center justify-center gap-2 rounded-lg font-mono font-semibold transition disabled:opacity-60 ${FOCUS} ${SIZES[size]} ${KINDS[kind]}`;
+  `group inline-flex items-center justify-center gap-2 rounded-lg font-mono font-semibold transition active:scale-[0.97] motion-reduce:active:scale-100 disabled:opacity-60 disabled:active:scale-100 ${FOCUS} ${SIZES[size]} ${KINDS[kind]}`;
 
 export const textLink = (muted = false, size = 'text-sm') =>
   `inline-flex items-center gap-1.5 rounded font-mono ${size} transition-colors ${FOCUS} ${

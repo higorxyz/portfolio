@@ -6,6 +6,8 @@ import { ArrowLeft, ArrowRight, ExternalLink, Github, PlayCircle } from 'lucide-
 import { NavigationBar } from '../components/navigation/NavigationBar';
 import { ScrollProgressBar } from '../components/common/ScrollProgressBar';
 import { SiteFooter } from '../components/common/SiteFooter';
+import { RevealHeading } from '../components/common/RevealHeading';
+import { canTransition, isPlainClick, transitionToCaseStudy, transitionToHome } from '../utils/pageTransition';
 import { button } from '../components/ui/buttons';
 import { ArchitectureDiagram } from '../components/case-study/ArchitectureDiagram';
 import { ScreenshotGallery } from '../components/case-study/ScreenshotGallery';
@@ -22,10 +24,12 @@ const ApiPlayground = lazy(() => import('../features/api-playground/ApiPlaygroun
 const Section = ({ index, title, children }) => (
   <section className="py-10 sm:py-14 border-t border-line">
     <div className="grid md:grid-cols-[180px_1fr] gap-4 md:gap-10">
-      <div>
-        <p className="font-mono text-xs text-accent-signal-text mb-1">{index} /</p>
-        <h2 className="text-xl sm:text-2xl font-display font-bold text-text-primary">{title}</h2>
-      </div>
+      <RevealHeading
+        number={index}
+        title={title}
+        numberClassName="font-mono text-xs text-accent-signal-text mb-1"
+        titleClassName="text-xl sm:text-2xl font-display font-bold text-text-primary"
+      />
       <div className="min-w-0">{children}</div>
     </div>
   </section>
@@ -58,7 +62,7 @@ export default function CaseStudyPage() {
   const hasScreens = study.screenshots.length > 0;
 
   return (
-    <div className="min-h-screen bg-bg-primary text-text-primary">
+    <div className="min-h-screen bg-bg-primary text-text-primary" data-case-study={study.slug}>
       <ScrollProgressBar />
       <NavigationBar
         activeSection="projetos"
@@ -70,6 +74,12 @@ export default function CaseStudyPage() {
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-16">
         <Link
           to="/#projetos"
+          onClick={(event) => {
+            // Volta com o morph ao contrário: capa e título retornam ao card.
+            if (!canTransition() || !isPlainClick(event)) return;
+            event.preventDefault();
+            transitionToHome({ navigate, slug: study.slug, source: event.currentTarget.closest('[data-case-study]') });
+          }}
           className="inline-flex items-center gap-2 font-mono text-xs sm:text-sm text-text-secondary hover:text-text-primary transition-colors mb-8"
         >
           <ArrowLeft size={16} /> {t('case.back')}
@@ -78,7 +88,7 @@ export default function CaseStudyPage() {
         <header className="mb-10 sm:mb-14">
           <p className="font-mono text-xs sm:text-sm text-accent-trace-text mb-3">{study.context[language]}</p>
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold leading-[1.05] mb-4 sm:mb-5">
-            {study.title}
+            <span data-vt="case-title" className="inline-block">{study.title}</span>
           </h1>
           <p className="text-base sm:text-lg md:text-xl text-text-secondary leading-relaxed max-w-3xl mb-6">
             {study.tagline[language]}
@@ -187,6 +197,11 @@ export default function CaseStudyPage() {
         <nav className="border-t border-line pt-8 mt-4 flex justify-end" aria-label={t('case.next')}>
           <Link
             to={`/projetos/${next.slug}`}
+            onClick={(event) => {
+              if (!canTransition() || !isPlainClick(event)) return;
+              event.preventDefault();
+              transitionToCaseStudy({ navigate, slug: next.slug, direction: 'next' });
+            }}
             className="group text-right"
           >
             <span className="block font-mono text-xs text-text-secondary mb-1">{t('case.next')}</span>

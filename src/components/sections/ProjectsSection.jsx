@@ -2,6 +2,9 @@ import { useRef } from 'react';
 import { Github, ChevronDown } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useProjectFilters } from '../../hooks/useProjectFilters';
+import { useFlip } from '../../hooks/useFlip';
+import { useSkeletonGate } from '../../hooks/useSkeletonGate';
+import { useSlidingPill } from '../../hooks/useSlidingPill';
 import { ProjectCardSkeleton } from '../ui';
 import { SearchBar } from '../forms';
 import { SectionHeader } from '../common/SectionHeader';
@@ -11,9 +14,18 @@ import { RepoCard } from './RepoCard';
 import { button } from '../ui/buttons';
 
 export const ProjectsSection = ({ projects, loading, onSelectProject, username = 'higorxyz' }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const searchInputRef = useRef(null);
   const { filterTech, setFilterTech, searchTerm, setSearchTerm, filteredProjects, totalFiltered, hasMore, showMore, allTechs } = useProjectFilters(projects);
+  // Ao filtrar, buscar ou mostrar mais, os cards deslizam até o lugar novo.
+  const gridRef = useRef(null);
+  useFlip(gridRef, filteredProjects.map((project) => project.repoName).join('|'));
+  // Skeleton só se a carga demorar (e então por pelo menos 400 ms).
+  const phase = useSkeletonGate(loading);
+  const showCards = phase === 'content';
+  // O fundo laranja do filtro desliza de um botão para o outro.
+  const chipsRef = useRef(null);
+  const pillRef = useSlidingPill(chipsRef, `${filterTech}|${allTechs.join(',')}|${language}`);
 
   return (
     <section id="projetos" className="py-12 sm:py-16 px-4 sm:px-6">
@@ -41,7 +53,8 @@ export const ProjectsSection = ({ projects, loading, onSelectProject, username =
             totalResults={searchTerm ? totalFiltered : undefined}
           />
 
-          <div role="group" aria-label={t('projects.filter')} className="flex flex-wrap gap-2">
+          <div ref={chipsRef} role="group" aria-label={t('projects.filter')} className="relative flex flex-wrap gap-2">
+            <span ref={pillRef} className="filter-pill rounded bg-accent-signal" aria-hidden="true" />
             {allTechs.map((tech) => {
               const isSelected = filterTech === tech;
               return (
@@ -50,9 +63,9 @@ export const ProjectsSection = ({ projects, loading, onSelectProject, username =
                   type="button"
                   onClick={() => setFilterTech(tech)}
                   aria-pressed={isSelected}
-                  className={`px-3 py-1.5 rounded font-mono text-xs sm:text-sm border transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-signal ${
+                  className={`filter-chip relative px-3 py-1.5 rounded font-mono text-xs sm:text-sm border focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-signal ${
                     isSelected
-                      ? 'border-accent-signal bg-accent-signal text-on-accent font-semibold'
+                      ? 'border-accent-signal text-on-accent font-semibold'
                       : 'border-line text-text-secondary hover:text-text-primary hover:border-accent-trace/60'
                   }`}
                 >
@@ -63,23 +76,23 @@ export const ProjectsSection = ({ projects, loading, onSelectProject, username =
           </div>
         </div>
 
-        {loading && (
+        {!showCards && (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {[...Array(6)].map((_, index) => (
-              <ProjectCardSkeleton key={index} />
+              <ProjectCardSkeleton key={index} className={phase === 'wait' ? 'invisible' : ''} />
             ))}
           </div>
         )}
 
-        {!loading && totalFiltered > 0 && (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        {showCards && totalFiltered > 0 && (
+          <div ref={gridRef} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {filteredProjects.map((project) => (
               <RepoCard key={project.repoName} project={project} onSelect={onSelectProject} />
             ))}
           </div>
         )}
 
-        {!loading && projects.length > 0 && totalFiltered === 0 && (
+        {showCards && projects.length > 0 && totalFiltered === 0 && (
           <div className="border border-dashed border-line rounded-lg px-6 py-10 text-center">
             <p className="font-mono text-xs sm:text-sm text-text-secondary break-words">
               <span className="text-accent-signal-text">$</span> grep {searchTerm ? `"${searchTerm}"` : '*'}
@@ -103,7 +116,7 @@ export const ProjectsSection = ({ projects, loading, onSelectProject, username =
 
         {/* Só quando o GitHub não trouxe nada: uma busca sem resultado já é
             avisada pela linha de status da busca. */}
-        {!loading && projects.length === 0 && (
+        {showCards && projects.length === 0 && (
           <div className="border border-line border-dashed rounded-lg bg-bg-surface/40 px-6 py-10 sm:py-14 text-center">
             <p className="font-mono text-xs text-accent-signal-text mb-3">{t('projects.noDataLabel')}</p>
             <p className="text-text-secondary text-base sm:text-lg">{t('projects.noData')}</p>
@@ -112,7 +125,7 @@ export const ProjectsSection = ({ projects, loading, onSelectProject, username =
         )}
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8">
-          {!loading && hasMore && (
+          {showCards && hasMore && (
             <button
               type="button"
               onClick={showMore}

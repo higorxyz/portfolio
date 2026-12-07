@@ -2,19 +2,18 @@ import { useState, useCallback } from 'react';
 import { X } from 'lucide-react';
 import Portal from '../common/Portal';
 import { useLanguage } from '../../hooks/useLanguage';
-import { useModalA11y } from '../../hooks/useModalA11y';
-import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
+import { useModal } from '../../hooks/useModal';
 
 const Lightbox = ({ shot, onClose }) => {
   const { t, language } = useLanguage();
-  const containerRef = useModalA11y(true, onClose);
-  useBodyScrollLock(true);
+  const { containerRef, requestClose } = useModal(true, onClose);
 
   return (
     <Portal>
       <div
+        data-modal-backdrop
         className="fixed inset-0 z-[10000] bg-black/85 flex items-center justify-center p-3 sm:p-8 animate-fadeIn"
-        onClick={onClose}
+        onClick={requestClose}
       >
         <div
           ref={containerRef}
@@ -34,7 +33,7 @@ const Lightbox = ({ shot, onClose }) => {
           />
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             aria-label={t('case.closeImage')}
             className="absolute -top-3 -right-3 sm:-top-4 sm:-right-4 w-9 h-9 rounded-full bg-bg-surface border border-line text-text-primary flex items-center justify-center hover:border-accent-signal"
           >
@@ -46,12 +45,13 @@ const Lightbox = ({ shot, onClose }) => {
   );
 };
 
-const Shot = ({ shot, eager, onOpen, className = '' }) => {
+const Shot = ({ shot, eager, onOpen, className = '', vt }) => {
   const { t, language } = useLanguage();
   return (
     <button
       type="button"
       onClick={() => onOpen(shot)}
+      data-vt={vt}
       aria-label={`${t('case.openImage')}: ${shot.alt[language]}`}
       className={`group block w-full overflow-hidden rounded-lg border border-line bg-bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-signal ${className}`}
     >
@@ -85,7 +85,7 @@ export const ScreenshotGallery = ({ screenshots }) => {
     return (
       <>
         <div className="grid gap-4 sm:gap-6 md:grid-cols-[1fr_auto] items-start">
-          {main && <Shot shot={main} eager onOpen={setOpen} />}
+          {main && <Shot shot={main} eager onOpen={setOpen} vt="case-cover" />}
           {mobile.length > 0 && (
             <div className={`grid gap-3 sm:gap-4 ${mobile.length > 1 ? 'grid-cols-2' : 'grid-cols-2 md:grid-cols-1'} md:w-[200px]`}>
               {mobile.map((shot) => (
@@ -102,7 +102,7 @@ export const ScreenshotGallery = ({ screenshots }) => {
   return (
     <>
       <div className="space-y-4 sm:space-y-6">
-        {main && <Shot shot={main} eager onOpen={setOpen} />}
+        {main && <Shot shot={main} eager onOpen={setOpen} vt="case-cover" />}
         <div className="grid gap-4 sm:gap-6 md:grid-cols-[1fr_auto] items-start">
           <div className="space-y-4 sm:space-y-6">
             {restDesktop.map((shot) => (

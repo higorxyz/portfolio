@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useMotionEnabled } from './useMotionEnabled';
 
 /**
  * Hook de Parallax de Alta Performance (Zero-Glitch, Determinístico):
@@ -15,17 +16,17 @@ import { useEffect, useRef } from 'react';
  */
 export const useParallax = (speed = 0.15, options = {}) => {
   const targetRef = useRef(null);
+  // Acompanha a preferência do sistema durante a visita (desliga na hora).
+  const motionOk = useMotionEnabled();
 
   useEffect(() => {
     const el = targetRef.current;
     if (!el) return;
 
-    // Respeita acessibilidade do usuário
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Desativa em mobile (<768px) para preservar inércia nativa do toque
     const isMobile = window.innerWidth < 768;
 
-    if (prefersReducedMotion || isMobile) {
+    if (!motionOk || isMobile) {
       el.style.transform = '';
       return;
     }
@@ -116,7 +117,7 @@ export const useParallax = (speed = 0.15, options = {}) => {
       window.removeEventListener('resize', onResize);
       if (el) el.style.transform = '';
     };
-  }, [speed, options]);
+  }, [speed, options, motionOk]);
 
   return targetRef;
 };

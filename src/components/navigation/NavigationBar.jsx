@@ -2,6 +2,8 @@ import { useState, useRef, useEffect } from 'react';
 import { useTheme } from '../../hooks/useTheme';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
+import { useTypedText } from '../../hooks/useTypedText';
+import { ScrambleText } from '../common/ScrambleText';
 import { SECTIONS, navPath } from '../../config/sections';
 
 // Seções do índice: "início" fica no logo (clicar nele volta ao topo).
@@ -32,6 +34,9 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV, pathSuf
     activeEntry && activeEntry.id !== 'home' ? t(activeEntry.navKey) : null,
     pathSuffix
   ]);
+  const fullPath = segments.map((segment) => `/${segment}`).join('');
+  // Quando a seção muda, o trecho depois de ~/higorxyz é apagado e redigitado.
+  const { text: typedPath, typing } = useTypedText(fullPath, { typeMs: 30, deleteMs: 15 });
   const isDark = theme === 'dark';
 
   const handleNavigate = (section) => {
@@ -92,7 +97,7 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV, pathSuf
         title={t(isDark ? 'theme.switchLight' : 'theme.switchDark')}
         className={`px-1 py-2 rounded-sm text-text-secondary hover:text-text-primary transition-colors ${focusRing}`}
       >
-        {t(isDark ? 'theme.dark' : 'theme.light')}
+        <ScrambleText text={t(isDark ? 'theme.dark' : 'theme.light')} />
       </button>
       <span className="text-text-secondary/50" aria-hidden="true">·</span>
       <button
@@ -103,7 +108,7 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV, pathSuf
         }}
         className={`ml-1 py-1 rounded-sm text-text-primary border-b border-accent-signal hover:text-accent-signal-text transition-colors ${focusRing}`}
       >
-        {t('nav.cv')}
+        <ScrambleText text={t('nav.cv')} />
       </button>
     </>
   );
@@ -119,6 +124,7 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV, pathSuf
       />
     )}
     <nav
+      data-vt-nav
       aria-label={t('nav.main')}
       className={`fixed w-full z-50 font-mono border-b transition-[background-color,border-color] duration-200 ${
         solid ? 'bg-bg-primary/90 backdrop-blur-md border-line' : 'bg-transparent border-transparent'
@@ -133,14 +139,15 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV, pathSuf
             onClick={() => handleNavigate('home')}
             data-home-link
             aria-label={`higorxyz — ${t('nav.home')}`}
-            title={['~/higorxyz', ...segments].join('/')}
+            title={`~/higorxyz${fullPath}`}
             className={`min-w-0 justify-self-start max-w-full truncate text-left text-[15px] lg:text-sm xl:text-[15px] rounded-sm lg:pb-0.5 ${focusRing}`}
           >
             <span className="text-text-secondary">~/</span>
             <span className="font-semibold text-text-primary">higorxyz</span>
-            {segments.map((segment) => (
-              <span key={segment} className="text-accent-signal-text">/{segment}</span>
-            ))}
+            <span className="text-accent-signal-text">{typedPath}</span>
+            {typing && (
+              <span className="caret-blink inline-block w-[0.5em] h-[1.05em] align-[-0.15em] ml-px bg-accent-signal" aria-hidden="true" />
+            )}
           </button>
 
           <ul className="hidden lg:flex items-end gap-6 xl:gap-8">
@@ -157,16 +164,21 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV, pathSuf
                     }`}
                   >
                     <span
-                      className={`text-[11px] ${isActive ? 'text-accent-signal-text' : 'opacity-70'}`}
+                      className={`text-[11px] transition-colors duration-300 ${isActive ? 'text-accent-signal-text' : 'opacity-70'}`}
                       aria-hidden="true"
                     >
                       {section.number}
                     </span>
                     <span className="relative text-sm">
-                      {isActive && (
-                        <span className="absolute -left-3.5 top-1/2 w-2 h-0.5 bg-accent-signal" aria-hidden="true" />
-                      )}
-                      {t(section.navKey).toLowerCase()}
+                      {/* O tracinho existe em todos os itens e só "cresce" no ativo:
+                          ao trocar de seção, um encolhe e o outro aparece. */}
+                      <span
+                        className={`absolute -left-3.5 top-1/2 w-2 h-0.5 bg-accent-signal origin-right transition-transform duration-300 ease-out ${
+                          isActive ? 'scale-x-100' : 'scale-x-0'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <ScrambleText text={t(section.navKey).toLowerCase()} />
                     </span>
                   </button>
                 </li>
@@ -208,7 +220,7 @@ export const NavigationBar = ({ activeSection, onNavigate, onDownloadCV, pathSuf
                       <span className={`text-xs w-5 ${isActive ? 'text-accent-signal-text' : 'opacity-70'}`} aria-hidden="true">
                         {section.number}
                       </span>
-                      <span className="text-base">{t(section.navKey).toLowerCase()}</span>
+                      <span className="text-base"><ScrambleText text={t(section.navKey).toLowerCase()} /></span>
                     </button>
                   </li>
                 );

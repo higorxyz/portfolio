@@ -179,7 +179,7 @@ function HomePage() {
 
         <ScrollProgressBar />
 
-        <div className="relative z-10 overflow-x-hidden max-w-full">
+        <div className="relative z-10 overflow-x-clip max-w-full">
           <NavigationBar
             activeSection={activeSection}
             onNavigate={scrollToSection}

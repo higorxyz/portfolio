@@ -5,6 +5,7 @@ import { ReadmeModal } from '../modals/ReadmeModal';
 import { primaryRepoLink, repoTopics, visibleRepoStats } from '../../utils/repo';
 import { textLink } from '../ui/buttons';
 import { repoDescription, repoTitle } from '../../config/repoDescriptions';
+import { trackSpotlight } from '../../utils/spotlight';
 
 const STAT_ICONS = { stars: Star, forks: GitFork };
 
@@ -26,6 +27,8 @@ export const RepoCard = ({ project, onSelect }) => {
 
   return (
     <article
+      data-flip-key={project.repoName}
+      onPointerMove={trackSpotlight}
       onClick={() => {
         // Selecionar o texto da descrição não deve abrir o modal.
         if (window.getSelection()?.toString()) return;
@@ -34,7 +37,7 @@ export const RepoCard = ({ project, onSelect }) => {
         titleRef.current?.focus();
         onSelect(project);
       }}
-      className="group relative flex flex-col border border-line bg-bg-surface rounded-lg p-5 cursor-pointer transition-colors hover:border-accent-trace/60 has-[h3_button:focus-visible]:ring-2 has-[h3_button:focus-visible]:ring-accent-signal"
+      className="spotlight group relative flex flex-col border border-line bg-bg-surface rounded-lg p-5 cursor-pointer transition-colors hover:border-accent-trace/60 has-[h3_button:focus-visible]:ring-2 has-[h3_button:focus-visible]:ring-accent-signal"
     >
       <div className="flex items-center justify-between gap-3 mb-3 font-mono text-xs">
         {/* Sem linguagem detectada pelo GitHub: nada, em vez de um "—". */}

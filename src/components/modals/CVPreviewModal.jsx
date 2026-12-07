@@ -2,8 +2,7 @@ import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Download, X, ZoomIn, ZoomOut, FileText } from 'lucide-react';
 import Portal from '../common/Portal';
 import { useLanguage } from '../../hooks/useLanguage';
-import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
-import { useModalA11y } from '../../hooks/useModalA11y';
+import { useModal } from '../../hooks/useModal';
 import { CV_FILES } from '../../config';
 import {
   linkBoxes,
@@ -140,8 +139,7 @@ const PdfPage = ({ page, scale, TextLayer, docId, onRendered, onError }) => {
 
 export const CVPreviewModal = ({ isOpen, onClose }) => {
   const { language, t } = useLanguage();
-  useBodyScrollLock(isOpen);
-  const containerRef = useModalA11y(isOpen, onClose);
+  const { containerRef, requestClose } = useModal(isOpen, onClose);
   const scrollRef = useRef(null);
   // Cada carga do PDF ganha um id; avisos de páginas de uma carga anterior
   // (troca de idioma) são ignorados.
@@ -265,8 +263,9 @@ export const CVPreviewModal = ({ isOpen, onClose }) => {
   return (
     <Portal>
       <div
+        data-modal-backdrop
         className="fixed inset-0 z-[200] bg-black/70 backdrop-blur-sm flex items-center justify-center sm:p-4"
-        onClick={onClose}
+        onClick={requestClose}
       >
         <div
           ref={containerRef}
@@ -323,7 +322,7 @@ export const CVPreviewModal = ({ isOpen, onClose }) => {
               </a>
               <button
                 type="button"
-                onClick={onClose}
+                onClick={requestClose}
                 aria-label={t('modal.close')}
                 className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-bg-surface-hover text-text-secondary transition-colors"
               >

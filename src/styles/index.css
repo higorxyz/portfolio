@@ -142,9 +142,11 @@
 
 /* ===== Estilos globais ===== */
 @layer base {
+  /* overflow-x: clip (e não hidden): hidden transforma o elemento num
+     contêiner de rolagem e quebra o position: sticky da pilha de projetos. */
   html {
     scroll-behavior: smooth;
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100vw;
   }
 
@@ -152,7 +154,7 @@
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100vw;
     background-color: var(--bg-primary-value);
     color: var(--text-primary-value);
@@ -293,36 +295,77 @@
 
 /* Diagrama web → api → data: o pulso percorre o fio em 80% do ciclo e cada
    nó acende quando ele chega (0 s, 1,2 s e 2,4 s num ciclo de 3 s). */
+/* Card build-log: o sinal cruza o fio uma vez e cada nó acende quando ele
+   chega, ficando aceso (atrasos e duração vêm de BUILD_LOG_PULSE). Sem
+   movimento: sem sinal, nós já acesos. */
 .wire-pulse {
-  animation: wire-pulse 3s linear infinite;
+  opacity: 0;
+}
+.motion-ok .wire-pulse {
+  animation: wire-pulse 1.8s linear both;
 }
 @keyframes wire-pulse {
   0% { left: 0%; opacity: 0; }
-  5% { opacity: 1; }
-  80% { left: 100%; opacity: 1; }
-  86%, 100% { left: 100%; opacity: 0; }
+  8% { opacity: 1; }
+  85% { left: 100%; opacity: 1; }
+  100% { left: 100%; opacity: 0; }
 }
 .node-lit {
-  opacity: 0;
-  animation: node-lit 3s ease-out infinite;
+  opacity: 0.5;
 }
-@keyframes node-lit {
-  0%, 4% { opacity: 1; }
-  30%, 100% { opacity: 0; }
+.motion-ok .node-lit {
+  animation: node-on 0.6s ease-out both;
+}
+@keyframes node-on {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  100% { opacity: 0.5; }
 }
 
-/* Cursor do terminal. */
+/* Cursor do terminal: pisca quatro vezes e fica aceso (WCAG 2.2.2). */
 .caret-blink {
-  animation: caret-blink 1s steps(1) infinite;
+  animation: caret-blink 1s steps(1) 4;
 }
 @keyframes caret-blink {
   50% { opacity: 0; }
 }
 
-/* Trajetória: a linha laranja cresce com a rolagem; itens acendem quando ela passa. */
+/* Trajetória: a linha laranja cresce com a rolagem; itens acendem quando ela passa.
+   Sem movimento, a linha já nasce inteira. Com animation-timeline, a linha é
+   guiada pela rolagem em CSS: começa quando o topo da lista passa de 75% da
+   tela e termina quando o fim dela passa de 50% (insets 50% / 25%). Sem
+   suporte, o JS escreve o scaleY (useScrollProgress). */
 .timeline-progress {
   transform-origin: top;
+}
+.motion-ok .timeline-progress {
   transform: scaleY(0);
+}
+@keyframes timeline-grow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes scroll-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@supports (animation-timeline: view()) {
+  .timeline-list {
+    view-timeline: --timeline block;
+    view-timeline-inset: 50% 25%;
+  }
+  /* animation-timeline depois do atalho animation (que o zera); duração
+     diferente de zero porque o Firefox exige. */
+  .motion-ok .timeline-progress {
+    animation: timeline-grow 1ms linear both;
+    animation-timeline: --timeline;
+    animation-range: cover 0% cover 100%;
+  }
+  .scroll-progress {
+    transform: scaleX(0);
+    animation: scroll-progress 1ms linear both;
+    animation-timeline: scroll(root block);
+  }
 }
 .timeline-item {
   opacity: 0.55;
@@ -352,4 +395,400 @@ h1,
 h2,
 h3 {
   text-wrap: balance;
+}
+
+/* ===== Movimento em cliques e rolagem =====
+   Os estados iniciais só valem com `motion-ok` no <html>, posto pelo JS
+   (utils/motionEnv.js) quando o sistema não pede menos movimento. */
+/* Tokens de movimento (espelhados em utils/motionTokens.js para a WAAPI).
+   O que se repete fica abaixo de 250 ms; só o que acontece uma vez por visita
+   passa disso. */
+:root {
+  --dur-press: 100ms;   /* afundar, feedback de toque */
+  --dur-fast: 150ms;    /* hover, saídas */
+  --dur-base: 250ms;    /* entrada de modal, esmaecer */
+  --dur-slow: 400ms;    /* FLIP, morph de página */
+  --dur-reveal: 600ms;  /* momentos únicos: hero, tema */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);  /* entrar */
+  --ease-move: cubic-bezier(0.2, 0, 0, 1);         /* mover na tela */
+  --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);    /* sair */
+}
+
+/* Revelação de cabeçalhos (RevealHeading), em duas partes e até 600 ms: o
+   título sobe de trás da máscara e a linha laranja se desenha. A folga embaixo
+   da máscara evita cortar as letras que descem da linha (g, j, p). */
+.reveal-mask {
+  overflow: hidden;
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
+}
+.reveal-rule {
+  position: relative;
+  height: 1px;
+  margin-top: 1rem;
+  background: var(--color-line);
+}
+.reveal-rule::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--color-accent-signal) 0%, var(--color-accent-signal) 35%, transparent 100%);
+  transform-origin: left;
+}
+.motion-ok .reveal .reveal-mask > * {
+  transition: transform 450ms var(--ease-out-expo);
+}
+.motion-ok .reveal .reveal-rule::after {
+  transition: transform 500ms var(--ease-out-expo) 100ms;
+}
+.motion-ok .reveal:not(.is-in) .reveal-mask > * {
+  transform: translateY(110%);
+}
+.motion-ok .reveal:not(.is-in) .reveal-rule::after {
+  transform: scaleX(0);
+}
+
+/* Troca de tema (ThemeContext): o tema novo cresce num círculo a partir do
+   clique. Sem a animação padrão de esmaecer, só durante essa transição. */
+html.theme-vt::view-transition-old(root),
+html.theme-vt::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Card da home → estudo de caso (utils/pageTransition.js): capa e título
+   viajam até a página nova; o resto esmaece. */
+::view-transition-group(case-cover),
+::view-transition-group(case-title) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-out-expo);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+}
+
+/* "Próximo projeto" (pageTransition, direction 'next'): o conteúdo sai para a
+   esquerda e o novo entra pela direita, curto; a navbar fica parada. */
+html[data-vt-dir='next']::view-transition-old(root) {
+  animation: vt-slide-out 200ms var(--ease-exit) both;
+}
+html[data-vt-dir='next']::view-transition-new(root) {
+  animation: vt-slide-in 300ms var(--ease-out-expo) both;
+}
+@keyframes vt-slide-out {
+  to { opacity: 0; transform: translateX(-32px); }
+}
+@keyframes vt-slide-in {
+  from { opacity: 0; transform: translateX(32px); }
+}
+
+/* Troca de idioma (LanguageContext): o texto esmaece do antigo para o novo
+   com um leve desfoque, em vez de ficar ~1 s em transição. */
+html.lang-vt::view-transition-old(root) {
+  animation: lang-out 220ms ease both;
+}
+html.lang-vt::view-transition-new(root) {
+  animation: lang-in 220ms ease both;
+}
+@keyframes lang-out {
+  to { opacity: 0; filter: blur(2px); }
+}
+@keyframes lang-in {
+  from { opacity: 0; filter: blur(2px); }
+}
+
+/* Entrada do hero ao abrir o site: o ponto acende, a linha de status é
+   "digitada", o nome sobe de trás da máscara palavra por palavra e o resto
+   aparece em seguida. Animações CSS: rodam uma vez, quando o hero monta
+   (trocar de idioma ou o relógio atualizar não repete nada). */
+@keyframes hero-dot {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.8); }
+  100% { transform: scale(1); }
+}
+@keyframes hero-type {
+  /* A primeira faixa (ponto + espaço) já começa visível. */
+  from { clip-path: inset(-50% calc(100% - 14px) -50% -50%); }
+  to { clip-path: inset(-50%); }
+}
+@keyframes hero-rise {
+  from { transform: translateY(110%); }
+}
+@keyframes hero-fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+}
+.motion-ok .hero-dot {
+  animation: hero-dot 0.4s var(--ease-out-expo) both;
+}
+.motion-ok .hero-type {
+  animation: hero-type 0.6s steps(30, end) 0.1s both;
+}
+/* Folga em volta da máscara (compensada na margem) para não cortar o pé das
+   letras nem a sobra lateral do negrito. */
+.motion-ok .hero-mask {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0 0.04em 0.12em;
+  margin: 0 -0.04em -0.12em;
+  vertical-align: bottom;
+}
+.motion-ok .hero-word {
+  display: inline-block;
+  animation: hero-rise 550ms var(--ease-out-expo) both;
+  animation-delay: calc(0.15s + var(--word, 0) * 0.07s);
+}
+.motion-ok .hero-in {
+  animation: hero-fade-up 450ms var(--ease-out-expo) both;
+  animation-delay: var(--delay, 0.35s);
+}
+/* O parágrafo de apresentação é o LCP da home (medido no Chrome, desktop e
+   celular): partindo de opacity 0 ele atrasava o LCP em ~550 ms. Ele aparece
+   já opaco na primeira pintura e só sobe um pouco, sem esperar a fila. */
+@keyframes hero-rise {
+  from { transform: translateY(8px); }
+}
+.motion-ok .hero-in.hero-lcp {
+  animation: hero-rise 450ms var(--ease-out-expo) both;
+}
+
+/* Gráfico de contribuições em onda (ContributionGraph): ao entrar na tela,
+   os quadradinhos crescem da esquerda para a direita, cada um com seu atraso
+   (--wave, de waveDelay). Depois da onda a classe sai e o hover volta a ser
+   imediato. */
+.motion-ok .graph-wave .graph-cell {
+  transition: transform 400ms var(--ease-out-expo), opacity 300ms ease;
+  transition-delay: var(--wave, 0ms);
+}
+.motion-ok .graph-wave:not(.is-in) .graph-cell {
+  opacity: 0;
+  transform: scale(0.2);
+}
+
+/* Seção que recebe o foco pela paleta de comandos (tabindex -1): o foco serve
+   ao leitor de tela e ao próximo Tab; não precisa de contorno na seção toda. */
+section[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* Filtro com fundo deslizante (ProjectsSection + useSlidingPill): o fundo
+   laranja é um elemento só, atrás dos botões, que vai até o marcado. A cor do
+   texto muda no mesmo ritmo, para não ficar texto escuro sem fundo no meio do
+   caminho. Sem movimento, tudo troca na hora. */
+.filter-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.filter-chip {
+  transition: color 150ms ease, border-color 150ms ease;
+}
+.motion-ok .filter-pill[data-ready] {
+  transition:
+    transform var(--dur-base) var(--ease-move),
+    width var(--dur-base) var(--ease-move),
+    height var(--dur-base) var(--ease-move);
+}
+.motion-ok .filter-chip {
+  transition:
+    color var(--dur-base) var(--ease-move),
+    border-color var(--dur-base) var(--ease-move);
+}
+
+/* Contador que rola (RollingNumber): cada dígito é uma fita de 0 a 9 numa
+   janela de uma linha; trocar o valor desloca a fita. Sem movimento a fita
+   só pula para o dígito novo. */
+.roll-number {
+  display: inline-block;
+}
+.roll-track {
+  display: inline-flex;
+}
+.roll-digit {
+  display: inline-block;
+  height: 1.15em;
+  overflow: hidden;
+}
+.roll-strip {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--d, 0) * -1.15em));
+}
+.roll-strip > span,
+.roll-static {
+  display: block;
+  height: 1.15em;
+  line-height: 1.15em;
+}
+.motion-ok .roll-strip {
+  transition: transform var(--dur-reveal) var(--ease-out-expo);
+}
+
+/* Holofote nos cards de projeto: um brilho laranja segue o mouse por trás do
+   conteúdo e acende a borda perto dele. Só com mouse (sem toque). O ::before
+   fica atrás dos filhos (z-index -1 dentro do isolation do card). */
+@media (hover: hover) and (pointer: fine) {
+  .motion-ok .spotlight {
+    isolation: isolate;
+  }
+  .motion-ok .spotlight::before,
+  .motion-ok .spotlight::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .motion-ok .spotlight::before {
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(260px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(255 107 53 / 0.12), transparent 60%);
+  }
+  .motion-ok .spotlight::after {
+    inset: -1px;
+    padding: 1px;
+    background: radial-gradient(200px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(255 107 53 / 0.7), transparent 60%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  /* Card com overflow-hidden (destaques): a borda de fora seria cortada, o
+     brilho fica logo por dentro dela. */
+  .motion-ok .spotlight-inset::after {
+    inset: 0;
+  }
+  .motion-ok .spotlight:hover::before,
+  .motion-ok .spotlight:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Diagrama de arquitetura (ArchitectureDiagram): conector em verde-água
+   "trace" com ponta de seta; no celular vertical, a partir de md horizontal.
+   Ao entrar na tela é plotado uma vez, na ordem do fluxo: camada i aparece em
+   i × 140 ms, o conector seguinte cresce logo depois e, com tudo desenhado, um
+   sinal laranja atravessa os conectores um a um. Passar o mouse numa camada
+   acende os conectores dela. */
+.arch-link {
+  position: relative;
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 28px;
+}
+.arch-link-line {
+  position: absolute;
+  inset: 0 0 5px;
+  background: var(--color-accent-trace);
+  transform-origin: top;
+  transition: background-color 150ms ease;
+}
+.arch-link-head {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  border-top: 6px solid var(--color-accent-trace);
+  border-inline: 4px solid transparent;
+  transition: border-color 150ms ease;
+}
+.arch-signal {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 9999px;
+  background: var(--color-accent-signal);
+  box-shadow: 0 0 8px var(--color-accent-signal);
+  opacity: 0;
+}
+@media (min-width: 768px) {
+  .arch-link {
+    width: 28px;
+    height: 1px;
+  }
+  .arch-link-line {
+    inset: 0 5px 0 0;
+    transform-origin: left;
+  }
+  .arch-link-head {
+    bottom: auto;
+    top: 50%;
+    left: auto;
+    right: 0;
+    translate: 0 -50%;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    border-left: 6px solid var(--color-accent-trace);
+    border-right: 0;
+  }
+  .arch-signal {
+    top: 50%;
+    left: 0;
+  }
+}
+.arch-layer:hover + .arch-link .arch-link-line,
+.arch-link:has(+ .arch-layer:hover) .arch-link-line {
+  background: var(--color-accent-signal);
+}
+.arch-layer:hover + .arch-link .arch-link-head,
+.arch-link:has(+ .arch-layer:hover) .arch-link-head {
+  border-top-color: var(--color-accent-signal);
+}
+@media (min-width: 768px) {
+  .arch-layer:hover + .arch-link .arch-link-head,
+  .arch-link:has(+ .arch-layer:hover) .arch-link-head {
+    border-top-color: transparent;
+    border-left-color: var(--color-accent-signal);
+  }
+}
+
+.motion-ok .arch .arch-layer {
+  transition: opacity 300ms ease, transform 300ms var(--ease-out-expo);
+  transition-delay: calc(var(--i) * 140ms);
+}
+.motion-ok .arch:not(.is-in) .arch-layer {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.motion-ok .arch .arch-link-line {
+  transition: transform 200ms var(--ease-move), background-color 150ms ease;
+  transition-delay: calc(var(--i) * 140ms + 120ms), 0ms;
+}
+.motion-ok .arch:not(.is-in) .arch-link-line {
+  transform: scaleY(0);
+}
+.motion-ok .arch .arch-link-head {
+  transition: opacity 120ms ease, border-color 150ms ease;
+  transition-delay: calc(var(--i) * 140ms + 300ms), 0ms;
+}
+.motion-ok .arch:not(.is-in) .arch-link-head {
+  opacity: 0;
+}
+.motion-ok .arch.is-in .arch-signal {
+  animation: arch-signal-y 220ms linear both;
+  /* Depois da última camada (n × 140 ms + 300 ms), um conector por vez. */
+  animation-delay: calc(var(--arch-layers) * 140ms + 160ms + var(--i) * 200ms);
+}
+@keyframes arch-signal-y {
+  0% { top: 0; opacity: 0; }
+  20%, 80% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+@media (min-width: 768px) {
+  .motion-ok .arch:not(.is-in) .arch-link-line {
+    transform: scaleX(0);
+  }
+  .motion-ok .arch.is-in .arch-signal {
+    animation-name: arch-signal-x;
+  }
+}
+@keyframes arch-signal-x {
+  0% { left: 0; opacity: 0; }
+  20%, 80% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
 }

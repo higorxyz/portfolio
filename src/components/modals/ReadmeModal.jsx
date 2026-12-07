@@ -4,8 +4,7 @@ import Portal from '../common/Portal';
 import { textLink } from '../ui/buttons';
 import { ModalHeader } from './ModalHeader';
 import { useLanguage } from '../../hooks/useLanguage';
-import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
-import { useModalA11y } from '../../hooks/useModalA11y';
+import { useModal } from '../../hooks/useModal';
 
 // README de um repositório, renderizado a partir de /api/github-readme
 // (roda no servidor e cacheia). Controlado por quem abre: o card da grade e
@@ -41,8 +40,7 @@ export const ReadmeModal = ({ repoName, title, githubUrl, isOpen, onClose }) => 
   const { t } = useLanguage();
   const [state, setState] = useState({ status: 'idle', html: '' });
 
-  useBodyScrollLock(isOpen);
-  const containerRef = useModalA11y(isOpen, onClose);
+  const { containerRef, requestClose } = useModal(isOpen, onClose);
 
   useEffect(() => {
     if (!isOpen || !repoName) return undefined;
@@ -64,8 +62,9 @@ export const ReadmeModal = ({ repoName, title, githubUrl, isOpen, onClose }) => 
   return (
     <Portal>
       <div
+        data-modal-backdrop
         className="fixed inset-0 z-[10010] flex items-center justify-center sm:p-6 bg-black/70 backdrop-blur-sm animate-fadeIn"
-        onClick={onClose}
+        onClick={requestClose}
       >
         <div
           ref={containerRef}
@@ -73,10 +72,10 @@ export const ReadmeModal = ({ repoName, title, githubUrl, isOpen, onClose }) => 
           aria-modal="true"
           aria-label={`README — ${title}`}
           tabIndex={-1}
-          className="w-full max-w-5xl h-full sm:h-auto sm:max-h-[92vh] flex flex-col overflow-hidden bg-bg-surface sm:border sm:border-line sm:rounded-lg shadow-2xl outline-none animate-scaleIn"
+          className="w-full max-w-5xl h-full sm:h-auto sm:max-h-[92vh] flex flex-col overflow-hidden bg-bg-surface sm:border sm:border-line sm:rounded-lg shadow-2xl outline-none"
           onClick={(event) => event.stopPropagation()}
         >
-          <ModalHeader label="README" title={title} onClose={onClose} closeLabel={t('readme.close')} />
+          <ModalHeader label="README" title={title} onClose={requestClose} closeLabel={t('readme.close')} />
 
           <div className="flex-1 min-h-0 overflow-y-auto bg-bg-primary p-4 sm:p-8">
             {state.status === 'loading' && (

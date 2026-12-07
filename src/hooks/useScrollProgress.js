@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { scrollProgress, prefersReducedMotion } from '../utils/motion';
+import { scrollProgress } from '../utils/motion';
+import { useMotionEnabled } from './useMotionEnabled';
 
 /**
  * Chama `onProgress(p)` (p de 0 a 1, ver scrollProgress) a cada frame de
@@ -7,19 +8,21 @@ import { scrollProgress, prefersReducedMotion } from '../utils/motion';
  * estilo direto no DOM, sem re-render durante a rolagem.
  * Com reduced motion, chama uma vez com 1 (estado final) e não escuta nada.
  * `key`: quando muda (ex.: texto trocado de idioma), mede e aplica de novo.
+ * `enabled: false` desliga tudo (quem chama resolve de outro jeito, ex.: CSS).
  *
  * @returns ref para o elemento medido
  */
-export const useScrollProgress = (onProgress, { start, end, key } = {}) => {
+export const useScrollProgress = (onProgress, { start, end, key, enabled = true } = {}) => {
   const ref = useRef(null);
   const callbackRef = useRef(onProgress);
   callbackRef.current = onProgress;
+  const motionOk = useMotionEnabled();
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return undefined;
+    if (!el || !enabled) return undefined;
 
-    if (prefersReducedMotion()) {
+    if (!motionOk) {
       callbackRef.current(1);
       return undefined;
     }
@@ -47,7 +50,7 @@ export const useScrollProgress = (onProgress, { start, end, key } = {}) => {
       window.removeEventListener('resize', schedule);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [start, end, key]);
+  }, [start, end, key, motionOk, enabled]);
 
   return ref;
 };

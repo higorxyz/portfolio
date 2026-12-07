@@ -2,13 +2,41 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useContributions } from '../../hooks/useContributions';
 import { useTheme } from '../../hooks/useTheme';
 import { useLanguage } from '../../hooks/useLanguage';
+import { useInView } from '../../hooks/useInView';
+import { useSkeletonGate } from '../../hooks/useSkeletonGate';
 import { buildTimeline, cellSizeFor, sumCounts } from '../../utils/contributions';
+import { waveDelay } from '../../utils/motion';
+import { Skeleton } from '../ui';
 
 const LEGEND_CELL = 13;
 const CELL_GAP = 3;
 const MONTH_LABEL_HEIGHT = 18;
 const SIDE_LABEL_WIDTH = 28;
 const LABEL_GAP = 12;
+// Maior atraso da onda (waveDelay, até 500 ms) + transição de cada quadradinho (400 ms).
+const WAVE_SETTLE_MS = 1000;
+
+/**
+ * Grade de semanas que entra em onda quando aparece na tela (index.css,
+ * "Gráfico de contribuições em onda"). Componente próprio porque só monta
+ * depois que os dados chegam: assim o observador já nasce com o elemento.
+ */
+const WaveGrid = ({ children }) => {
+  const [ref, inView] = useInView({ threshold: 0.2 });
+  const [settled, setSettled] = useState(false);
+
+  useEffect(() => {
+    if (!inView) return undefined;
+    const id = window.setTimeout(() => setSettled(true), WAVE_SETTLE_MS);
+    return () => window.clearTimeout(id);
+  }, [inView]);
+
+  return (
+    <div ref={ref} className={`flex gap-[3px] ${settled ? '' : 'graph-wave'} ${inView ? 'is-in' : ''}`}>
+      {children}
+    </div>
+  );
+};
 
 const calculateCurrentStreak = (days) => {
   const now = new Date();
@@ -59,6 +87,11 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
   const { t, language } = useLanguage();
   const { map, loading } = useContributions(username);
   const contributionMap = useMemo(() => map || new Map(), [map]);
+  // Enquanto carrega, a grade vazia do mesmo período serve de skeleton (mesma
+  // geometria, quadradinhos parados); ela só aparece se a carga demorar.
+  const phase = useSkeletonGate(loading);
+  const ready = phase === 'content';
+  const failed = ready && map === null;
   // No celular o gráfico rola na horizontal: abre já no fim (meses recentes),
   // não em novembro do ano passado.
   const scrollRef = useRef(null);
@@ -72,11 +105,11 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
     const observer = new ResizeObserver(update);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [loading]);
+  }, [failed]);
   useEffect(() => {
     const el = scrollRef.current;
-    if (!loading && el) el.scrollLeft = el.scrollWidth;
-  }, [loading]);
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, [ready, failed]);
 
   const isDarkMode = theme === 'dark';
   const locale = language === 'en' ? 'en-US' : 'pt-BR';
@@ -127,6 +160,7 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
   };
 
   const legendSteps = [0, 2, 5, 8, 12];
+  const emptyTone = getContributionColors(0);
 
   const formatStreak = (value, kind) => {
     if (language === 'en') {
@@ -138,20 +172,33 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
     return `${kind === 'current' ? 'Sequência atual' : 'Maior sequência'}: ${value} ${dayWord}`;
   };
 
-  if (loading) {
+  const header = (
+    <div className="w-full flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 border-b border-line pb-4">
+      <div>
+        <p className="font-mono text-xs text-accent-signal-text mb-1">{t('contributions.label')}</p>
+        <h3 className="text-base sm:text-lg font-semibold text-text-primary">{t('contributions.heading')}</h3>
+      </div>
+      <span className="font-mono text-[11px] sm:text-xs text-text-secondary">github.com/{username}</span>
+    </div>
+  );
+
+  // Sem dados não há o que desenhar: uma grade zerada diria "0 contribuições".
+  if (failed) {
     return (
-      <div className={`rounded-lg p-4 sm:p-6 border ${
-        'bg-bg-surface border-line'
-      }`}>
-        <h3 className={`text-xs sm:text-sm font-normal mb-3 sm:mb-4 ${
-          'text-text-secondary'
-        }`}>
-          {t('contributions.loading')}
-        </h3>
-        <div className="flex items-center justify-center py-12 sm:py-20">
-          <div className={`animate-spin rounded-full h-10 w-10 sm:h-12 sm:w-12 border-4 ${
-            'border-line border-t-transparent'
-          }`} />
+      <div className="rounded-lg p-4 sm:p-5 border bg-bg-surface border-line">
+        <div className="flex flex-col gap-2">
+          {header}
+          <p className="text-sm text-text-secondary pt-2">
+            {t('contributions.error')}{' '}
+            <a
+              href={`https://github.com/${username}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-signal-text underline underline-offset-2 hover:no-underline"
+            >
+              {t('contributions.errorLink')}
+            </a>
+          </p>
         </div>
       </div>
     );
@@ -173,33 +220,33 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
   const totalFormatted = totalContributions.toLocaleString(locale);
 
   return (
-    <div className={`rounded-lg p-4 sm:p-5 border ${
-      'bg-bg-surface border-line'
-    }`}>
+    <div className="rounded-lg p-4 sm:p-5 border bg-bg-surface border-line" aria-busy={!ready}>
       <div className="flex flex-col gap-2">
-        <div className="w-full flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 border-b border-line pb-4">
-          <div>
-            <p className="font-mono text-xs text-accent-signal-text mb-1">{t('contributions.label')}</p>
-            <h3 className="text-base sm:text-lg font-semibold text-text-primary">{t('contributions.heading')}</h3>
-          </div>
-          <span className="font-mono text-[11px] sm:text-xs text-text-secondary">github.com/{username}</span>
-        </div>
+        {header}
+        {!ready && <span className="sr-only">{t('contributions.loading')}</span>}
         <div
           className={`w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm sm:text-base ${
           'text-text-secondary'
         }`}
           style={infoWidthStyle}
         >
-          <span className="font-medium text-text-primary">
-            {totalFormatted} {t('contributions.title')}
-          </span>
-          <div className={`flex flex-wrap items-center sm:justify-end gap-x-3 gap-y-1 text-xs sm:text-sm ${
-            'text-text-secondary'
-          }`}>
-            {/* "Sequência atual: 0 dias" depõe contra: só aparece quando há sequência. */}
-            {currentStreak > 0 && <span>{formatStreak(currentStreak, 'current')}</span>}
-            <span>{formatStreak(longestStreak, 'longest')}</span>
-          </div>
+          {ready ? (
+            <>
+              <span className="font-medium text-text-primary">
+                {totalFormatted} {t('contributions.title')}
+              </span>
+              <div className="flex flex-wrap items-center sm:justify-end gap-x-3 gap-y-1 text-xs sm:text-sm text-text-secondary">
+                {/* "Sequência atual: 0 dias" depõe contra: só aparece quando há sequência. */}
+                {currentStreak > 0 && <span>{formatStreak(currentStreak, 'current')}</span>}
+                <span>{formatStreak(longestStreak, 'longest')}</span>
+              </div>
+            </>
+          ) : (
+            <div className={`flex w-full flex-col sm:flex-row sm:items-center sm:justify-between gap-2 ${phase === 'wait' ? 'invisible' : ''}`} aria-hidden="true">
+              <Skeleton className="w-56 h-4 sm:h-5" />
+              <Skeleton className="w-36 h-3 sm:h-4" />
+            </div>
+          )}
         </div>
 
         <div ref={scrollRef} className="w-full overflow-x-auto contribution-graph-scroll">
@@ -246,38 +293,60 @@ export const ContributionGraph = ({ username = 'higorxyz' }) => {
                   ))}
                 </div>
 
-                <div className="flex gap-[3px]">
-                  {timeline.weeks.map((week) => (
-                    <div key={week[0].dateKey} className="flex flex-col gap-[3px]">
-                      {week.map((day) => {
-                        const { bg, border } = getContributionColors(day.count);
-                        const dateLabel = day.date.toLocaleDateString(locale, {
-                          day: 'numeric',
-                          month: 'short',
-                          year: 'numeric'
-                        });
+                {ready ? (
+                  <WaveGrid>
+                    {timeline.weeks.map((week, weekIndex) => (
+                      <div key={week[0].dateKey} className="flex flex-col gap-[3px]">
+                        {week.map((day, dayIndex) => {
+                          const { bg, border } = getContributionColors(day.count);
+                          const dateLabel = day.date.toLocaleDateString(locale, {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric'
+                          });
 
-                        const contributionLabel = day.count === 1
-                          ? contributionsLabelSingular
-                          : contributionsLabelPlural;
+                          const contributionLabel = day.count === 1
+                            ? contributionsLabelSingular
+                            : contributionsLabelPlural;
 
-                        return (
+                          return (
+                            <div
+                              key={day.dateKey}
+                              className="graph-cell rounded-[2px] transition-transform duration-150 ease-out hover:scale-110"
+                              style={{
+                                '--wave': `${waveDelay(weekIndex, dayIndex)}ms`,
+                                width: CELL_SIZE,
+                                height: CELL_SIZE,
+                                backgroundColor: bg,
+                                border: `1px solid ${border}`
+                              }}
+                              title={`${dateLabel}: ${day.count} ${contributionLabel}`}
+                            />
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </WaveGrid>
+                ) : (
+                  <div className={`flex gap-[3px] ${phase === 'wait' ? 'invisible' : ''}`} aria-hidden="true">
+                    {timeline.weeks.map((week) => (
+                      <div key={week[0].dateKey} className="flex flex-col gap-[3px]">
+                        {week.map((day) => (
                           <div
                             key={day.dateKey}
-                            className={`rounded-[2px] transition-transform duration-150 ease-out hover:scale-110`}
+                            className="rounded-[2px]"
                             style={{
                               width: CELL_SIZE,
                               height: CELL_SIZE,
-                              backgroundColor: bg,
-                              border: `1px solid ${border}`
+                              backgroundColor: emptyTone.bg,
+                              border: `1px solid ${emptyTone.border}`
                             }}
-                            title={`${dateLabel}: ${day.count} ${contributionLabel}`}
                           />
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>

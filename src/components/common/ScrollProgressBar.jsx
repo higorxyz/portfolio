@@ -1,12 +1,17 @@
 import { useEffect, useRef } from 'react';
+import { supportsScrollTimeline } from '../../utils/scrollTimeline';
 
-// Barra de progresso desacoplada do estado do React:
-// Atualiza transform: scaleX diretamente na GPU via requestAnimationFrame
-// sem causar re-render no componente App durante a rolagem da página.
+// Barra de progresso da página. Com suporte a animation-timeline, é só CSS
+// (.scroll-progress em index.css, roda fora da thread principal). Sem
+// suporte, o JS atualiza transform: scaleX a cada quadro de rolagem, direto
+// no elemento, sem re-render.
+const CSS_DRIVEN = supportsScrollTimeline();
+
 export const ScrollProgressBar = () => {
   const barRef = useRef(null);
 
   useEffect(() => {
+    if (CSS_DRIVEN) return undefined;
     let ticking = false;
 
     const update = () => {
@@ -39,10 +44,9 @@ export const ScrollProgressBar = () => {
   return (
     <div
       ref={barRef}
-      className="fixed top-0 left-0 right-0 h-[2.5px] z-[100] bg-accent-signal origin-left pointer-events-none will-change-transform"
-      style={{ transform: 'scaleX(0)' }}
+      className="scroll-progress fixed top-0 left-0 right-0 h-[2.5px] z-[100] bg-accent-signal origin-left pointer-events-none will-change-transform"
+      style={CSS_DRIVEN ? undefined : { transform: 'scaleX(0)' }}
       aria-hidden="true"
     />
   );
 };
-

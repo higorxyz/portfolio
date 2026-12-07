@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Mail, Github, Linkedin, Instagram } from 'lucide-react';
+import { Fragment, useEffect, useState } from 'react';
+import { Mail, Github, Linkedin, Instagram, ArrowDown } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useParallax } from '../../hooks/useParallax';
 import { sectionNumber } from '../../config/sections';
@@ -53,9 +53,10 @@ export const HeroSection = ({ onNavigate }) => {
       />
 
       <div className="relative flex-1 flex flex-col justify-center max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8">
-        {/* Uma linha só de status (antes: selo em pílula + relógio separado). */}
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs sm:text-sm text-text-secondary mb-6 sm:mb-8">
-          <span className="w-1.5 h-1.5 rounded-full bg-accent-signal" aria-hidden="true" />
+        {/* Uma linha só de status (antes: selo em pílula + relógio separado).
+            hero-*: entrada ao abrir o site (index.css, "Entrada do hero"). */}
+        <p className="hero-type flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs sm:text-sm text-text-secondary mb-6 sm:mb-8">
+          <span className="hero-dot w-1.5 h-1.5 rounded-full bg-accent-signal" aria-hidden="true" />
           <span className="uppercase text-accent-signal-text">{t('hero.now')}:</span>
           <span className="text-text-primary">{withSemester(t('hero.nowText'), language)}</span>
           <span aria-hidden="true">·</span>
@@ -64,26 +65,36 @@ export const HeroSection = ({ onNavigate }) => {
           </span>
         </p>
 
-        <p className="font-mono text-xs sm:text-sm text-accent-signal-text mb-3">
+        <p className="hero-in font-mono text-xs sm:text-sm text-accent-signal-text mb-3" style={{ '--delay': '0.1s' }}>
           {sectionNumber('home')} / {t('hero.eyebrow')}
         </p>
         <h1 className="font-display font-bold text-text-primary whitespace-nowrap leading-[0.95] tracking-tight text-[clamp(2.25rem,11.4vw,7.5rem)] sm:text-[clamp(2.4rem,9vw,7.5rem)] mb-6 sm:mb-8">
-          {t('hero.headline')}
+          {/* Cada palavra sobe de trás da própria máscara, uma depois da outra.
+              Chave pela posição: trocar de idioma só troca o texto. */}
+          {t('hero.headline').split(' ').map((word, index) => (
+            <Fragment key={index}>
+              {index > 0 && ' '}
+              <span className="hero-mask">
+                <span className="hero-word" style={{ '--word': index }}>{word}</span>
+              </span>
+            </Fragment>
+          ))}
         </h1>
 
         <div className="grid lg:grid-cols-[1fr_0.95fr] gap-10 lg:gap-16 items-center">
           <div className="min-w-0">
-            <p className="text-base sm:text-lg md:text-xl text-text-secondary mb-7 sm:mb-8 max-w-2xl leading-relaxed">
+            <p className="hero-in hero-lcp text-base sm:text-lg md:text-xl text-text-secondary mb-7 sm:mb-8 max-w-2xl leading-relaxed">
               {t('hero.description')}
             </p>
 
-            <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 mb-7 sm:mb-8">
+            <div className="hero-in flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 mb-7 sm:mb-8" style={{ '--delay': '0.45s' }}>
               <button
                 type="button"
                 onClick={() => onNavigate('projetos')}
                 className={`w-full sm:w-auto ${button('primary')}`}
               >
                 {t('hero.viewProjects')}
+                <ArrowDown size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none" />
               </button>
               <button
                 type="button"
@@ -94,7 +105,7 @@ export const HeroSection = ({ onNavigate }) => {
               </button>
             </div>
 
-            <div className="flex gap-3 sm:gap-4">
+            <div className="hero-in flex gap-3 sm:gap-4" style={{ '--delay': '0.5s' }}>
               {SOCIALS.map(({ href, label, Icon: SocialIcon, external }) => {
                 const Icon = SocialIcon;
                 return (
@@ -112,7 +123,7 @@ export const HeroSection = ({ onNavigate }) => {
             </div>
           </div>
 
-          <div className="relative min-w-0">
+          <div className="hero-in relative min-w-0" style={{ '--delay': '0.55s' }}>
             <BuildLogCard />
           </div>
         </div>

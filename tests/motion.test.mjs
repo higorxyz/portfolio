@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { scrollProgress, typewriterFrame, formatLocalTime } from '../src/utils/motion.js';
+import { scrollProgress, bootLogFrame, bootLogDuration, BUILD_LOG_PULSE_END_MS, formatLocalTime } from '../src/utils/motion.js';
 
 test('scrollProgress: 0 antes de entrar, 1 depois de passar, linear no meio', () => {
   const vh = 1000;
@@ -20,25 +20,32 @@ test('scrollProgress aceita start/end e nunca devolve NaN', () => {
   assert.ok(Number.isFinite(scrollProgress(0, 0, 1000, { start: 0.5, end: 0.5 })));
 });
 
-test('typewriterFrame digita, segura, apaga e passa para a próxima linha', () => {
+test('bootLogFrame digita cada linha uma vez, em sequência, e termina', () => {
   const lines = ['abc', 'de'];
-  const opts = { charMs: 100, holdMs: 1000, gapMs: 200 };
-  // linha 0: digita 300 ms, segura 1000, vazio 200 → 1500 ms
-  assert.deepEqual(typewriterFrame(lines, 0, opts), { index: 0, text: '' });
-  assert.deepEqual(typewriterFrame(lines, 150, opts), { index: 0, text: 'a' });
-  assert.deepEqual(typewriterFrame(lines, 300, opts), { index: 0, text: 'abc' });
-  assert.deepEqual(typewriterFrame(lines, 1299, opts), { index: 0, text: 'abc' });
-  assert.deepEqual(typewriterFrame(lines, 1300, opts), { index: 0, text: '' });
-  // linha 1 começa em 1500
-  assert.deepEqual(typewriterFrame(lines, 1500, opts), { index: 1, text: '' });
-  assert.deepEqual(typewriterFrame(lines, 1650, opts), { index: 1, text: 'd' });
-  // ciclo total = 1500 + (200 + 1000 + 200) = 2900 → volta à linha 0
-  assert.deepEqual(typewriterFrame(lines, 2900 + 150, opts), { index: 0, text: 'a' });
+  const opts = { startMs: 100, charMs: 10, lineGapMs: 50 };
+  assert.deepEqual(bootLogFrame(lines, 0, opts), { texts: ['', ''], active: 0, done: false });
+  assert.deepEqual(bootLogFrame(lines, 120, opts), { texts: ['ab', ''], active: 0, done: false });
+  // primeira linha completa (100 + 30); pausa de 50 antes da segunda
+  assert.deepEqual(bootLogFrame(lines, 150, opts), { texts: ['abc', ''], active: 1, done: false });
+  assert.deepEqual(bootLogFrame(lines, 190, opts), { texts: ['abc', 'd'], active: 1, done: false });
+  assert.equal(bootLogDuration(lines, opts), 100 + 30 + 50 + 20);
+  assert.deepEqual(bootLogFrame(lines, 200, opts), { texts: ['abc', 'de'], active: -1, done: true });
+  assert.deepEqual(bootLogFrame(lines, 99999, opts), { texts: ['abc', 'de'], active: -1, done: true });
 });
 
-test('typewriterFrame lida com lista vazia e tempo negativo', () => {
-  assert.deepEqual(typewriterFrame([], 500), { index: 0, text: '' });
-  assert.deepEqual(typewriterFrame(['abc'], -50, { charMs: 100, holdMs: 100, gapMs: 100 }), { index: 0, text: '' });
+test('bootLogFrame lida com lista vazia e tempo negativo', () => {
+  assert.deepEqual(bootLogFrame([], 500), { texts: [], active: -1, done: true });
+  assert.deepEqual(bootLogFrame(['abc'], -50, { startMs: 0, charMs: 10 }), { texts: [''], active: 0, done: false });
+});
+
+test('build-log do hero para de se mexer antes de 5 s nos dois idiomas (WCAG 2.2.2)', async () => {
+  const { translations } = await import('../src/config/translations.js');
+  for (const language of ['pt', 'en']) {
+    const lines = ['hero.typed1', 'hero.typed2', 'hero.typed3'].map((key) => translations[language][key]);
+    // folga para o sinal no fio, que termina em BUILD_LOG_PULSE_END_MS
+    assert.ok(bootLogDuration(lines) <= 4000, `${language}: ${bootLogDuration(lines)} ms`);
+  }
+  assert.ok(BUILD_LOG_PULSE_END_MS < 5000);
 });
 
 test('formatLocalTime mostra HH:MM no fuso de São Paulo', () => {

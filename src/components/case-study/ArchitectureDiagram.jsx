@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
-import { ArrowRight, ArrowDown } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
+import { useInView } from '../../hooks/useInView';
 import { localizeText } from '../../config/caseStudies';
 
 /**
@@ -9,22 +9,32 @@ import { localizeText } from '../../config/caseStudies';
  * Cada coluna tem a altura do próprio conteúdo, centralizada: esticar todas
  * até a mais alta deixava colunas de uma caixa quase vazias.
  * HTML/CSS com os tokens do tema, então acompanha claro/escuro.
+ *
+ * Ao entrar na tela, é "plotado" uma vez, na ordem do fluxo: cada camada
+ * aparece, o conector até a próxima cresce e, no fim, um sinal laranja
+ * atravessa os conectores (index.css, "Diagrama de arquitetura"). Sem
+ * movimento, aparece pronto.
  */
 export const ArchitectureDiagram = ({ diagram }) => {
   const { language } = useLanguage();
   const { layers } = diagram;
+  const [ref, inView] = useInView({ threshold: 0.25 });
   // Nomes como "CleverBudget.Application" só quebram depois do ponto.
   const breakAtDots = (name) => name.replace(/\./g, '.​');
 
   return (
-    <figure>
+    <figure ref={ref} className={`arch ${inView ? 'is-in' : ''}`} style={{ '--arch-layers': layers.length }}>
     <div
-      className="flex flex-col md:flex-row md:items-center gap-2 md:gap-0"
+      className="flex flex-col md:flex-row md:items-center"
       role="list"
     >
       {layers.map((layer, index) => (
         <Fragment key={layer.label.en}>
-          <div role="listitem" className="flex-1 min-w-0 border border-line rounded-lg bg-bg-surface p-3 sm:p-4">
+          <div
+            role="listitem"
+            className="arch-layer flex-1 min-w-0 border border-line rounded-lg bg-bg-surface p-3 sm:p-4"
+            style={{ '--i': index }}
+          >
             <p className="font-mono text-[11px] uppercase tracking-wide text-accent-signal-text mb-3">
               {String(index + 1).padStart(2, '0')} / {layer.label[language]}
             </p>
@@ -40,9 +50,10 @@ export const ArchitectureDiagram = ({ diagram }) => {
             </ul>
           </div>
           {index < layers.length - 1 && (
-            <div className="flex items-center justify-center text-accent-trace-text md:px-1.5" aria-hidden="true">
-              <ArrowDown size={18} className="md:hidden" />
-              <ArrowRight size={18} className="hidden md:block" />
+            <div className="arch-link" style={{ '--i': index }} aria-hidden="true">
+              <span className="arch-link-line" />
+              <span className="arch-link-head" />
+              <span className="arch-signal" />
             </div>
           )}
         </Fragment>

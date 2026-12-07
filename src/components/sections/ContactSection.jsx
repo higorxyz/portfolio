@@ -5,6 +5,7 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { sendEmail } from '../../config';
 import { SectionHeader } from '../common/SectionHeader';
 import { button } from '../ui/buttons';
+import { CopyButton } from '../common/CopyButton';
 
 const INITIAL_FORM = { name: '', email: '', message: '' };
 const EMAIL = 'dev.higorxyz@gmail.com';
@@ -45,9 +46,12 @@ export const ContactSection = () => {
     {
       label: t('contact.email'),
       value: (
-        <a href={`mailto:${EMAIL}`} className="text-accent-trace-text hover:underline underline-offset-2">
-          {EMAIL}
-        </a>
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <a href={`mailto:${EMAIL}`} className="text-accent-trace-text hover:underline underline-offset-2">
+            {EMAIL}
+          </a>
+          <CopyButton text={EMAIL} label={t('contact.copy')} doneLabel={t('contact.copied')} fallbackHref={`mailto:${EMAIL}`} />
+        </span>
       )
     },
     { label: t('contact.location'), value: t('contact.locationValue') },

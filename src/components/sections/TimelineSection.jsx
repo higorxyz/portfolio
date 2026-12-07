@@ -1,15 +1,65 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Briefcase, GraduationCap, ArrowRight } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useScrollProgress } from '../../hooks/useScrollProgress';
+import { useMotionEnabled } from '../../hooks/useMotionEnabled';
+import { supportsScrollTimeline } from '../../utils/scrollTimeline';
 import { SectionHeader } from '../common/SectionHeader';
 import { TIMELINE } from '../../config/timeline';
 import { withSemester } from '../../utils/semester';
 
 // Trajetória: a linha laranja cresce conforme a lista passa pela tela e cada
-// item "acende" quando ela chega no ponto dele. Estilos escritos por ref
-// (ver useScrollProgress); com reduced motion tudo já nasce aceso.
+// item "acende" quando ela chega no ponto dele. Com animation-timeline, a
+// linha é só CSS (.timeline-list em index.css) e os itens acendem por
+// IntersectionObserver; sem suporte, tudo é escrito por ref a cada quadro
+// (useScrollProgress). Sem movimento, tudo já nasce aceso.
+const CSS_DRIVEN = supportsScrollTimeline();
+
+/**
+ * Cada item acende quando passa pela linha em que a ponta laranja está: ela
+ * sai de 75% da altura da tela e termina em 50% (mesmas contas de
+ * scrollProgress com start 0.75 e end 0.5), então o item na fração p da lista
+ * acende ao cruzar (0.75 − 0.25·p) da tela. Um observador por item, sem
+ * trabalho a cada quadro.
+ */
+const useTimelineLights = (listRef, itemRefs, enabled) => {
+  const motionOk = useMotionEnabled();
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!enabled || !list) return undefined;
+    const items = itemRefs.current.filter(Boolean);
+    if (!motionOk) {
+      items.forEach((item) => item.classList.add('is-lit'));
+      return undefined;
+    }
+
+    let observers = [];
+    const setup = () => {
+      observers.forEach((observer) => observer.disconnect());
+      const height = list.offsetHeight || 1;
+      observers = items.map((item) => {
+        const line = 0.75 - 0.25 * Math.min(1, (item.offsetTop + 10) / height);
+        const observer = new IntersectionObserver(([entry]) => {
+          const limit = entry.rootBounds ? entry.rootBounds.bottom : window.innerHeight * line;
+          item.classList.toggle('is-lit', entry.boundingClientRect.top < limit);
+        }, { rootMargin: `0px 0px -${((1 - line) * 100).toFixed(2)}% 0px` });
+        observer.observe(item);
+        return observer;
+      });
+    };
+
+    setup();
+    const resize = new ResizeObserver(setup);
+    resize.observe(list);
+    return () => {
+      observers.forEach((observer) => observer.disconnect());
+      resize.disconnect();
+    };
+  }, [listRef, itemRefs, enabled, motionOk]);
+};
+
 export const TimelineSection = () => {
   const { t, language } = useLanguage();
   const lineRef = useRef(null);
@@ -26,7 +76,8 @@ export const TimelineSection = () => {
       const threshold = (item.offsetTop + 10) / height;
       item.classList.toggle('is-lit', progress >= threshold - 0.02);
     });
-  }, { start: 0.75, end: 0.5, key: language });
+  }, { start: 0.75, end: 0.5, key: language, enabled: !CSS_DRIVEN });
+  useTimelineLights(listRef, itemRefs, CSS_DRIVEN);
 
   return (
     <section id="trajetoria" className="py-12 sm:py-16 px-4 sm:px-6">
@@ -38,7 +89,7 @@ export const TimelineSection = () => {
           className="lg:sticky lg:top-28"
         />
 
-        <ol ref={listRef} className="relative pl-10 sm:pl-12">
+        <ol ref={listRef} className="timeline-list relative pl-10 sm:pl-12">
           <span className="absolute left-[11px] top-3 bottom-3 w-px bg-line" aria-hidden="true" />
           <span
             ref={lineRef}

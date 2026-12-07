@@ -4,8 +4,7 @@ import Portal from '../common/Portal';
 import { ModalHeader } from './ModalHeader';
 import { ReadmeModal } from './ReadmeModal';
 import { useLanguage } from '../../hooks/useLanguage';
-import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
-import { useModalA11y } from '../../hooks/useModalA11y';
+import { useModal } from '../../hooks/useModal';
 import { repoTopics, visibleRepoStats } from '../../utils/repo';
 import { button } from '../ui/buttons';
 import { repoDescription, repoTitle } from '../../config/repoDescriptions';
@@ -51,8 +50,7 @@ export const ProjectModal = ({ project, isOpen, onClose }) => {
   const isMobile = useIsMobile();
   const [readmeOpen, setReadmeOpen] = useState(false);
 
-  useBodyScrollLock(isOpen);
-  const containerRef = useModalA11y(isOpen, onClose);
+  const { containerRef, requestClose } = useModal(isOpen, onClose);
 
   if (!isOpen || !project) return null;
 
@@ -72,8 +70,9 @@ export const ProjectModal = ({ project, isOpen, onClose }) => {
   return (
     <Portal>
       <div
+        data-modal-backdrop
         className="fixed inset-0 z-[10000] flex items-center justify-center sm:p-6 bg-black/70 backdrop-blur-sm animate-fadeIn"
-        onClick={onClose}
+        onClick={requestClose}
       >
         <div
           ref={containerRef}
@@ -81,10 +80,10 @@ export const ProjectModal = ({ project, isOpen, onClose }) => {
           aria-modal="true"
           aria-label={title}
           tabIndex={-1}
-          className="w-full max-w-4xl h-full sm:h-auto sm:max-h-[92vh] flex flex-col overflow-hidden bg-bg-surface sm:border sm:border-line sm:rounded-lg shadow-2xl outline-none animate-scaleIn"
+          className="w-full max-w-4xl h-full sm:h-auto sm:max-h-[92vh] flex flex-col overflow-hidden bg-bg-surface sm:border sm:border-line sm:rounded-lg shadow-2xl outline-none"
           onClick={(event) => event.stopPropagation()}
         >
-          <ModalHeader label={t('modal.label')} title={title} onClose={onClose} closeLabel={t('modal.close')} />
+          <ModalHeader label={t('modal.label')} title={title} onClose={requestClose} closeLabel={t('modal.close')} />
 
           <div className="flex-1 overflow-y-auto bg-bg-primary p-5 sm:p-8 space-y-8">
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-text-secondary">

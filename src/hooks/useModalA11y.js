@@ -63,7 +63,9 @@ export const useModalA11y = (isOpen, onClose) => {
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       modalStack.remove(token);
-      previouslyFocused.current?.focus?.();
+      // Sem rolar: quem abriu está onde o visitante estava (e a paleta de
+      // comandos pode estar levando-o para outro lugar logo em seguida).
+      previouslyFocused.current?.focus?.({ preventScroll: true });
     };
   }, [isOpen]);
 

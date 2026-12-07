@@ -1,12 +1,13 @@
 // Placeholders de carregamento com a mesma forma dos componentes reais
 // (cards de canto rounded-lg, etiquetas de canto reto). Pulso simples, sem
-// degradê.
+// degradê, e só com movimento liberado. Quem decide quando aparecem é o
+// useSkeletonGate (só depois de 200 ms, por pelo menos 400 ms).
 export const Skeleton = ({ className = '' }) => (
-  <div className={`animate-pulse rounded bg-bg-surface-hover ${className}`} />
+  <div className={`motion-safe:animate-pulse rounded bg-bg-surface-hover ${className}`} />
 );
 
-export const ProjectCardSkeleton = () => (
-  <div className="flex flex-col border border-line bg-bg-surface rounded-lg p-5" aria-hidden="true">
+export const ProjectCardSkeleton = ({ className = '' }) => (
+  <div className={`flex flex-col border border-line bg-bg-surface rounded-lg p-5 ${className}`} aria-hidden="true">
     <div className="flex items-center justify-between mb-4">
       <Skeleton className="w-20 h-3" />
       <Skeleton className="w-12 h-5" />
@@ -27,8 +28,8 @@ export const ProjectCardSkeleton = () => (
   </div>
 );
 
-export const StatCardSkeleton = () => (
-  <div className="p-4 sm:p-6 md:p-8" aria-hidden="true">
+export const StatCardSkeleton = ({ className = '' }) => (
+  <div className={`p-4 sm:p-6 md:p-8 ${className}`} aria-hidden="true">
     <Skeleton className="w-16 h-8 sm:h-9 mb-2" />
     <Skeleton className="w-24 h-3" />
   </div>

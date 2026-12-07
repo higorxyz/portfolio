@@ -53,7 +53,8 @@
 
   --animate-float: float 3s ease-in-out infinite;
   --animate-shimmer: shimmer 2s ease-in-out infinite;
-  --animate-pulse-signal: pulse-signal 2s ease-in-out infinite;
+  /* Duas pulsações e para (WCAG 2.2.2: nada pisca sozinho por mais de 5 s). */
+  --animate-pulse-signal: pulse-signal 2s ease-in-out 2;
 }
 
 @keyframes float {

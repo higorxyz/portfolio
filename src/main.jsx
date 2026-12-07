@@ -8,6 +8,11 @@ import { ErrorBoundary } from './components/common/ErrorBoundary.jsx'
 import { Analytics } from '@vercel/analytics/react'
 import './styles/index.css'
 import './styles/theme.css'
+import { enableMotionClass } from './utils/motionEnv'
+import { installOpenOriginTracker } from './utils/openOrigin'
+
+enableMotionClass()
+installOpenOriginTracker()
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

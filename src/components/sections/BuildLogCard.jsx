@@ -1,41 +1,46 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Circle } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
-import { typewriterFrame, prefersReducedMotion } from '../../utils/motion';
+import { useMotionEnabled } from '../../hooks/useMotionEnabled';
+import { bootLogFrame, BUILD_LOG_PULSE, BUILD_LOG_NODE_AT } from '../../utils/motion';
 
 // Mesma ideia do banner animado do README do GitHub (higorxyz/higorxyz,
 // assets/header.svg): `$ whoami` com os papéis sendo digitados e o diagrama
-// web → api → data com um sinal correndo pelo fio.
+// web → api → data com um sinal correndo pelo fio. Roda uma vez, como um
+// boot, e para: nada aqui se move sozinho por mais de 5 s (WCAG 2.2.2).
 const NODES = [
   { label: 'web', note: 'React · Next.js' },
   { label: 'api', note: '.NET · Node.js' },
   { label: 'data', note: 'PostgreSQL' }
 ];
-// Atrasos em que o pulso chega em cada nó (ver .wire-pulse em index.css).
-const NODE_DELAYS = ['0s', '1.2s', '2.4s'];
 
-const Caret = ({ blink = false }) => (
-  <span className={`${blink ? 'caret-blink ' : ''}inline-block w-[0.55em] h-[1.1em] align-[-0.15em] ml-0.5 bg-accent-signal`} />
+const Caret = ({ hidden = false }) => (
+  <span className={`${hidden ? 'invisible ' : ''}inline-block w-[0.55em] h-[1.1em] align-[-0.15em] ml-0.5 bg-accent-signal`} />
 );
 
-const useTypewriter = (lines) => {
-  const reduced = useMemo(() => prefersReducedMotion(), []);
-  const [frame, setFrame] = useState(() => ({ index: 0, text: reduced ? lines[0] : '' }));
+const finalFrame = (lines) => ({ texts: lines, active: -1, done: true });
+
+/** Linhas digitadas uma vez em sequência; sem movimento, já completas. */
+const useBootLog = (lines) => {
+  const motionOk = useMotionEnabled();
+  const [frame, setFrame] = useState(() => (motionOk ? bootLogFrame(lines, 0) : finalFrame(lines)));
 
   useEffect(() => {
-    if (reduced) {
-      setFrame({ index: 0, text: lines[0] });
+    if (!motionOk) {
+      setFrame(finalFrame(lines));
       return undefined;
     }
     const startedAt = performance.now();
+    let id;
     const tick = () => {
-      const next = typewriterFrame(lines, performance.now() - startedAt);
-      setFrame((prev) => (prev.text === next.text && prev.index === next.index ? prev : next));
+      const next = bootLogFrame(lines, performance.now() - startedAt);
+      setFrame(next);
+      if (next.done) window.clearInterval(id);
     };
+    id = window.setInterval(tick, 32);
     tick();
-    const id = window.setInterval(tick, 50);
     return () => window.clearInterval(id);
-  }, [lines, reduced]);
+  }, [lines, motionOk]);
 
   return frame;
 };
@@ -43,8 +48,7 @@ const useTypewriter = (lines) => {
 export const BuildLogCard = () => {
   const { t } = useLanguage();
   const lines = useMemo(() => [t('hero.typed1'), t('hero.typed2'), t('hero.typed3')], [t]);
-  const { text } = useTypewriter(lines);
-  const longest = lines.reduce((a, b) => (b.length > a.length ? b : a), '');
+  const { texts, active, done } = useBootLog(lines);
 
   return (
     <div className="relative border border-line bg-bg-surface shadow-2xl">
@@ -56,24 +60,36 @@ export const BuildLogCard = () => {
 
       <div className="p-5 sm:p-6 font-mono text-xs sm:text-sm">
         <p className="text-text-secondary"><span className="text-accent-signal-text">$</span> whoami</p>
-        {/* A linha mais longa fica invisível na mesma célula do grid: a altura é
-            sempre a dela, então o card não muda de tamanho enquanto digita. */}
-        <p className="mt-2 grid text-sm sm:text-lg text-accent-signal-text break-words" aria-hidden="true">
-          <span className="invisible col-start-1 row-start-1">
-            &gt; {longest}<Caret />
-          </span>
-          <span className="col-start-1 row-start-1">
-            <span className="text-text-secondary">&gt; </span>
-            {text}
-            <Caret blink />
-          </span>
-        </p>
+        {/* Cada linha tem uma cópia invisível na mesma célula do grid: a altura
+            já é a final, então o card não cresce enquanto digita. O cursor fica
+            na linha sendo digitada e, no fim, parado depois da última. */}
+        <div className="mt-2 space-y-1" aria-hidden="true">
+          {lines.map((line, index) => {
+            const caretHere = index === active || (done && index === lines.length - 1);
+            return (
+              <p
+                key={index}
+                className={`grid break-words ${index === 0 ? 'text-sm sm:text-lg text-accent-signal-text' : 'text-xs sm:text-sm text-text-primary'}`}
+              >
+                <span className="invisible col-start-1 row-start-1">&gt; {line}<Caret /></span>
+                <span className="col-start-1 row-start-1">
+                  <span className="text-text-secondary">&gt; </span>
+                  {texts[index]}
+                  <Caret hidden={!caretHere} />
+                </span>
+              </p>
+            );
+          })}
+        </div>
         <p className="sr-only">{lines.join('. ')}</p>
 
         <div role="img" aria-label={t('hero.diagramLabel')} className="mt-6">
           <div className="relative flex items-start justify-between">
             <div className="absolute top-7 left-10 right-10 sm:left-12 sm:right-12 h-px bg-line" aria-hidden="true">
-              <span className="wire-pulse absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-accent-trace shadow-[0_0_10px_var(--color-accent-trace)]" />
+              <span
+                className="wire-pulse absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-accent-trace shadow-[0_0_10px_var(--color-accent-trace)]"
+                style={{ animationDelay: `${BUILD_LOG_PULSE.delayMs}ms`, animationDuration: `${BUILD_LOG_PULSE.durationMs}ms` }}
+              />
             </div>
             {NODES.map((node, index) => (
               <div key={node.label} className="relative flex flex-col items-center gap-2 w-20 sm:w-24">
@@ -81,7 +97,7 @@ export const BuildLogCard = () => {
                   <span className="text-xs text-text-secondary">{node.label}</span>
                   <span
                     className="node-lit absolute inset-0 rounded-lg border border-accent-trace shadow-[0_0_14px_var(--color-accent-trace-dim)]"
-                    style={{ animationDelay: NODE_DELAYS[index] }}
+                    style={{ animationDelay: `${BUILD_LOG_PULSE.delayMs + BUILD_LOG_NODE_AT[index] * BUILD_LOG_PULSE.durationMs}ms` }}
                     aria-hidden="true"
                   />
                 </div>
